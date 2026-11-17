@@ -74,6 +74,9 @@ cards:
     default: 2
     options:
       - label: 去看電影
+        lock:
+          when: 'home == "stall"'
+          reason: 週六晚上是攤子最忙的時候，你走不開。
         effects: { self: 10, career: -5 }
         story: 十六歲，模擬考前一天，你坐在電影院裡，完全不記得演了什麼。
       - label: 留在家讀書
@@ -88,6 +91,9 @@ cards:
     default: 2
     options:
       - label: 重考一年
+        lock:
+          when: 'money < 40'
+          reason: 重考班一學期的學費，是家裡三個月的收入。
         effects: { career: 10, money: -5, self: -5 }
         flag: retry
         story: 十八歲，你差三分，走進南陽街的重考班，又坐了一年。
@@ -109,6 +115,9 @@ cards:
     default: 2
     options:
       - label: 去外地讀
+        lock:
+          when: 'money < 35'
+          reason: 外地的房租和車票，家裡負擔不起。
         effects: { self: 10, family: -10 }
         flag: faraway
         story: 十八歲，你拖著一個行李箱，搬進另一個城市的宿舍。
@@ -127,7 +136,7 @@ cards:
         effects: { money: -10, family: 5 }
         flag: lent
         lock:
-          when: "money < 25"
+          when: "money < 35"
           reason: 你自己的戶頭，也只剩四位數。
         story: 二十歲，你把三萬塊領出來，裝在信封裡交給阿凱。
       - label: 借一半
@@ -161,6 +170,9 @@ cards:
     default: 2
     options:
       - label: 一起去
+        lock:
+          when: 'flag.helper'
+          reason: 媽媽的攤子少了你，轉不過來。
         effects: { self: 10, career: 5, family: -5 }
         flag: north
         story: 二十二歲，你和阿凱搬進台北一間頂樓加蓋，夏天熱得像烤箱。
@@ -178,7 +190,7 @@ cards:
         effects: { career: 10, health: -5, money: -5 }
         flag: nightschool
         lock:
-          when: "money < 20"
+          when: "money < 30"
           reason: 三個月的薪水，你一個月都擠不出來。
         story: 二十二歲，你白天上班，晚上趕去夜間部上課，在公車上吃晚餐。
       - label: 下班就回家休息

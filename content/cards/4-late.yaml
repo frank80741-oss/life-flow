@@ -31,6 +31,11 @@ cards:
     default: 2
     options:
       - label: 好
+        lock:
+          - when: 'health < 35'
+            reason: 你的腰，已經抱不動孩子了。
+          - when: 'flag.ownshop'
+            reason: 早餐店每天四點要開門，你分不出身。
         effects: { family: 15, self: -10, health: -5 }
         flag: grandparent
         story: 五十六歲，你開始一週五天帶孫子，重新學會唱兒歌。
@@ -110,6 +115,9 @@ cards:
     default: 1
     options:
       - label: 回去
+        lock:
+          when: 'flag.ownshop'
+          reason: 早餐店每天四點要開門，你分不出身。
         effects: { career: 10, money: 5, self: -5 }
         story: 六十三歲，你退休才兩個月又回去上班，發現自己其實鬆了一口氣。
       - label: 不了
@@ -174,6 +182,7 @@ cards:
     default: 1
     options:
       - label: 把鑰匙收起來
+        flag: nodrive
         effects: { health: 5, self: -10 }
         story: 六十五歲，你把鑰匙收進抽屜，開始研究公車的時刻表。
       - label: 繼續上路
@@ -188,6 +197,9 @@ cards:
     default: 1
     options:
       - label: 每個禮拜二你載
+        lock:
+          when: 'flag.nodrive || health < 30'
+          reason: 你的鑰匙，早就交出去了。
         effects: { family: 10, self: 5, health: -5 }
         story: 六十八歲，每個禮拜二你載阿凱去洗腎，四個小時，你就坐在外面等。
       - label: 包個紅包，有空再去看他
@@ -207,6 +219,9 @@ cards:
         effects: { self: 10, family: -5 }
         story: 六十八歲，你立了遺囑，把一半捐給小時候路過的那間育幼院。
       - label: 趁活著花掉
+        lock:
+          when: 'money < 20'
+          reason: 你已經沒剩多少可以花了。
         effects: { self: 10, money: -15 }
         story: 六十八歲，代書問你想怎麼分，你說不用分了，你要自己花完。
 
@@ -217,6 +232,9 @@ cards:
     default: 2
     options:
       - label: 寫給小雨
+        lock:
+          - when: 'flag.single && !flag.reunion'
+            reason: 你連她現在住在哪裡，都不知道。
         effects: { self: 5, family: 5 }
         story: 六十八歲，你寫了一封信給小雨，寫了四頁。
       - label: 寫給十八歲的自己

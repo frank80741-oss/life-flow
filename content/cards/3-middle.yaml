@@ -58,6 +58,9 @@ cards:
     default: 2
     options:
       - label: 讓孩子去跳
+        lock:
+          when: 'money < 30'
+          reason: 舞蹈班一個月八千，你拿不出來。
         effects: { family: 10, self: 5, money: -5 }
         flag: letgo
         story: 四十歲，你讓孩子退掉安親班去學跳舞，客廳的地板從此咚咚響。
@@ -72,6 +75,11 @@ cards:
     default: 2
     options:
       - label: 讓他上來，陪他喝到天亮
+        lock:
+          - when: 'flag.china'
+            reason: 你人在東莞，只能在電話裡聽他哭。
+          - when: 'flag.married && family < 40'
+            reason: 小雨說，家裡已經夠亂了，沒有他睡的地方。
         effects: { family: 10, health: -5 }
         flag: friend
         story: 四十歲，阿凱離婚那晚睡在你家沙發，你們喝到天亮，誰也沒提她的名字。
@@ -148,6 +156,9 @@ cards:
         effects: { self: 10, career: -10 }
         story: 四十八歲，你當著所有人的面，跟小你十五歲的主管吵了一架。
       - label: 開始找下一份工作
+        lock:
+          when: 'flag.house && money < 40'
+          reason: 房貸還有十年，你沒有空檔可以重新開始。
         effects: { self: 5, career: -5, money: -5 }
         story: 四十八歲，你開始偷偷更新履歷，上一次寫已經是二十年前。
 
@@ -160,6 +171,9 @@ cards:
     default: 1
     options:
       - label: 學著管 AI
+        lock:
+          when: 'career < 40'
+          reason: 上面把這個機會給了別人。
         effects: { career: 10, self: -5 }
         story: 四十八歲，你開始學著對 AI 下指令，像在帶一個不會累的新人。
       - label: 轉去現場
@@ -200,6 +214,9 @@ cards:
     default: 3
     options:
       - label: 搬回老家
+        lock:
+          when: 'flag.overseas'
+          reason: 你人還在越南，最快也要明年才回得來。
         effects: { family: 15, career: -10 }
         flag: hometown
         story: 五十歲，你搬回老家，睡回那張腳會伸出去的單人床。

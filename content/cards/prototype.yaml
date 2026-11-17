@@ -27,7 +27,7 @@ cards:
         effects: { self: 15, money: -10 }
         flag: dream
         lock:
-          when: "money < 30"
+          when: "money < 40"
           reason: 家裡付不起學費，這條路從一開始就不在你手上。
         story: 十八歲，你選了自己想讀、但沒人看好的科系。
       - label: 先去工作賺錢
@@ -42,6 +42,9 @@ cards:
     default: 2
     options:
       - label: 搬出去
+        lock:
+          when: 'money < 35'
+          reason: 第一個月的押金，你就付不起。
         effects: { self: 10, money: -10 }
         story: 二十歲，你搬進一間沒有窗戶的雅房，第一次有自己的鑰匙。
       - label: 住家裡存錢
@@ -59,8 +62,10 @@ cards:
         effects: { self: 15, career: -5 }
         flag: abroad
         lock:
-          when: "money < 30"
-          reason: 你連機票錢都湊不出來。
+          - when: "money < 35"
+            reason: 你連機票錢都湊不出來。
+          - when: 'flag.earlywork'
+            reason: 你才剛轉正職，老闆說：走了就不用回來了。
         story: 二十二歲，你和阿凱去了澳洲，在陌生的海邊待了一年。
       - label: 留下來穩穩做
         effects: { career: 10, money: 5 }
@@ -110,7 +115,7 @@ cards:
         effects: { money: -15, family: 5 }
         flag: house
         lock:
-          when: "money < 35"
+          when: "money < 40"
           reason: 銀行說，你的收入撐不起這筆房貸。
         story: 三十歲，你簽下三十年的房貸，拿到一串新鑰匙。
       - label: 繼續租
@@ -136,8 +141,10 @@ cards:
         effects: { money: -20, self: 15 }
         flag: startup
         lock:
-          when: "money < 40"
-          reason: 你的存款，連一半都湊不出來。
+          - when: "money < 40"
+            reason: 你的存款，連一半都湊不出來。
+          - when: 'flag.house'
+            reason: 每個月要繳房貸，你押不起全部的存款。
         story: 三十二歲，你押上全部存款，和阿凱開了一間店。
       - label: 不了，謝謝
         effects: { money: 5 }
@@ -233,6 +240,9 @@ cards:
           reason: 你沒有家人可以一起去。
         story: 四十八歲，你帶著全家搬去上海。
       - label: 自己一個人去
+        lock:
+          - when: 'flag.caregiver'
+            reason: 長輩還躺在床上，你走不開。
         effects: { career: 15, money: 15, family: -15 }
         flag: alone
         story: 四十八歲，你一個人去了上海，每週視訊一次。
@@ -268,8 +278,10 @@ cards:
         effects: { self: 15, health: 5 }
         flag: roundisland
         lock:
-          when: "health < 35"
-          reason: 你的身體，已經騎不動了。
+          - when: "health < 35"
+            reason: 你的身體，已經騎不動了。
+          - when: 'flag.grandparent'
+            reason: 你一週五天要帶孫子，走不開。
         story: 五十八歲，你和阿凱騎著腳踏車環島。
       - label: 把錢留著養老
         effects: { money: 10 }

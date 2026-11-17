@@ -87,6 +87,9 @@ cards:
     default: 3
     options:
       - label: 辭職跟她走
+        lock:
+          when: 'flag.nightschool'
+          reason: 夜間部還有一年才畢業，你走不了。
         effects: { family: 15, career: -10 }
         flag: married
         story: 二十八歲，你辭了工作跟小雨搬到外地，隔年在那裡登記結婚。
@@ -110,6 +113,9 @@ cards:
     default: 3
     options:
       - label: 每個週末去她家吃飯
+        lock:
+          when: 'flag.overwork'
+          reason: 你連週末都在上班。
         effects: { family: 15, self: -5 }
         flag: married
         story: 二十八歲，你每個週末去小雨家吃飯，吃了半年，她爸爸終於替你添了一碗湯。
@@ -189,6 +195,9 @@ cards:
     default: 2
     options:
       - label: 你辭職在家帶
+        lock:
+          when: 'flag.house || money < 25'
+          reason: 每個月兩萬五的房貸，不會因為孩子出生就停下來。
         effects: { family: 15, career: -15, money: -5 }
         flag: parental
         story: 三十二歲，你辭了工作在家帶孩子，學會單手泡奶。
@@ -222,6 +231,9 @@ cards:
     default: 2
     options:
       - label: 讀雙語的
+        lock:
+          when: 'money < 35'
+          reason: 一個月兩萬五，你算了三次都不夠。
         effects: { money: -15, family: 5 }
         story: 三十六歲，你咬牙讓孩子讀了雙語幼兒園，自己的午餐改成帶便當。
       - label: 去抽公立的

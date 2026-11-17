@@ -50,6 +50,7 @@ let livesWithAllChapters = 0;
 let noGhost = 0;
 const causalPerLife = new Map<number, number>();
 const choicesPerLife = new Map<number, number>();
+const locksPerLife = new Map<number, number>();
 
 for (let i = 0; i < N; i++) {
   const game = createGame(content, { name: '模擬', seed: `${SEED}-${i}` });
@@ -76,6 +77,7 @@ for (let i = 0; i < N; i++) {
   }
   const st = game.state;
   const end = game.scene;
+  inc(locksPerLife as Map<any, number>, Math.min(st.locked, 5) as any);
   lives.push({ cards: st.log.map((l) => l.cardId), born: st.born, home: st.home.id, job: st.job.id });
   inc(choicesPerLife as Map<any, number>, st.log.length as any);
   for (const s of st.skippedSlots) inc(skipped, s);
@@ -172,6 +174,7 @@ p(`| 　不同年代出生 | ${avg(groups.diffEra)} |`);
 p(`| 　年代、家庭、職業都相同 | ${avg(groups.sameStart)} |`);
 p(`| 　抽樣中最像的兩條人生 | ${(maxOverlap * 100).toFixed(0)}% |`);
 p(`| 出現鎖選項的卡 | ${pct(withLock, choices)}（平均每局 ${(withLock / N).toFixed(1)} 張） |`);
+p(`| 　每局遇到幾張有鎖的卡 | ${[...locksPerLife].sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k === 5 ? '5 張以上' : `${k} 張`}：${pct(v, N)}`).join('、')} |`);
 p(`| 只剩一條路可走的卡 | ${pct(forced, choices)}（平均每局 ${(forced / N).toFixed(1)} 張） |`);
 p(`| 命運中「自己種的因」 | ${pct(causal, fates)}（設定 ${content.config.causalRatio * 100}%） |`);
 p(`| 　每局因果次數分布 | ${[...causalPerLife].sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k} 次：${pct(v, N)}`).join('、')} |`);
