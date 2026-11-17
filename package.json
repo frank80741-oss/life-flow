@@ -1,0 +1,23 @@
+{
+  "name": "life-flow",
+  "private": true,
+  "version": "0.5.0",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.ts",
+    "life": "node scripts/life.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "sim": "node scripts/simulate.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0",
+    "yaml": "^2.9.1"
+  }
+}

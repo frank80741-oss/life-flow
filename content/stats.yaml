@@ -1,0 +1,8 @@
+# 幕後數值。過程中玩家完全看不到，結局才揭曉。
+# 要新增數值（例如進階版把錢拆成現金、負債）就在這裡加一項，卡片的 effects 就能用。
+stats:
+  - { id: career, name: 事業, start: 50 }
+  - { id: money,  name: 錢,   start: 50 }
+  - { id: family, name: 家人, start: 50 }
+  - { id: health, name: 健康, start: 60 }
+  - { id: self,   name: 自我, start: 50 }

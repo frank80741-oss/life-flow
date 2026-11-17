@@ -1,0 +1,227 @@
+# 56–68 歲的候選卡。
+cards:
+  # ── mid56 ──
+  - id: m56-oldhouse
+    slot: mid56
+    icon: 🏚️
+    text:
+      - when: 'home == "single"'
+        text: 媽媽的後事辦完了。弟弟說老家該賣掉分一分。那是你長大的地方。
+      - text: 爸爸的後事辦完了。弟弟說老家該賣掉分一分，媽媽還住在裡面，沒有說話。
+    default: 3
+    options:
+      - label: 賣掉
+        effects: { money: 15, family: -10 }
+        story: 五十六歲，老家賣掉了。交屋那天，你在空房間裡站了很久。
+      - label: 把弟弟那一半買下來
+        effects: { money: -15, family: 5, self: 5 }
+        lock:
+          when: "money < 35"
+          reason: 你拿不出買下另一半的錢。
+        story: 五十六歲，你拿出存款，把弟弟那一半的老家買了下來。
+      - label: 先放著
+        effects: { family: -5 }
+        story: 五十六歲，老家要不要賣，你和弟弟誰也沒再提。
+
+  - id: m56-grandkid
+    slot: mid56
+    when: "flag.married"
+    icon: 👶
+    text: 孩子問你，能不能幫忙帶孫子，一週五天。
+    default: 2
+    options:
+      - label: 好
+        effects: { family: 15, self: -10, health: -5 }
+        flag: grandparent
+        story: 五十六歲，你開始一週五天帶孫子，重新學會唱兒歌。
+      - label: 只幫週末
+        effects: { family: 5 }
+        story: 五十六歲，你答應週末幫忙帶孫子，平日還是過自己的日子。
+      - label: 不行，我也有我的生活
+        effects: { self: 10, family: -10 }
+        story: 五十六歲，孩子要你幫忙帶孫子，你說你也有你的生活。
+
+  - id: m56-xiaoyu
+    slot: mid56
+    when: "flag.single"
+    weight: 2
+    icon: 💬
+    text: 小雨傳來訊息。她先生去年走了，她問你最近好不好。
+    default: 2
+    options:
+      - label: 約她吃飯
+        effects: { family: 10, self: 5 }
+        flag: reunion
+        story: 五十六歲，你和小雨隔了二十八年又坐在同一張桌子前，她還是不吃香菜。
+      - label: 回她一句「保重」
+        effects: { self: -5 }
+        story: 五十六歲，小雨傳訊息來，你想了一個晚上，只回了兩個字。
+
+  # ── friend58 ──
+  - id: f58-scam
+    slot: friend58
+    icon: 📵
+    text: 阿凱說他被詐騙了，退休金沒了一半，不敢跟家裡說。
+    default: 2
+    options:
+      - label: 借他五十萬
+        effects: { money: -15, family: 10 }
+        flag: bailout
+        lock:
+          when: "money < 35"
+          reason: 你自己的退休金，也經不起再少五十萬。
+        story: 五十八歲，阿凱被騙走半數退休金，你領了五十萬給他，沒有寫借據。
+      - label: 陪他去報案
+        effects: { family: 5 }
+        story: 五十八歲，你陪阿凱在派出所坐了一個下午，他一直低著頭。
+      - label: 勸他跟家人說
+        effects: { self: 5, family: -5 }
+        story: 五十八歲，阿凱被詐騙，你勸他回家說實話，他有一陣子沒打給你。
+
+  - id: f58-band
+    slot: friend58
+    when: "flag.guitar"
+    weight: 2
+    icon: 🎸
+    text: 阿凱說，他女兒要結婚了。「我們把當年頂樓那首歌練回來，在婚禮上唱？」
+    default: 2
+    options:
+      - label: 好，練
+        effects: { self: 15 }
+        flag: band
+        story: 五十八歲，你和阿凱每週三晚上練團，手指痛得像十六歲。
+      - label: 太丟臉了
+        effects: { self: -5 }
+        story: 五十八歲，阿凱要你上台唱歌，你說這把年紀了，不要。
+
+  # ── retire63 ──
+  - id: r63-back
+    slot: retire63
+    when: "!flag.secondlife"
+    icon: ☎️
+    text:
+      - when: 'job == "teacher"'
+        text: 退休第二個月，校長打來，問你要不要回去代課，一週三天。
+      - when: 'job == "nurse"'
+        text: 退休第二個月，以前的護理長打來，問你要不要去診所幫忙，一週三天。
+      - when: 'job == "chef"'
+        text: 退休第二個月，老闆打來，說新來的廚師撐不住，問你要不要回去幫忙，一週三天。
+      - text: 退休第二個月，老東家打來，問你要不要回去當顧問，一週三天。
+    default: 1
+    options:
+      - label: 回去
+        effects: { career: 10, money: 5, self: -5 }
+        story: 六十三歲，你退休才兩個月又回去上班，發現自己其實鬆了一口氣。
+      - label: 不了
+        effects: { self: 5, career: -5 }
+        story: 六十三歲，老東家要你回去，你說你想試試看不用設鬧鐘的日子。
+
+  - id: r63-move
+    slot: retire63
+    when: "flag.married"
+    icon: 📦
+    text: 孩子在新竹買了房子，說多留了一間房間，要你們搬過去一起住。
+    default: 2
+    options:
+      - label: 搬過去
+        effects: { family: 10, self: -10 }
+        story: 六十三歲，你們搬去和孩子同住，房間很新，只是找不到東西放在哪裡。
+      - label: 留在原來的家
+        effects: { self: 5, family: -5 }
+        story: 六十三歲，孩子要你們搬去同住，你說住了三十年的地方，走不開。
+
+  - id: r63-contact
+    slot: retire63
+    when: "flag.single"
+    icon: 📝
+    text: 填資料的時候，你又在「緊急聯絡人」那一欄停了下來。
+    default: 3
+    options:
+      - label: 跟阿凱約好互相填對方
+        effects: { family: 10, self: 5 }
+        story: 六十三歲，你和阿凱說好，緊急聯絡人互相填對方的名字。
+      - label: 去看養生村
+        effects: { health: 5, money: -10 }
+        story: 六十三歲，你一個人去看了養生村，房間的窗戶對著山。
+      - label: 空著
+        effects: { self: -5 }
+        story: 六十三歲，緊急聯絡人那一欄，你還是空著。
+
+  # ── morning65 ──
+  - id: m65-box
+    slot: morning65
+    icon: 📦
+    text: 你決定整理房子。櫃子最深的地方有一個紙箱，裡面是年輕時的信和照片。
+    default: 2
+    options:
+      - label: 一封一封重讀
+        effects: { self: 10 }
+        story: 六十五歲，你坐在地板上，把年輕時的信一封一封讀完，天都黑了。
+      - label: 整箱丟掉
+        effects: { self: -5 }
+        story: 六十五歲，你沒有打開那個紙箱，直接把它拿去了回收場。
+      - label: 把照片寄給照片裡的人
+        effects: { family: 10 }
+        story: 六十五歲，你把舊照片一張一張寄給照片裡的人，有三封被退了回來。
+
+  - id: m65-keys
+    slot: morning65
+    icon: 🔑
+    text:
+      - when: "flag.married"
+        text: 孩子說你最近開車反應變慢，要你把鑰匙交出來。
+      - text: 醫生說你的反應變慢了，建議你別再騎車。
+    default: 1
+    options:
+      - label: 把鑰匙收起來
+        effects: { health: 5, self: -10 }
+        story: 六十五歲，你把鑰匙收進抽屜，開始研究公車的時刻表。
+      - label: 繼續上路
+        effects: { self: 5, health: -5 }
+        story: 六十五歲，大家都叫你別再上路了，你還是每天早上發動引擎。
+
+  # ── late68 ──
+  - id: l68-dialysis
+    slot: late68
+    icon: 🚗
+    text: 阿凱出院了，但從此要洗腎，一週三次。他女兒問你，能不能偶爾載他去。
+    default: 1
+    options:
+      - label: 每個禮拜二你載
+        effects: { family: 10, self: 5, health: -5 }
+        story: 六十八歲，每個禮拜二你載阿凱去洗腎，四個小時，你就坐在外面等。
+      - label: 包個紅包，有空再去看他
+        effects: { money: -5, family: -5 }
+        story: 六十八歲，阿凱開始洗腎，你包了一個紅包，說有空再去看他。
+
+  - id: l68-will
+    slot: late68
+    icon: 🖋️
+    text: 你坐在代書面前。他問：「想怎麼分？」
+    default: 1
+    options:
+      - label: 都留給家人
+        effects: { family: 10 }
+        story: 六十八歲，你立了遺囑，把所有東西都留給家人。
+      - label: 捐一半給育幼院
+        effects: { self: 10, family: -5 }
+        story: 六十八歲，你立了遺囑，把一半捐給小時候路過的那間育幼院。
+      - label: 趁活著花掉
+        effects: { self: 10, money: -15 }
+        story: 六十八歲，代書問你想怎麼分，你說不用分了，你要自己花完。
+
+  - id: l68-letter
+    slot: late68
+    icon: 💌
+    text: 你想寫一封信。
+    default: 2
+    options:
+      - label: 寫給小雨
+        effects: { self: 5, family: 5 }
+        story: 六十八歲，你寫了一封信給小雨，寫了四頁。
+      - label: 寫給十八歲的自己
+        effects: { self: 10 }
+        story: 六十八歲，你寫了一封信給十八歲的自己，開頭是：不要怕。
+      - label: 寫給阿凱
+        effects: { family: 10 }
+        story: 六十八歲，你寫了一封信給阿凱，他看完打來罵你肉麻。

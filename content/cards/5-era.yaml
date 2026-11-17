@@ -1,0 +1,182 @@
+# 只在特定年代出現的候選卡。weight 寫 2，讓不同年代出生的人生更不一樣。
+cards:
+  # ── child12 ──
+  - id: c12-tv
+    slot: child12
+    when: "born <= 1965"
+    weight: 2
+    icon: 📺
+    text: 整條巷子只有雜貨店有彩色電視。晚上七點，鄰居都擠在店門口。媽媽說你功課還沒寫。
+    default: 2
+    options:
+      - label: 擠過去看
+        effects: { self: 5, career: -5 }
+        story: 十二歲，你擠在雜貨店門口看電視，回家被媽媽拿藤條追了半條巷子。
+      - label: 回家寫功課
+        effects: { career: 5, self: -5 }
+        story: 十二歲，巷口傳來電視的聲音，你坐在家裡把功課寫完。
+
+  - id: c12-arcade
+    slot: child12
+    when: "born >= 1975 && born <= 1985"
+    weight: 2
+    icon: 🕹️
+    text: 同學約你放學去電動間，一枚代幣五塊錢。學校說，被抓到要記過。
+    default: 2
+    options:
+      - label: 去
+        effects: { self: 5, money: -5 }
+        story: 十二歲，你把午餐錢換成代幣，在電動間破了第一關。
+      - label: 不去
+        effects: { career: 5, self: -5 }
+        story: 十二歲，同學去了電動間，你一個人走路回家。
+
+  - id: c12-phone
+    slot: child12
+    when: "born >= 1995"
+    weight: 2
+    icon: 📱
+    text: 全班只剩你沒有手機。媽媽說，考進前三名就買。
+    default: 3
+    options:
+      - label: 拚進前三名
+        effects: { career: 10, self: -5 }
+        story: 十二歲，你為了一支手機拚進前三名，拿到之後反而不太想玩。
+      - label: 存零用錢自己買
+        effects: { money: 5, self: 5 }
+        story: 十二歲，你存了一年的零用錢，自己去通訊行買了一支二手手機。
+      - label: 跟同學借來玩就好
+        effects: { family: 5, self: -5 }
+        story: 十二歲，全班只有你沒有手機，下課你就站在同學後面看。
+
+  # ── first20 ──
+  - id: f20-lottery
+    slot: first20
+    when: "year < 2000"
+    weight: 2
+    icon: 🎰
+    text: 整條巷子都在簽牌。隔壁阿伯說他夢到明牌，要你跟一支。
+    default: 2
+    options:
+      - label: 跟一支
+        effects: { self: 5, money: -5 }
+        flag: gambler
+        story: 二十歲，你跟著隔壁阿伯簽了一支牌，開獎那晚整條巷子都沒睡。
+      - label: 不簽
+        effects: { money: 5 }
+        story: 二十歲，整條巷子都在簽牌，你把錢留在口袋裡。
+
+  - id: f20-auction
+    slot: first20
+    when: "year >= 2000 && year < 2015"
+    weight: 2
+    icon: 📦
+    text: 同學在網路上賣衣服，一個月賺的比你打工還多。她問你要不要一起去五分埔批貨。
+    default: 2
+    options:
+      - label: 一起做
+        effects: { money: 5, career: 5, health: -5 }
+        flag: sideline
+        story: 二十歲，你和同學去五分埔批貨，房間堆滿了還沒寄出去的包裹。
+      - label: 顧好自己的事
+        effects: { career: 5 }
+        story: 二十歲，同學找你一起做網拍，你說你顧好自己的事就好。
+
+  - id: f20-video
+    slot: first20
+    when: "year >= 2015"
+    weight: 2
+    icon: 🎥
+    text: 朋友找你一起拍影片放上網。他說，做起來的話比上班賺得多。
+    default: 2
+    options:
+      - label: 一起拍
+        effects: { self: 10, career: -5 }
+        flag: creator
+        story: 二十歲，你和朋友每個週末拍影片，第一支只有四十七個人看。
+      - label: 當觀眾就好
+        effects: { career: 5 }
+        story: 二十歲，朋友找你拍影片，你說你當觀眾就好。
+
+  # ── young22 ──
+  - id: y22-boom
+    slot: young22
+    when: "year <= 1990"
+    weight: 2
+    group: stock
+    icon: 📈
+    text: 號子裡擠滿了人，身邊的人上班時間都溜去看盤。有人說，現在閉著眼睛買都賺。
+    default: 2
+    options:
+      - label: 把薪水丟進去
+        effects: { money: 10, self: 5 }
+        flag: bubble
+        story: 二十二歲，你把薪水都丟進股市，每天中午跑去號子看盤。
+      - label: 不碰
+        effects: { career: 5 }
+        story: 二十二歲，身邊的人都溜去看盤，你照常上你的班。
+
+  - id: y22-dotcom
+    slot: young22
+    when: 'year >= 1995 && year < 2004 && job in ["sales", "engineer"]'
+    weight: 2
+    icon: 💻
+    text: 同學找你去他哥開的網路公司。薪水只有一半，但他說，以後每個人都要上網。
+    default: 2
+    options:
+      - label: 去
+        effects: { self: 10, career: 5, money: -10 }
+        flag: dotcom
+        story: 二十二歲，你去了一間只有六個人的網路公司，辦公室在公寓的三樓。
+      - label: 留在穩定的工作
+        effects: { money: 5, career: 5 }
+        story: 二十二歲，同學找你去網路公司，你說你看不懂那是在做什麼。
+
+  # ── venture32 ──
+  - id: v32-china
+    slot: venture32
+    when: 'year >= 1990 && year <= 2010 && job in ["factory", "sales", "engineer"]'
+    weight: 2
+    icon: 🏗️
+    text: 老闆要去東莞設廠，問你要不要跟過去。薪水加倍，半年回來一次。
+    default: 2
+    options:
+      - label: 跟過去
+        effects: { money: 15, career: 10, family: -15 }
+        flag: china
+        story: 三十二歲，你跟著老闆去了東莞，半年回台灣一次。
+      - label: 留在台灣
+        effects: { family: 5, career: -5 }
+        story: 三十二歲，老闆去東莞設廠，你留在台灣，辦公室一年比一年空。
+
+  - id: v32-remote
+    slot: venture32
+    when: 'year >= 2025 && job in ["sales", "engineer"]'
+    weight: 2
+    icon: 🌊
+    text: 公司說以後可以完全遠距。你可以搬去任何地方。
+    default: 2
+    options:
+      - label: 搬去台東
+        effects: { self: 15, career: -5 }
+        flag: east
+        story: 三十二歲，你把工作搬去台東，會議的背景音是海。
+      - label: 留在城市
+        effects: { career: 5 }
+        story: 三十二歲，公司說可以遠距，你還是每天進辦公室。
+
+  # ── late68 ──
+  - id: l68-voice
+    slot: late68
+    when: "year >= 2050"
+    weight: 2
+    icon: 🎙️
+    text: 一家公司說，可以用你的聲音和訊息紀錄做一個「你」，以後繼續陪家人說話。
+    default: 2
+    options:
+      - label: 做
+        effects: { family: 10, self: -5 }
+        story: 六十八歲，你錄了三天的音，留下一個會替你說話的自己。
+      - label: 不做
+        effects: { self: 10 }
+        story: 六十八歲，你說人走了就是走了，沒有簽那份合約。

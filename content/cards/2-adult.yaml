@@ -1,0 +1,250 @@
+# 25–36 歲的候選卡。
+cards:
+  # ── work25：各職業版本 ──
+  - id: w25-factory
+    slot: work25
+    when: 'job == "factory"'
+    weight: 2
+    icon: 🏭
+    text: 組長問你要不要改上大夜班。津貼多三成，但從此你的白天就是別人的晚上。
+    default: 1
+    options:
+      - label: 上大夜
+        effects: { money: 15, career: 5, health: -15 }
+        flag: overwork
+        story: 二十五歲，你改上大夜班，下班時天剛亮，早餐店才開門。
+      - label: 維持日班
+        effects: { health: 5, self: 5, money: -5 }
+        story: 二十五歲，組長要你上大夜，你說你想在天黑的時候睡覺。
+
+  - id: w25-nurse
+    slot: work25
+    when: 'job == "nurse"'
+    weight: 2
+    icon: 🏥
+    text: 護理長問你要不要調去加護病房。那裡最缺人，也最沒有人待得住。
+    default: 1
+    options:
+      - label: 調過去
+        effects: { career: 15, money: 5, health: -15 }
+        flag: overwork
+        story: 二十五歲，你調進加護病房，學會在三十秒內吃完一個便當。
+      - label: 留在原單位
+        effects: { health: 5, self: 5, career: -5 }
+        story: 二十五歲，護理長要你去加護病房，你留在了原來的病房。
+
+  - id: w25-teacher
+    slot: work25
+    when: 'job == "teacher"'
+    weight: 2
+    icon: 📚
+    text: 校長要你接下那個沒有人想帶的班，外加兼一個行政職。「年輕人多磨練。」
+    default: 1
+    options:
+      - label: 接下來
+        effects: { career: 15, health: -10, self: -5 }
+        flag: overwork
+        story: 二十五歲，你接下那個班，每天晚上九點還在打電話給家長。
+      - label: 婉拒
+        effects: { self: 5, health: 5, career: -5 }
+        story: 二十五歲，校長要你多扛一點，你說你想先把書教好。
+
+  - id: w25-chef
+    slot: work25
+    when: 'job == "chef"'
+    weight: 2
+    icon: 🔥
+    text: 主廚要你站上熱炒台。從早上九點備料到半夜收攤，做得好，明年讓你當二廚。
+    default: 1
+    options:
+      - label: 站上去
+        effects: { career: 15, money: 5, health: -15 }
+        flag: overwork
+        story: 二十五歲，你站上熱炒台，手臂上的燙傷一個疊著一個。
+      - label: 繼續待冷台
+        effects: { health: 5, self: 5, career: -5 }
+        story: 二十五歲，主廚要你上熱炒台，你說你還想再等等。
+
+  - id: w25-poach
+    slot: work25
+    icon: 📞
+    text: 以前帶過你的學長打來：他那邊缺人，薪水多五千，但一切要從頭適應。
+    default: 2
+    options:
+      - label: 跳過去
+        effects: { money: 10, career: 5, self: -5 }
+        flag: jobhop
+        story: 二十五歲，你跟著學長換了地方，重新當一次新人。
+      - label: 留下
+        effects: { career: 5, self: 5, money: -5 }
+        story: 二十五歲，學長找你過去，你留在了原來的地方。
+
+  # ── love28：每個選項都要設下 married 或 single，後面的人生靠它分岔 ──
+  - id: l28-away
+    slot: love28
+    icon: 🧳
+    text: 小雨拿到一份在外地的工作，下個月就要報到。她問你：「你要不要一起來？」
+    default: 3
+    options:
+      - label: 辭職跟她走
+        effects: { family: 15, career: -10 }
+        flag: married
+        story: 二十八歲，你辭了工作跟小雨搬到外地，隔年在那裡登記結婚。
+      - label: 請她留下來
+        effects: { family: 5, self: -5 }
+        flag: married
+        lock:
+          when: "flag.overwork && family < 50"
+          reason: 小雨說：「你連晚餐都沒空跟我吃，憑什麼要我留下？」
+        story: 二十八歲，小雨為你推掉了那份工作。你們結婚了，她偶爾還是會提起。
+      - label: 讓她去
+        effects: { career: 5, family: -10 }
+        flag: single
+        story: 二十八歲，你送小雨去車站，說好要常聯絡，後來沒有。
+
+  - id: l28-father
+    slot: love28
+    when: 'home in ["stall", "single"] || money < 45'
+    icon: 🍚
+    text: 小雨的爸爸不同意你們在一起。他在飯桌上問你：「你一個月賺多少？」
+    default: 3
+    options:
+      - label: 每個週末去她家吃飯
+        effects: { family: 15, self: -5 }
+        flag: married
+        story: 二十八歲，你每個週末去小雨家吃飯，吃了半年，她爸爸終於替你添了一碗湯。
+      - label: 兩個人自己去登記
+        effects: { self: 10, family: 5 }
+        flag: married
+        story: 二十八歲，你和小雨沒有通知任何人，自己去戶政事務所登記了。
+      - label: 算了
+        effects: { career: 5, family: -10 }
+        flag: single
+        story: 二十八歲，小雨的爸爸問你賺多少，你答不出來，後來就沒再去了。
+
+  # ── home30 ──
+  - id: h30-stock
+    slot: home30
+    group: stock
+    icon: 📈
+    text: 身邊每個人都在聊股票，連巷口賣麵的阿姨都在報明牌。
+    default: 3
+    options:
+      - label: 把存款放進去
+        effects: { money: -10, self: 5 }
+        flag: invest
+        lock:
+          when: "money < 30"
+          reason: 你沒有可以放進去的存款。
+        story: 三十歲，你把存款換成了幾張股票，每天中午盯著數字跳。
+      - label: 只買一張
+        effects: { money: -5 }
+        story: 三十歲，大家都在買股票，你只買了一張，當作繳學費。
+      - label: 不碰
+        effects: { money: 5 }
+        story: 三十歲，大家都在聊股票，你把錢留在定存裡。
+
+  - id: h30-debt
+    slot: home30
+    when: 'home == "stall"'
+    icon: 📒
+    text: 爸媽攤子的債還剩一筆。他們沒有開口，但你看過那本帳。
+    default: 2
+    options:
+      - label: 拿存款去還清
+        effects: { money: -20, family: 20 }
+        flag: paiddebt
+        lock:
+          when: "money < 35"
+          reason: 你存摺裡的數字，離那筆債還很遠。
+        story: 三十歲，你把存款領出來，替爸媽還清了攤子的債。
+      - label: 每個月分擔一點
+        effects: { money: -10, family: 10 }
+        story: 三十歲，你開始每個月匯一萬塊回家，沒有說是做什麼用的。
+      - label: 那是他們的債
+        effects: { money: 5, self: 5, family: -10 }
+        story: 三十歲，你看過家裡那本帳，然後把它放回了抽屜。
+
+  - id: h30-heir
+    slot: home30
+    when: 'home == "landlord"'
+    icon: 🗝️
+    text: 爸爸要你回來接手那幾間出租的房子：收租、修水電、跟房客周旋。
+    default: 1
+    options:
+      - label: 回去接
+        effects: { money: 15, self: -15, career: -10 }
+        flag: heir
+        story: 三十歲，你辭了工作回家收租，學會通馬桶和寫存證信函。
+      - label: 不要
+        effects: { self: 10, family: -10 }
+        story: 三十歲，爸爸要你回家收租，你說你想靠自己。
+
+  # ── venture32 ──
+  - id: v32-newborn
+    slot: venture32
+    when: "flag.married"
+    icon: 🍼
+    text: 小雨的產假明天結束。孩子才兩個月大。
+    default: 2
+    options:
+      - label: 你辭職在家帶
+        effects: { family: 15, career: -15, money: -5 }
+        flag: parental
+        story: 三十二歲，你辭了工作在家帶孩子，學會單手泡奶。
+      - label: 送去保母家
+        effects: { career: 5, money: -10, family: -5 }
+        story: 三十二歲，你們把孩子送去保母家，每個月的薪水少掉一半。
+      - label: 請媽媽來幫忙
+        effects: { family: 5, self: -5 }
+        story: 三十二歲，媽媽搬來幫忙帶孩子，客廳多了一張行軍床。
+
+  - id: v32-guarantor
+    slot: venture32
+    icon: ✍️
+    text: 表哥要開工廠，請你當貸款的保證人。「只是簽個名而已。」
+    default: 1
+    options:
+      - label: 簽
+        effects: { family: 10 }
+        flag: guarantor
+        story: 三十二歲，你在表哥的貸款文件上簽了名，當了保證人。
+      - label: 不簽
+        effects: { self: 5, family: -10 }
+        story: 三十二歲，表哥要你當保證人，你沒有簽，那年過年他沒跟你說話。
+
+  # ── family36 ──
+  - id: e36-preschool
+    slot: family36
+    when: "flag.married"
+    icon: 🎒
+    text: 孩子要上幼兒園了。雙語的一個月兩萬五；公立的要抽籤，就在家旁邊。
+    default: 2
+    options:
+      - label: 讀雙語的
+        effects: { money: -15, family: 5 }
+        story: 三十六歲，你咬牙讓孩子讀了雙語幼兒園，自己的午餐改成帶便當。
+      - label: 去抽公立的
+        effects: { money: 5 }
+        story: 三十六歲，你去排隊抽公立幼兒園，抽中的那天請全家吃了牛排。
+      - label: 留在家多帶一年
+        effects: { family: 10, career: -5 }
+        story: 三十六歲，你把孩子留在家多帶一年，每天下午陪著去公園。
+
+  - id: e36-weekend
+    slot: family36
+    when: "flag.single"
+    icon: 🐈
+    text: 朋友的週末都給了小孩。你的週末很長。
+    default: 3
+    options:
+      - label: 讓同事介紹對象
+        effects: { family: 5, self: -5 }
+        story: 三十六歲，你去吃了三次相親飯，每次都在聊對方的工作。
+      - label: 養一隻貓
+        effects: { self: 10, money: -5 }
+        flag: pet
+        story: 三十六歲，你從收容所帶回一隻橘貓，牠第一天就睡在你的枕頭上。
+      - label: 把週末排滿工作
+        effects: { career: 10, health: -5 }
+        story: 三十六歲，你把週末也排滿了工作，這樣就不用想太多。

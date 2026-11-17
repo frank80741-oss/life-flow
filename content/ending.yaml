@@ -1,0 +1,79 @@
+# 結局：分章人生複盤。
+ending:
+  chapters:
+    - { title: 童年, from: 0, to: 17 }
+    - { title: 青年, from: 18, to: 34 }
+    - { title: 中年, from: 35, to: 54 }
+    - { title: 晚年, from: 55, to: 69 }
+  perChapter: 2            # 每章最多挑幾個關鍵時刻
+  agePrefix: "{ageCN}歲，"  # 命運、時代、片段在結局裡的開頭
+
+  # 挑關鍵時刻的分數：分數高的先入選。
+  weights:
+    choice: 1            # 每個選擇的基本分
+    causedFate: 3        # 這個選擇後來引發了命運事件
+    hesitated: 1.5       # 猶豫到由命運代選
+    locked: 1.5          # 其他路都被鎖住
+    flag: 0.6            # 這個選擇設下了旗標
+    jitter: 0.4          # 隨機擾動，避免每次都挑同樣的
+    fateCausal: 3.5      # 命運（自己種的因）
+    fateLuck: 2          # 命運（純運氣）
+    moment: 1.2          # 人生片段
+    eraKid: 2            # 小時候遇到的時代事件
+    eraAdultEffect: 1.3  # 長大後遇到、有影響數值的時代事件
+    eraAdult: 0.5        # 長大後遇到、沒有影響的時代事件
+
+  lockedSuffix:
+    - 那時候，你其實已經沒得選。
+    - 別的路，早就關上了。
+    - 你沒有別的選項了。
+  hesitatedSuffix:
+    - 那一次，你猶豫太久，人生替你做了決定。
+    - 你還沒想好，事情就這樣定了。
+
+  # 七十歲那一頁：依數值高低各寫一句。
+  thresholds: { high: 65, mid: 40 }
+  finalLines:
+    - stat: family
+      high: 身邊總是圍著愛你的人。
+      mid: 還有幾個重要的人在身邊。
+      low: 晚年大多是一個人。
+    - stat: health
+      high: 還能自己爬山。
+      mid: 身體有些毛病，但還能照顧自己。
+      low: 大部分時間在醫院和藥袋之間。
+    - stat: self
+      high: 做過很多自己真心想做的事。
+      mid: 偶爾會想起那些沒做的事。
+      low: 一直在替別人而活。
+  closing: 這是你的一生。
+
+  # 最後成了什麼樣的人：看哪個數值最高。
+  identity:
+    - { stat: career, text: 把人生給了工作的人 }
+    - { stat: money,  text: 把安全感放在第一位的人 }
+    - { stat: family, text: 把家人放在第一位的人 }
+    - { stat: health, text: 把身體照顧好的人 }
+    - { stat: self,   text: 忠於自己的人 }
+  headline: "出生在{home}的{job}，最後成了{identity}。"
+
+  # 沒走的路：從這段年紀的選擇裡挑一個，一閃而過。
+  ghost:
+    from: 25
+    to: 48
+    lead: "如果 {age} 歲那年，你選了「{alt}」……"
+    body: 那會是另一個人生。另一群人、另一座城市、另一個 70 歲的你。
+
+  # 人生教練的提問：只問不答。有 when 的題目只在符合時才可能被問到。
+  questions:
+    - 你還滿意這一生嗎？
+    - 如果能回到某一年，你會回去嗎？
+    - 哪一個決定，是你真正自己做的？
+    - 你最想對 18 歲的自己說什麼？
+    - 阿凱會怎麼跟別人介紹你？
+    - { text: 那些被關上的門，你還記得是哪一年關上的嗎？, when: "locked >= 3", weight: 3 }
+    - { text: 那幾次來不及選的時候，你心裡其實想選什麼？, when: "hesitated >= 3", weight: 3 }
+    - { text: 如果小雨現在坐在你對面，你會先說什麼？, when: "flag.single", weight: 2 }
+    - { text: 你把身體換成了什麼？值得嗎？, when: "health < 35", weight: 3 }
+
+  shareText: "我在「人生流」活了一次：{born} 年出生在{home}，當了{job}，{endAge} 歲時成了{identity}。你會活成什麼樣？"

@@ -1,0 +1,26 @@
+# 全局設定與人生階段。階段的 background 和 chord 是畫面色調與環境音。
+config:
+  endAge: 70          # 人生在幾歲結束
+  thinkSeconds: 10    # 每張選擇卡的人生時鐘（秒）
+  adultAge: 18        # 幾歲以後算大人（時代事件改用 adult 文字，並開始影響數值）
+  minEraAge: 4        # 幾歲以前不記得時代事件
+  causalRatio: 0.5    # 命運事件裡「自己種的因」的比例
+  interludeMaxChild: 4  # 童年過場最多出現幾句
+  interludeMaxAdult: 3  # 成年後過場最多出現幾句
+
+stages:
+  - id: child
+    until: 18
+    background: "radial-gradient(120% 90% at 50% 0%,#3a2c1a,#17120c)"
+    chord: [261.6, 329.6, 392]
+  - id: youth
+    until: 35
+    background: "radial-gradient(120% 90% at 50% 0%,#1b3140,#0f141c)"
+    chord: [293.7, 370, 440]
+  - id: middle
+    until: 55
+    background: "radial-gradient(120% 90% at 50% 0%,#28243a,#121019)"
+    chord: [220, 261.6, 329.6]
+  - id: late
+    background: "radial-gradient(120% 90% at 50% 0%,#3d2228,#140d10)"
+    chord: [164.8, 196, 246.9]

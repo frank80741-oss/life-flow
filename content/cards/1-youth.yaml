@@ -1,0 +1,186 @@
+# 12–22 歲的候選卡。
+cards:
+  # ── child12 ──
+  - id: c12-stall
+    slot: child12
+    when: 'home == "stall"'
+    icon: 🍜
+    text: 放學後，媽媽要你到攤子幫忙收碗。同學在巷口等你去河堤騎腳踏車。
+    default: 1
+    options:
+      - label: 去攤子收碗
+        effects: { family: 5, self: -5 }
+        flag: helper
+        story: 十二歲，同學在巷口等你，你去了攤子收碗。
+      - label: 跟同學走
+        effects: { self: 5, family: -5 }
+        story: 十二歲，你丟下書包跟同學去河堤，回家時攤子已經收了。
+
+  - id: c12-speech
+    slot: child12
+    icon: 🎤
+    text: 老師要你代表全班參加演講比賽。你一想到台下那麼多人，手心就開始流汗。
+    default: 2
+    options:
+      - label: 上台
+        effects: { self: 5, career: 5 }
+        flag: stage
+        story: 十二歲，你站上司令台，講到一半忘詞，還是把它講完了。
+      - label: 跟老師說肚子痛
+        effects: { self: -5 }
+        story: 十二歲，演講比賽那天，你跟老師說你肚子痛。
+
+  - id: c12-wallet
+    slot: child12
+    icon: 👛
+    text: 你在巷口撿到一個皮夾，裡面有三張千元鈔，沒有人看到。
+    default: 3
+    options:
+      - label: 拿去派出所
+        effects: { self: 5 }
+        story: 十二歲，你把撿到的皮夾拿去派出所，警察請你喝了一瓶養樂多。
+      - label: 留下來
+        effects: { money: 5, self: -5 }
+        story: 十二歲，你撿到三千塊，藏在鉛筆盒底下，一直沒敢花。
+      - label: 交給媽媽
+        effects: { family: 5 }
+        story: 十二歲，你把撿到的皮夾交給媽媽，她牽著你一家一家去問。
+
+  # ── teen16 ──
+  - id: t16-fight
+    slot: teen16
+    icon: 🚪
+    text: 阿凱被隔壁班三個人堵在廁所。你剛好經過門口。
+    default: 3
+    options:
+      - label: 走進去
+        effects: { self: 5, family: 5, health: -5 }
+        flag: loyal
+        story: 十六歲，你走進那間廁所，和阿凱一起被打得流鼻血。
+      - label: 去找教官
+        effects: { career: 5 }
+        story: 十六歲，阿凱被堵在廁所，你跑去找了教官。
+      - label: 當作沒看到
+        effects: { self: -10 }
+        story: 十六歲，阿凱被堵在廁所，你低頭走了過去。
+
+  - id: t16-date
+    slot: teen16
+    icon: 🎬
+    text:
+      - when: "year >= 2012"
+        text: 你喜歡的人傳訊息來，約你週六去看電影。那天是模擬考前一天。
+      - text: 你喜歡的人塞了一張紙條給你，約你週六去看電影。那天是模擬考前一天。
+    default: 2
+    options:
+      - label: 去看電影
+        effects: { self: 10, career: -5 }
+        story: 十六歲，模擬考前一天，你坐在電影院裡，完全不記得演了什麼。
+      - label: 留在家讀書
+        effects: { career: 5, self: -5 }
+        story: 十六歲，喜歡的人約你看電影，你說你要讀書。
+
+  # ── school18 ──
+  - id: s18-retry
+    slot: school18
+    icon: 📄
+    text: 放榜了。分數離你想讀的學校，只差三分。
+    default: 2
+    options:
+      - label: 重考一年
+        effects: { career: 10, money: -5, self: -5 }
+        flag: retry
+        story: 十八歲，你差三分，走進南陽街的重考班，又坐了一年。
+      - label: 有什麼讀什麼
+        effects: { money: 5, self: -5 }
+        story: 十八歲，你差三分，填了一間沒聽過的學校。
+      - label: 不讀了，去工作
+        effects: { money: 10, career: 5, self: -5 }
+        flag: earlywork
+        story: 十八歲，你差三分，把成績單收進抽屜，去找了工作。
+
+  - id: s18-far
+    slot: school18
+    icon: 🚆
+    text:
+      - when: 'home == "single"'
+        text: 你考上的學校在另一個城市。媽媽說「去啊」，然後轉身去洗碗。
+      - text: 你考上的學校在另一個城市，坐火車要四個小時。
+    default: 2
+    options:
+      - label: 去外地讀
+        effects: { self: 10, family: -10 }
+        flag: faraway
+        story: 十八歲，你拖著一個行李箱，搬進另一個城市的宿舍。
+      - label: 讀離家近的
+        effects: { family: 10, self: -5 }
+        story: 十八歲，你放棄外地的學校，每天騎車回家吃晚飯。
+
+  # ── first20 ──
+  - id: f20-lend
+    slot: first20
+    icon: ✉️
+    text: 阿凱跟你借三萬塊，說下個月一定還。你沒有問他要做什麼。
+    default: 3
+    options:
+      - label: 借他
+        effects: { money: -10, family: 5 }
+        flag: lent
+        lock:
+          when: "money < 25"
+          reason: 你自己的戶頭，也只剩四位數。
+        story: 二十歲，你把三萬塊領出來，裝在信封裡交給阿凱。
+      - label: 借一半
+        effects: { money: -5 }
+        story: 二十歲，阿凱跟你借三萬，你借了他一萬五。
+      - label: 說你也沒有
+        effects: { family: -5 }
+        story: 二十歲，阿凱跟你借錢，你說你也沒有。
+
+  - id: f20-savings
+    slot: first20
+    icon: 💰
+    text: 你存到人生第一筆五萬塊。
+    default: 2
+    options:
+      - label: 買一台二手機車
+        effects: { self: 10, money: -10 }
+        story: 二十歲，你用第一筆存款買了一台二手機車，那個週末就騎到了海邊。
+      - label: 繼續存
+        effects: { money: 10 }
+        story: 二十歲，你存到五萬塊，把存摺鎖進抽屜，繼續存。
+      - label: 報名英文補習班
+        effects: { career: 10, money: -10 }
+        story: 二十歲，你把第一筆存款拿去繳了英文補習班的學費。
+
+  # ── young22 ──
+  - id: y22-taipei
+    slot: young22
+    icon: 🏙️
+    text: 阿凱說要上台北闖一闖，問你要不要一起，兩個人分租一間頂樓加蓋。
+    default: 2
+    options:
+      - label: 一起去
+        effects: { self: 10, career: 5, family: -5 }
+        flag: north
+        story: 二十二歲，你和阿凱搬進台北一間頂樓加蓋，夏天熱得像烤箱。
+      - label: 留在家鄉
+        effects: { family: 5, money: 5 }
+        story: 二十二歲，阿凱上了台北，你留在家鄉。
+
+  - id: y22-night
+    slot: young22
+    icon: 🌙
+    text: 白天上班，晚上你想去讀夜間部。學費是你三個月的薪水。
+    default: 2
+    options:
+      - label: 報名
+        effects: { career: 10, health: -5, money: -5 }
+        flag: nightschool
+        lock:
+          when: "money < 20"
+          reason: 三個月的薪水，你一個月都擠不出來。
+        story: 二十二歲，你白天上班，晚上趕去夜間部上課，在公車上吃晚餐。
+      - label: 下班就回家休息
+        effects: { health: 5 }
+        story: 二十二歲，你想過去讀夜間部，最後還是決定下班就回家。
