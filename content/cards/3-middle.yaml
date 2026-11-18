@@ -3,7 +3,7 @@ cards:
   # ── mid38 ──
   - id: m38-letgo
     slot: mid38
-    when: "career >= 50"
+    when: 'career >= 50 && job != "teacher"'   # 老師沒有權力請人走
     icon: 📋
     text: 你第一次帶人。底下有個同事年紀比你大、進度總是落後，上面要你請他走。
     default: 3
