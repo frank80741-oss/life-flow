@@ -86,7 +86,7 @@ cards:
   - id: f58-band
     slot: friend58
     when: "flag.guitar"
-    weight: 2
+    weight: 4   # 吉他線的回收；friend58 補到 6 張後要提高才不會被稀釋
     icon: 🎸
     text: 阿凱說，他女兒要結婚了。「我們把當年頂樓那首歌練回來，在婚禮上唱？」
     default: 2

@@ -127,7 +127,7 @@ fates:
     effects: { money: -15 }
   - id: phone-scam
     kind: luck
-    when: "year >= 2010"
+    when: "year >= 2010 && age < 60"   # 65 歲另有詐騙電話卡（m65-scamcall），避免同一局被騙兩次
     text: 一通自稱檢察官的電話。你匯出二十萬之後，才發現不對。
     effects: { money: -10, self: -5 }
   - id: early-tumor

@@ -2,6 +2,7 @@
 cards:
   - id: summer16
     slot: teen16
+    weight: 2           # 吉他是阿凱故事線（f58-band → 婚禮彈唱）的起點，補卡後要維持出現率
     icon: 🎸
     text: 高一暑假。你可以去打工、去補習，或跟阿凱在頂樓學吉他。
     default: 2
