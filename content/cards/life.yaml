@@ -1,0 +1,134 @@
+# 人生格、休息／年終格。原創初稿，W3 給 Louis 審。
+
+- id: L01
+  tile: life
+  ages: [22, 42]
+  needs: [employed]
+  title: 在職專班招生
+  text: 讀兩年，週末和晚上上課。主管說讀完有機會調薪。
+  options:
+    - label: 報名（學費 30 萬）
+      cost: { cash: 30, energy: 4 }
+      effects: [ { load: { v: 1, years: 2 } }, { delay: { years: 2, then: [ { salaryPct: { v: 0.1 } } ] } } ]
+      tags: [career]
+    - label: 現在不是時候
+      tags: [pass]
+
+- id: L02
+  tile: life
+  ages: [30, 60]
+  needs: [employed]
+  title: 主管問你要不要升遷
+  text: 薪水多 15%，但要帶人，責任和加班都會變多。
+  options:
+    - label: 接下來
+      effects: [ { salaryPct: { v: 0.15 } }, { load: { v: 1 } } ]
+      tags: [career]
+    - label: 婉拒，維持現在的節奏
+      tags: [pass, safe]
+
+- id: L03
+  tile: life
+  ages: [22, 45]
+  title: 同事約你週末去看展
+  text: 你們最近常一起吃午餐。他說：「展快結束了，要不要一起去？」
+  options:
+    - label: 赴約
+      cost: { cash: 1 }
+      effects: [ { energy: 2 } ]
+      tags: [fun]
+    - label: 週末想加班趕進度
+      effects: [ { cash: 2 }, { energy: -1 } ]
+      tags: [career]
+
+- id: L04
+  tile: life
+  ages: [25, 55]
+  needs: [employed]
+  title: 獵頭打電話來
+  text: 新公司薪水多兩成，但要重新建立人脈，前一年會很累。
+  options:
+    - label: 跳槽
+      effects: [ { salaryPct: { v: 0.2 } }, { energy: -4 }, { load: { v: 1, years: 1 } } ]
+      tags: [career]
+    - label: 留下來
+      tags: [pass, safe]
+
+- id: L05
+  tile: life
+  ages: [27, 55]
+  needs: ["!has:home"]
+  title: 看到想住一輩子的房子
+  text: 三房兩廳，離家人近。自備兩成，房貸 30 年，從此不用付房租。
+  options:
+    - label: 買下來（自備 300 萬）
+      cost: { cash: 300, energy: 2 }
+      effects:
+        - asset: { name: 自住三房, kind: home, value: 1500, income: 0, debt: { principal: 1200, years: 30, rate: 0.021 } }
+        - living: { v: -1.2 }
+      tags: [leverage, safe]
+    - label: 繼續租
+      tags: [pass]
+
+- id: L06
+  tile: life
+  ages: [40, 62]
+  title: 爸媽住院了
+  text: 醫生說要觀察一陣子。你要自己顧，還是請看護？
+  options:
+    - label: 請假自己照顧
+      effects: [ { energy: -5 }, { cash: -5 } ]
+      tags: [care]
+    - label: 請看護
+      effects: [ { cash: -40 }, { energy: -1 } ]
+      tags: [safe]
+
+- id: L07
+  tile: life
+  title: 朋友揪你一起上健身房
+  text: 每個月多一筆會費，但睡得比較好、比較有精神。
+  options:
+    - label: 加入（每月 0.2 萬）
+      effects: [ { living: { v: 0.2 } }, { load: { v: -1 } } ]
+      tags: [safe]
+    - label: 改天再說
+      tags: [pass]
+
+- id: L08
+  tile: life
+  ages: [24, 60]
+  title: 車子越開越常進廠
+  text: 業務說換新車可以零頭款，分五年付。
+  options:
+    - label: 換新車（貸 80 萬）
+      effects: [ { asset: { name: 新車, kind: car, value: 80, income: 0, debt: { principal: 80, years: 5, rate: 0.035 } } } ]
+      tags: [fun, leverage]
+    - label: 修一修繼續開
+      effects: [ { cash: -3 } ]
+      tags: [safe]
+
+- id: L09
+  tile: life
+  title: 好朋友要結婚，請你當伴郎伴娘
+  text: 要準備紅包、禮服，還要幫忙一整天。
+  options:
+    - label: 好啊，全力幫忙
+      effects: [ { cash: -2 }, { energy: -1 }, { flag: goodFriend } ]
+      tags: [fun]
+    - label: 包紅包就好
+      effects: [ { cash: -1 } ]
+      tags: [safe]
+
+# ---------- 休息／年終 ----------
+
+- id: R01
+  tile: rest
+  title: 年底了
+  text: 休個假充電，還是拚年終、多賺一點？
+  options:
+    - label: 休假（擲骰加精力）
+      effects: [ { restRoll: true } ]
+      tags: [rest]
+    - label: 拚年終（+1.5 個月薪水、精力 −2）
+      effects: [ { bonus: true } ]
+      tags: [bonus]

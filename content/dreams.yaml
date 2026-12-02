@@ -1,0 +1,44 @@
+# M7 先用 5 個夢想（核心玩法 §15）。條件照財富流線上版 docs/夢想清單_20261105.json，M8 再校準門檻。
+# 指標：cash 流動現金｜passiveYear 被動年收入｜expenseYear 總年支出（生活費＋還款）｜netWorth 淨資產
+#       energy 精力｜business 商業資產｜property 房地產（含自住）｜financial 金融資產｜debt 總負債｜age 年齡
+# op 可以是 >=、>、<=、==；ref 表示跟另一個指標比（可乘 times）
+
+- id: D02
+  name: 開一間夢想咖啡小店
+  star: 1
+  conds:
+    - { label: 商業資產 ≥ 200 萬, m: business, op: ">=", v: 200 }
+    - { label: 流動現金 ≥ 100 萬, m: cash, op: ">=", v: 100 }
+    - { label: 精力 ≥ 2, m: energy, op: ">=", v: 2 }
+
+- id: D04
+  name: 全款買下自住三房
+  star: 1
+  conds:
+    - { label: 房地產 ≥ 1,500 萬, m: property, op: ">=", v: 1500 }
+    - { label: 沒有負債, m: debt, op: "==", v: 0 }
+    - { label: 流動現金 ≥ 200 萬, m: cash, op: ">=", v: 200 }
+
+- id: D05
+  name: 背包客環遊世界一年
+  star: 1
+  conds:
+    - { label: 流動現金 ≥ 300 萬, m: cash, op: ">=", v: 300 }
+    - { label: 被動年收入 ≥ 60 萬, m: passiveYear, op: ">=", v: 60 }
+    - { label: 精力 ≥ 3, m: energy, op: ">=", v: 3 }
+
+- id: D01
+  name: 實現基礎財務自由
+  star: 2
+  conds:
+    - { label: 被動收入 > 總支出, m: passiveYear, op: ">", ref: expenseYear }
+    - { label: 淨資產 ≥ 1,500 萬, m: netWorth, op: ">=", v: 1500 }
+    - { label: 精力 ≥ 3, m: energy, op: ">=", v: 3 }
+
+- id: D07
+  name: 經營獨立選本書店
+  star: 2
+  conds:
+    - { label: 商業資產 ≥ 100 萬, m: business, op: ">=", v: 100 }
+    - { label: 被動收入 ≥ 總支出, m: passiveYear, op: ">=", ref: expenseYear }
+    - { label: 精力 ≥ 2, m: energy, op: ">=", v: 2 }

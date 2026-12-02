@@ -1,26 +1,22 @@
-// 從 content/ 讀出所有 YAML 資料檔並編譯（給終端機腳本和測試用）。
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+// 終端機工具用：從 content/ 讀資料（畫面那邊由 Vite 直接 import）。
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { parse } from 'yaml';
-import { compileContent, ContentError, mergeRaw } from '../../src/engine/index.ts';
-import type { Content } from '../../src/engine/index.ts';
+import type { Content } from '../../src/engine/types.ts';
 
-export const CONTENT_DIR = join(import.meta.dirname, '../../content');
+const root = join(import.meta.dirname, '..', '..', 'content');
+const y = (f: string) => parse(readFileSync(join(root, f), 'utf8'));
 
-export function loadContent(dir = CONTENT_DIR): Content {
-  const files = (readdirSync(dir, { recursive: true }) as string[])
-    .filter((f) => /\.ya?ml$/.test(f))
-    .sort();
-  const problems: string[] = [];
-  const parts = files.flatMap((f) => {
-    const file = relative(join(dir, '..'), join(dir, f));
-    try {
-      return [{ file, data: parse(readFileSync(join(dir, f), 'utf8')) }];
-    } catch (e) {
-      problems.push(`${file}：YAML 格式有問題（多半是縮排或冒號）：${(e as Error).message.split('\n')[0]}`);
-      return [];
-    }
-  });
-  if (problems.length) throw new ContentError(problems);
-  return compileContent(mergeRaw(parts));
+export function loadContent(): Content {
+  const cards = readdirSync(join(root, 'cards')).filter((f) => f.endsWith('.yaml')).sort().flatMap((f) => y(join('cards', f)) ?? []);
+  const ev = y('events.yaml');
+  return {
+    config: y('config.yaml'),
+    jobs: JSON.parse(readFileSync(join(root, 'jobs.json'), 'utf8')).jobs,
+    dreams: y('dreams.yaml'),
+    characters: y('characters.yaml'),
+    cards,
+    eras: ev.eras,
+    elder: ev.elder,
+  };
 }

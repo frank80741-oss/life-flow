@@ -1,0 +1,70 @@
+# 6 個固定電腦同齡人（核心玩法 §9）。每局抽 3 人。名字是占位，可換。
+# traits（0–1）：
+#   risk 敢冒險｜take 看到機會想接的程度｜restBias 休假（高）還是拚年終（低）
+#   leverage 敢借錢｜spend 愛花錢、愛體驗｜buffer 想留幾個月支出當預備金
+#   energyFloor 精力最低肯撐到多少（沒寫就用 config.ai.energyFloor）
+# likelyJobs：3 個「很可能」的職業合佔 75%，其餘職業分 25%
+
+- id: kai
+  name: 阿凱
+  gender: 男
+  type: 衝刺創業
+  color: "#F2A33A"
+  likelyJobs: [insurance, designer, chef]
+  traits: { risk: 0.9, take: 0.85, restBias: 0.3, leverage: 0.9, spend: 0.5, buffer: 1 }
+  line: 衝了再說，大不了重來。
+
+- id: yu
+  name: 小雨
+  gender: 女
+  type: 穩健緩衝
+  color: "#5FC3EA"
+  likelyJobs: [teacher, banker, police]
+  traits: { risk: 0.15, take: 0.35, restBias: 0.8, leverage: 0.1, spend: 0.3, buffer: 8 }
+  line: 先把預備金存好，我才睡得著。
+
+- id: yun
+  name: 小芸
+  gender: 女
+  type: 拚命三郎
+  color: "#E8618C"
+  likelyJobs: [doctor, ai, lawyer]
+  traits: { risk: 0.6, take: 0.95, restBias: 0.1, leverage: 0.5, spend: 0.2, buffer: 2, energyFloor: 1 }
+  line: 再撐一下，這個做完就休息。
+
+- id: de
+  name: 阿德
+  gender: 男
+  type: 好人
+  color: "#7CB342"
+  likelyJobs: [pt, guide, teacher]
+  traits: { risk: 0.4, take: 0.5, restBias: 0.5, leverage: 0.3, spend: 0.4, buffer: 3 }
+  line: 你需要的話，跟我說一聲。
+
+- id: yuu
+  name: 小宇
+  gender: 男
+  type: 活在當下
+  color: "#26A69A"
+  likelyJobs: [hair, guide, chef]
+  traits: { risk: 0.5, take: 0.3, restBias: 0.8, leverage: 0.4, spend: 0.9, buffer: 1 }
+  line: 錢再賺就有，這一刻不會再來。
+
+- id: xuan
+  name: 小萱
+  gender: 女
+  type: 規則型理財
+  color: "#B88AE6"
+  likelyJobs: [banker, insurance, ai]
+  traits: { risk: 0.4, take: 0.6, restBias: 0.5, leverage: 0.4, spend: 0.2, buffer: 6, roiMin: 0.04 }
+  line: 報酬率沒有 4% 以上，我不碰。
+
+# 模擬時「你」用的預設策略（不是角色池的一員）
+- id: you
+  name: 你
+  gender: ""
+  type: 一般玩家
+  color: "#FF5E5E"
+  likelyJobs: []
+  traits: { risk: 0.5, take: 0.6, restBias: 0.5, leverage: 0.5, spend: 0.4, buffer: 3 }
+  line: ""

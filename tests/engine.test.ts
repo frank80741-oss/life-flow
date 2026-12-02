@@ -1,275 +1,133 @@
 import { describe, expect, it } from 'vitest';
-import { compileContent, ContentError, createGame } from '../src/engine/index.ts';
-import type { ChoiceScene, Game, Scene } from '../src/engine/index.ts';
 import { loadContent } from '../scripts/lib/loadContent.ts';
+import {
+  createGame, advance, drain, roll, choose, canChoose, sell, repay, runToEnd, results, makeClock, validate,
+  passiveMonthly, expenseMonthly, salaryMonthly,
+} from '../src/engine/index.ts';
+import type { Content } from '../src/engine/index.ts';
 
-const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
-
-/** 一份最小但完整的內容，測試各自改動後再編譯。 */
-const base = () =>
-  clone({
-    config: { endAge: 70 },
-    stats: [
-      { id: 'money', name: '錢' },
-      { id: 'self', name: '自我' },
-    ],
-    births: [{ year: 1990, text: '1990 年' }],
-    homes: [
-      { id: 'poor', text: '窮', short: '窮人家', effects: { money: -30 } },
-      { id: 'rich', text: '富', short: '有錢人家', effects: { money: 30 } },
-    ],
-    jobs: [{ id: 'clerk', name: '店員' }],
-    timeline: [{ slot: 'a', age: 20 }, { fate: 30 }, { slot: 'b', age: [40, 45] }, { fate: 50 }],
-    cards: [
-      {
-        id: 'a1',
-        slot: 'a',
-        text: '{name} 要不要出國？',
-        default: 1,
-        options: [
-          {
-            label: '出國',
-            effects: { self: 10, money: -10 },
-            flag: 'abroad',
-            story: '你出國了。',
-            lock: { when: 'money < 30', reason: '沒錢。' },
-          },
-          { label: '留下', effects: { money: 10 }, flag: 'stay', story: '你留下了。' },
-        ],
-      },
-      {
-        id: 'b1',
-        slot: 'b',
-        text: [{ when: 'flag.abroad', text: '國外的朋友來信。' }, { text: '老同學來信。' }],
-        default: 2,
-        options: [
-          { label: '回信', story: '你回了信。' },
-          { label: '不回', story: '你沒回信。' },
-        ],
-      },
-    ],
-    fates: [
-      { id: 'c1', kind: 'causal', from: 'abroad', when: 'flag.abroad', text: '出國的因。', effects: { self: 5 } },
-      { id: 'c2', kind: 'causal', from: 'stay', when: 'flag.stay', text: '留下的因。', effects: { money: 5 } },
-      { id: 'l1', kind: 'luck', text: '運氣一。' },
-      { id: 'l2', kind: 'luck', text: '運氣二。' },
-    ],
-    eras: [
-      { year: 2000, icon: '📺', kid: '小時候的大事。', adult: '長大後的大事。', effects: { money: -5 } },
-      { year: 2025, icon: '📉', adult: '長大後的另一件大事。', effects: { money: -5 } },
-    ],
-    moments: [{ age: 35, icon: '🥂', text: '朋友結婚了。', button: '舉杯' }],
-    snippets: [{ age: 8, text: '八歲的事。', ending: 1 }],
-    ending: {
-      chapters: [
-        { title: '前半', from: 0, to: 34 },
-        { title: '後半', from: 35, to: 69 },
-      ],
-      weights: {
-        choice: 1, causedFate: 3, hesitated: 1.5, locked: 1.5, flag: 0.6, jitter: 0.4,
-        fateCausal: 3.5, fateLuck: 2, moment: 1.2, eraKid: 2, eraAdultEffect: 1.3, eraAdult: 0.5,
-      },
-      lockedSuffix: ['你沒得選。'],
-      hesitatedSuffix: ['你猶豫了。'],
-      finalLines: [{ stat: 'self', high: '高', mid: '中', low: '低' }],
-      closing: '這是你的一生。',
-      identity: [
-        { stat: 'money', text: '重視安全感的人' },
-        { stat: 'self', text: '忠於自己的人' },
-      ],
-      headline: '出生在{home}的{job}，最後成了{identity}。',
-      ghost: { from: 18, to: 60, lead: '如果 {age} 歲選了「{alt}」……', body: '另一個人生。' },
-      questions: ['你滿意嗎？', { text: '為什麼一直猶豫？', when: 'hesitated >= 2', weight: 100 }],
-      shareText: '{name} {born} {identity}',
-    },
-  });
-
-type Picker = (s: ChoiceScene) => { option: number; hesitated?: boolean };
-const firstOpen: Picker = (s) => ({ option: s.options.findIndex((o) => !o.locked) });
-
-function play(game: Game, pick: Picker = firstOpen): Scene[] {
-  const scenes: Scene[] = [game.scene];
-  while (game.scene.type !== 'ending') {
-    const s = game.scene;
-    scenes.push(s.type === 'choice' ? game.advance(pick(s)) : game.advance());
-  }
-  return scenes;
+const base = loadContent();
+/** 只會踩到「早睡一週」的世界：沒有隨機收支，方便算帳 */
+function quiet(): Content {
+  const c = structuredClone(base);
+  c.config.board.earth = { aware: 1 };
+  c.config.board.heaven = { aware: 1 };
+  c.config.board.hell = { aware: 1 };
+  c.cards = c.cards.filter((x) => x.id === 'W03');
+  c.config.eras.enabled = false;
+  for (const k of Object.keys(c.config.market) as (keyof typeof c.config.market)[]) c.config.market[k] = { drift: 0, vol: 0 };
+  return c;
 }
-const problemsOf = (raw: unknown): string => {
-  try {
-    compileContent(raw as Record<string, unknown>);
-  } catch (e) {
-    if (e instanceof ContentError) return e.problems.join('\n');
-    throw e;
+
+describe('內容', () => {
+  it('資料檔沒有問題', () => expect(validate(base)).toEqual([]));
+});
+
+describe('時鐘', () => {
+  for (const speed of ['even', 'accel'] as const) {
+    it(`${speed}：總長 30 分鐘、年紀換算來回一致`, () => {
+      const c = makeClock(base.config.time, speed);
+      expect(c.total).toBeCloseTo(1800, 5);
+      for (const a of [22, 30.5, 47.25, 69.9]) expect(c.ageAt(c.timeAt(a))).toBeCloseTo(a, 6);
+    });
   }
-  return '';
-};
-const only = (raw: ReturnType<typeof base>, home: string) => {
-  for (const h of raw.homes) (h as any).weight = h.id === home ? 1 : 0;
-  return compileContent(raw);
-};
-
-describe('流程', () => {
-  it('同名同種子會重現同一條人生', () => {
-    const c = compileContent(base());
-    const a = play(createGame(c, { name: '小明', seed: 's1' }));
-    const b = play(createGame(c, { name: '小明', seed: 's1' }));
-    expect(a).toEqual(b);
-    expect(a.at(-1)!.type).toBe('ending');
-  });
-
-  it('文字會代換名字，並依條件切換版本', () => {
-    const scenes = play(createGame(only(base(), 'rich'), { name: '小美', seed: 'x' }));
-    const cards = scenes.filter((s) => s.type === 'choice');
-    expect(cards[0]!.text).toBe('小美 要不要出國？');
-    expect(cards[1]!.text).toBe('國外的朋友來信。');
-    expect(cards[1]!.age).toBeGreaterThanOrEqual(40);
-    expect(cards[1]!.age).toBeLessThanOrEqual(45);
-  });
-
-  it('數值不夠時選項被鎖，並寫出原因；預設選項被鎖時改用沒鎖的', () => {
-    const game = createGame(only(base(), 'poor'), { name: 'a', seed: 'x' });
-    const card = play(game).find((s) => s.type === 'choice')!;
-    expect(card.options[0]!.locked).toBe('沒錢。');
-    expect(card.defaultOption).toBe(1);
-    expect(game.state.log[0]!.forced).toBe(true);
-    expect(game.state.locked).toBe(1);
-    expect(game.scene.type === 'ending' && game.scene.chapters[0]!.lines.join('')).toContain('你沒得選。');
-  });
-
-  it('不能硬選被鎖住的選項', () => {
-    const game = createGame(only(base(), 'poor'), { name: 'a', seed: 'x' });
-    while (game.scene.type !== 'choice') game.advance();
-    expect(() => game.advance({ option: 0 })).toThrow('鎖住');
-  });
-
-  it('全部選項都被鎖時，放開最後一個', () => {
-    const raw = base();
-    (raw.cards[0]!.options[1] as any).lock = { when: 'age > 0', reason: '也不行。' };
-    const card = play(createGame(only(raw, 'poor'), { name: 'a', seed: 'x' })).find((s) => s.type === 'choice')!;
-    expect(card.options.map((o) => Boolean(o.locked))).toEqual([true, false]);
-  });
-
-  it('猶豫會記進故事，也會影響教練提問', () => {
-    const game = createGame(only(base(), 'rich'), { name: 'a', seed: 'x' });
-    play(game, (s) => ({ option: s.defaultOption, hesitated: true }));
-    expect(game.state.hesitated).toBe(2);
-    expect(game.state.log[0]!.story).toBe('你出國了。');
-    const end = game.scene;
-    expect(end.type === 'ending' && end.question).toBe('為什麼一直猶豫？');
-  });
-
-  it('時代事件：小時候不影響數值，長大後才影響', () => {
-    const game = createGame(only(base(), 'rich'), { name: 'a', seed: 'x' });
-    const scenes = play(game, (s) => ({ option: 1 }));
-    const eras = scenes.flatMap((s) => (s.type === 'interlude' ? s.beats.filter((b) => b.kind === 'era') : []));
-    expect(eras.map((e) => e.text)).toEqual(['小時候的大事。', '長大後的另一件大事。']);
-    // 50 起始 +30 家庭 +10 留下 -5（只有 2025 那次）+ 命運可能 +5
-    expect([85, 90]).toContain(game.state.stats.money);
-  });
-
-  it('結局每章都有內容，並帶出沒走的路與分享文字', () => {
-    const game = createGame(only(base(), 'rich'), { name: '小明', seed: 'x' });
-    play(game);
-    const end = game.scene;
-    if (end.type !== 'ending') throw new Error('沒有走到結局');
-    expect(end.chapters.map((c) => c.title)).toEqual(['前半', '後半']);
-    expect(end.chapters.every((c) => c.lines.length >= 1 && c.lines.length <= 2)).toBe(true);
-    expect(end.ghost!.lead).toMatch(/如果 \d+ 歲選了「.+」……/);
-    expect(end.shareText).toMatch(/^小明 1990 .+的人$/);
-    expect(end.timeline.filter((t) => t.kind === 'choice')).toHaveLength(2);
-  });
-
-  it('同一個互斥群組一局只會出現一張', () => {
-    const raw = base();
-    (raw.cards[0] as any).group = 'g';
-    (raw.cards[1] as any).group = 'g';
-    raw.cards.push({ ...clone(raw.cards[1]!), id: 'b2', group: undefined, text: '另一張。' } as any);
-    const game = createGame(compileContent(raw), { name: 'a', seed: 'x' });
-    const cards = play(game).filter((s) => s.type === 'choice');
-    expect(cards.map((c) => c.cardId)).toEqual(['a1', 'b2']);
-  });
-
-  it('槽位沒有符合條件的卡時跳過，不會卡住', () => {
-    const raw = base();
-    (raw.cards[1] as any).when = 'born > 2050';
-    const game = createGame(compileContent(raw), { name: 'a', seed: 'x' });
-    play(game);
-    expect(game.state.skippedSlots).toEqual(['b']);
+  it('漸快：年輕時一年比較長', () => {
+    const c = makeClock(base.config.time, 'accel');
+    expect(c.yearSeconds(22)).toBeGreaterThan(c.yearSeconds(60));
   });
 });
 
-describe('命運 5:5', () => {
-  it('每局兩次命運，剛好一次是自己種的因', () => {
-    const c = compileContent(base());
-    for (let i = 0; i < 200; i++) {
-      const game = createGame(c, { name: 'a', seed: `f${i}` });
-      play(game);
-      expect(game.state.fates).toHaveLength(2);
-      expect(game.state.fates.filter((f) => f.causal)).toHaveLength(1);
-    }
+describe('整局', () => {
+  it('同一個種子跑出同一局', () => {
+    const a = createGame(base, { seed: 'same', allAI: true }); runToEnd(a);
+    const b = createGame(base, { seed: 'same', allAI: true }); runToEnd(b);
+    expect(results(a)).toEqual(results(b));
   });
-
-  it('次數是奇數時，長期平均仍接近一半', () => {
-    const raw = base();
-    raw.timeline.pop();
-    const c = compileContent(raw);
-    let causal = 0;
-    for (let i = 0; i < 1000; i++) {
-      const game = createGame(c, { name: 'a', seed: `g${i}` });
-      play(game);
-      causal += game.state.fates.filter((f) => f.causal).length;
-    }
-    expect(causal / 1000).toBeGreaterThan(0.44);
-    expect(causal / 1000).toBeLessThan(0.56);
+  it('全電腦一局跑得完，一歲 4 拍', () => {
+    const s = createGame(base, { seed: 'full', allAI: true });
+    runToEnd(s);
+    const rolls = s.log.filter((e) => e.kind === 'roll');
+    expect(s.over).toBe(true);
+    expect(rolls.length).toBe(48 * 4);
+    expect(new Set(s.players.map((p) => p.job.id)).size).toBe(4);   // 四人職業不重複
   });
 });
 
-describe('內容檢查', () => {
-  it('條件裡打錯旗標、數值、家庭代號都會被抓到', () => {
-    const raw = base();
-    (raw.cards[1] as any).when = 'flag.abraod';
-    (raw.cards[0]!.options[0] as any).lock.when = 'mony < 30';
-    (raw.snippets[0] as any).when = 'home == "pooor"';
-    const msg = problemsOf(raw);
-    expect(msg).toContain('旗標「abraod」');
-    expect(msg).toContain('不認得「mony」');
-    expect(msg).toContain('沒有「pooor」這個家庭代號');
+describe('每歲結算', () => {
+  it('現金＋＝月薪×12＋被動−生活費−還款', () => {
+    const s = createGame(quiet(), { seed: 'calc', allAI: true, humanJobId: 'pt' });
+    const p = s.players[0]!;
+    const before = p.cash;
+    const expect23 = (salaryMonthly(p, 22, 0.3) + passiveMonthly(p) - expenseMonthly(p, 22)) * 12;
+    advance(s, s.clock.timeAt(23) + 0.01);
+    const rec = p.history[0]!;
+    expect(rec.age).toBe(22);
+    expect(rec.saved).toBeCloseTo(expect23, 1);
+    expect(p.cash).toBeCloseTo(before + rec.saved, 1);
   });
-
-  it('卡片缺欄位、效果寫錯、槽位不存在都會指出是哪一張', () => {
-    const raw = base();
-    delete (raw.cards[0] as any).default;
-    (raw.cards[0]!.options[1] as any).effects = { happiness: 5 };
-    (raw.cards[1] as any).slot = 'zzz';
-    const msg = problemsOf(raw);
-    expect(msg).toContain('卡片「a1」：缺少 default');
-    expect(msg).toContain('卡片「a1」 的第 2 個選項：effects 裡沒有「happiness」');
-    expect(msg).toContain('卡片「b1」：時間軸上沒有「zzz」這個槽位');
-    expect(msg).toContain('槽位「b」沒有任何卡片');
+  it('現金不夠付，自動借 10% 信貸', () => {
+    const s = createGame(quiet(), { seed: 'loan', allAI: true });
+    const p = s.players[1]!;
+    p.cash = -50;
+    advance(s, s.clock.timeAt(23) + 0.01);
+    expect(p.cash).toBe(0);
+    expect(p.debts.some((d) => d.name === '緊急信貸' && d.rate === 0.1)).toBe(true);
   });
-
-  it('時間軸年紀要由小到大', () => {
-    const raw = base();
-    raw.timeline[1] = { fate: 15 } as any;
-    expect(problemsOf(raw)).toContain('年紀要比前一項大');
-  });
-
-  it('條件語法支援 in、括號、否定與中文引號', () => {
-    const raw = base();
-    (raw.cards[1] as any).when = '!(home in ["poor"]) && (job == 「clerk」 || year >= 2100)';
-    const game = createGame(only(raw, 'rich'), { name: 'a', seed: 'x' });
-    expect(play(game).filter((s) => s.type === 'choice')).toHaveLength(2);
+  it('被動收入蓋過支出就飛上天堂', () => {
+    const s = createGame(quiet(), { seed: 'fly', allAI: true });
+    const p = s.players[2]!;
+    p.assets.push({ uid: 999, name: '測試收租', kind: 'property', value: 100, income: 50, workload: 0, active: false, boughtAge: 22, cost: 100 });
+    advance(s, s.clock.timeAt(23) + 0.01);
+    expect(p.layer).toBe('heaven');
   });
 });
 
-describe('正式內容', () => {
-  it('content/ 的資料檔通過檢查，而且隨機跑 100 條人生都走得到結局', () => {
-    const c = loadContent();
-    for (let i = 0; i < 100; i++) {
-      const game = createGame(c, { name: '測試', seed: `real${i}` });
-      const scenes = play(game, (s) => ({ option: s.defaultOption, hesitated: i % 3 === 0 }));
-      expect(scenes.at(-1)!.type).toBe('ending');
-    }
+describe('玩家操作', () => {
+  it('你沒按擲骰，下一拍對手照走、你那拍沒了', () => {
+    const s = createGame(base, { seed: 'manual' });
+    advance(s, 0.01);
+    expect(s.rollOpen).toBe(true);
+    const myPos = s.players[0]!.pos;
+    advance(s, s.clock.timeAt(22.25));
+    const missed = drain(s).filter((e) => e.kind === 'roll' && e.missed);
+    expect(missed.length).toBe(1);
+    expect(s.players[0]!.pos).toBe(myPos);
+    expect(s.players.slice(1).every((p) => p.pos > 0)).toBe(true);
+  });
+  it('按擲骰：四人一起走', () => {
+    const s = createGame(base, { seed: 'press' });
+    advance(s, 0.01);
+    expect(roll(s)).toBe(true);
+    expect(s.players.every((p) => p.pos > 0)).toBe(true);
+    expect(roll(s)).toBe(false);   // 同一拍不能擲兩次
+  });
+  it('現金不夠的選項不能選', () => {
+    const s = createGame(base, { seed: 'card' });
+    const me = s.players[0]!;
+    me.pending = { card: base.cards.find((c) => c.id === 'O04')! };
+    me.cash = 10;
+    expect(canChoose(s, 0).ok).toBe(false);
+    expect(choose(s, 0)).toBe(false);
+    expect(choose(s, 1)).toBe(true);
+    expect(me.pending).toBe(null);
+  });
+  it('賣資產：市值 9 折，先還清綁的貸款', () => {
+    const s = createGame(quiet(), { seed: 'sell', humanJobId: 'doctor' });
+    const me = s.players[0]!;
+    const home = me.assets.find((a) => a.kind === 'home')!;
+    const loan = me.debts.find((d) => d.assetUid === home.uid)!.principal;
+    const cash = me.cash;
+    expect(sell(s, 0, home.uid)).toBe(true);
+    expect(me.cash).toBeCloseTo(cash + home.value * 0.9 - loan, 2);
+    expect(me.debts.some((d) => d.assetUid === home.uid)).toBe(false);
+  });
+  it('提前還款', () => {
+    const s = createGame(quiet(), { seed: 'repay', humanJobId: 'pt' });
+    const me = s.players[0]!;
+    const d = me.debts[0]!;
+    me.cash = 100;
+    expect(repay(s, 0, d.uid)).toBe(true);
+    expect(me.debts.length).toBe(0);
+    expect(me.cash).toBeCloseTo(100 - 24, 2);
   });
 });

@@ -1,0 +1,131 @@
+# 不用選的卡：逆境（踩到就掉進地獄）、地獄裡的逆境、行情、覺察、出口。原創初稿，W3 給 Louis 審。
+
+# ---------- 逆境（人間踩到 → 掉進地獄） ----------
+- id: A01
+  tile: adv
+  needs: [employed]
+  title: 公司裁員
+  text: 早上開會宣布部門解散。你被列在名單上。
+  effects: [ { unemployed: true } ]
+
+- id: A02
+  tile: adv
+  ages: [22, 50]
+  title: 分手了
+  text: 交往很久的人說想一個人走一段路。你好幾個月提不起勁。
+  effects: [ { energy: -6 } ]
+
+- id: A03
+  tile: adv
+  title: 一場大病
+  text: 健檢報告要你回診，接著是住院和半年的復健。
+  effects: [ { energy: -8 }, { cash: -20 } ]
+
+- id: A04
+  tile: adv
+  title: 借出去的錢要不回來
+  text: 朋友說周轉一下就還，後來電話再也打不通。
+  effects: [ { cashPct: -0.25 } ]
+
+- id: A05
+  tile: adv
+  title: 車禍
+  text: 人沒大礙，但車和對方的醫藥費都要處理。
+  effects: [ { cash: -15 }, { energy: -4 } ]
+
+- id: A06
+  tile: adv
+  needs: ["has:business"]
+  title: 合夥的生意出事了
+  text: 合夥人帳目不清，店只能先收起來重整。
+  effects: [ { market: { kinds: [business], pct: -0.5 } }, { energy: -3 } ]
+
+# ---------- 地獄裡的逆境（已經在谷底，又一件事） ----------
+- id: H01
+  tile: hadv
+  title: 房東說要漲租金
+  text: 本來就緊，現在每個月又多一筆。
+  effects: [ { living: { v: 0.3, years: 2 } } ]
+
+- id: H02
+  tile: hadv
+  title: 失眠
+  text: 半夜一直醒來，白天什麼都做不好。
+  effects: [ { energy: -3 } ]
+
+- id: H03
+  tile: hadv
+  title: 卡費繳不出來
+  text: 只好先繳最低應繳，利息一直滾。
+  effects: [ { debt: { name: 卡債, principal: 10, years: 3, rate: 0.15 } } ]
+
+# ---------- 出口 ----------
+- id: X01
+  tile: exit
+  title: 有人拉你一把
+  text: 以前的同事介紹了一份工作，你決定重新開始。
+  effects: [ { exit: true } ]
+
+- id: X02
+  tile: exit
+  title: 撐過來了
+  text: 某天早上醒來，你發現自己沒那麼難受了。可以往上走了。
+  effects: [ { exit: true }, { energy: 2 } ]
+
+# ---------- 行情 ----------
+- id: M01
+  tile: mkt
+  title: 股市大漲
+  text: 新聞說指數創新高。
+  effects: [ { market: { kinds: [fund, stock], pct: 0.15 } } ]
+
+- id: M02
+  tile: mkt
+  title: 股市修正
+  text: 一週跌了一成，大家都在問要不要停損。
+  effects: [ { market: { kinds: [fund, stock], pct: -0.12 } } ]
+
+- id: M03
+  tile: mkt
+  title: 房市回溫
+  text: 附近又有新建案，房價跟著漲。
+  effects: [ { market: { kinds: [property, home], pct: 0.08 } } ]
+
+- id: M04
+  tile: mkt
+  needs: [employed]
+  title: 景氣差，公司減薪
+  text: 老闆說撐過這兩年就恢復。
+  effects: [ { salaryPct: { v: -0.1, years: 2 } } ]
+
+- id: M05
+  tile: mkt
+  title: 物價上漲
+  text: 便當從 90 漲到 110，什麼都變貴了。
+  effects: [ { living: { v: 0.2 } } ]
+
+# ---------- 覺察 ----------
+- id: W01
+  tile: aware
+  title: 記帳一個月
+  text: 你發現每個月有好幾千塊花在根本不記得的地方。
+  effects: [ { living: { v: -0.2 } }, { energy: -1 } ]
+
+- id: W02
+  tile: aware
+  title: 讀完一本理財書
+  text: 書上說：「先付錢給自己。」你把這句話抄在手機備忘錄。
+  effects: [ { energy: 1 }, { flag: payYourself } ]
+
+- id: W03
+  tile: aware
+  title: 早睡一週
+  text: 你關掉手機提早上床，早上醒來覺得腦袋清楚多了。
+  effects: [ { energy: 2 } ]
+
+- id: W04
+  tile: aware
+  needs: ["!flag:insured"]
+  title: 盤點保險
+  text: 你把保單攤開來看，補上缺的醫療險。逆境來的時候，損失會少一半。
+  effects: [ { cash: -1 }, { flag: insured } ]

@@ -1,18 +1,11 @@
-// 檢查資料檔：npm run check
-import { ContentError } from '../src/engine/index.ts';
+// npm run check：檢查 content/ 資料
 import { loadContent } from './lib/loadContent.ts';
+import { validate } from '../src/engine/validate.ts';
 
-try {
-  const c = loadContent();
-  const slots = c.timeline.filter((b) => b.kind === 'slot').length;
-  console.log('✓ 內容檔沒有問題');
-  console.log(
-    `  選擇卡 ${c.cards.length} 張／槽位 ${slots} 個／命運 ${c.fates.length} 則` +
-      `（運氣 ${c.fates.filter((f) => f.kind === 'luck').length}、因果 ${c.fates.filter((f) => f.kind === 'causal').length}）` +
-      `／時代 ${c.eras.length} 則／片段 ${c.moments.length} 則／過場小句 ${c.snippets.length} 句`,
-  );
-} catch (e) {
-  if (!(e instanceof ContentError)) throw e;
-  console.error(`✗ ${e.message}`);
-  process.exit(1);
-}
+const c = loadContent();
+const problems = validate(c);
+const count = (t: string) => c.cards.filter((x) => x.tile === t).length;
+console.log(`卡片 ${c.cards.length} 張（機會 ${count('opp')}、大機會 ${count('big')}、人生 ${count('life')}、休息 ${count('rest')}、逆境 ${count('adv')}、地獄逆境 ${count('hadv')}、出口 ${count('exit')}、行情 ${count('mkt')}、覺察 ${count('aware')}）`);
+console.log(`職業 ${c.jobs.length}、夢想 ${c.dreams.length}、角色 ${c.characters.length - 1}＋你、時代事件 ${c.eras.length}`);
+if (problems.length) { console.log('\n問題：'); problems.forEach((p) => console.log('  ✗ ' + p)); process.exit(1); }
+console.log('✓ 內容沒有問題');

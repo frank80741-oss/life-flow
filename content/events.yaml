@@ -1,0 +1,66 @@
+# 時代大事件（四人同一歲一起遇到）與長者台詞。原創初稿，W3 給 Louis 審。
+# 時代事件每局每個時間點抽一個；M7 先各寫一個。
+
+eras:
+  - id: E1
+    age: 35
+    title: 金融風暴
+    text: 海外銀行接連倒閉，股市一個月跌了三成。
+    effects:
+      all: [ { market: { kinds: [fund, stock], pct: -0.3 } }, { market: { kinds: [business], pct: -0.15 } } ]
+      jobs:
+        banker: [ { salaryPct: { v: -0.1, years: 2 } } ]
+        insurance: [ { salaryPct: { v: -0.1, years: 2 } } ]
+        ai: [ { salaryPct: { v: -0.1, years: 2 } } ]
+  - id: E2
+    age: 47
+    title: 疫情
+    text: 大家都待在家，餐廳、旅行社、美髮店門可羅雀，醫院忙翻了。
+    effects:
+      jobs:
+        chef: [ { salaryPct: { v: -0.3, years: 2 } } ]
+        guide: [ { salaryPct: { v: -0.3, years: 2 } } ]
+        hair: [ { salaryPct: { v: -0.3, years: 2 } } ]
+        doctor: [ { energy: -8 } ]
+        pt: [ { energy: -5 } ]
+  - id: E3
+    age: 58
+    title: 房價飆漲
+    text: 三年漲了三成。有房的人帳面變有錢，沒房的人房租一直漲。
+    effects:
+      all: [ { market: { kinds: [property, home], pct: 0.3 } } ]
+      noProperty: [ { living: { v: 0.3 } } ]
+
+elder:
+  # 每 5 歲依現況挑一句（順序就是優先順序），60 歲另外先說「時間不多了」
+  energyLow:
+    - 你最近是不是很累？精力見底的時候，什麼機會都接不了。
+    - 先睡飽。身體垮了，錢再多也用不到。
+  cashTight:
+    - 現金只剩不到三個月的支出。逆境來的時候，你撐得住嗎？
+    - 手上的錢有點緊，下一個機會先想清楚再接。
+  hell:
+    - 先撐住，我們想辦法上去。
+    - 這不是你的錯。先顧好自己，出口會出現的。
+  dreamDone:
+    - 夢想完成了。接下來，你想怎麼過？
+  dreamClose:
+    - 夢想只差一項了。你覺得卡在哪裡？
+  heaven:
+    - 錢開始替你工作了。你現在最想把時間花在哪裡？
+  reflect:
+    - 這五年，你的錢大多花去哪裡？
+    - 你存下來的錢，有在幫你工作嗎？
+    - 如果五年後回頭看，你會希望現在多做什麼？
+  warn60:
+    - 時間不多了。
+  firstTile:
+    opp: 機會要錢，也要精力。看清楚再接。
+    mkt: 行情會漲也會跌。沒賣掉之前，都只是帳面上的數字。
+    aware: 停下來想一想，也是一種前進。
+    life: 人生的大事，常常沒有標準答案。
+    rest: 休假還是拚年終？精力也是你的資產。
+    adv: 逆境來了。平常存的預備金和保險，現在派上用場。
+    big: 這裡的機會比較大，風險也比較大。
+    exit: 出口在這裡。上去以後，記得這段日子。
+    hadv: 谷底的時候，一件小事也會很重。撐著。

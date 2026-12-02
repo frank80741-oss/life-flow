@@ -1,0 +1,366 @@
+{
+ "_source": "財富流線上版/docs/12職業開局提案_20261106_r3（11/06 確認數值）；單位：萬元，薪水、生活費、資產收入都是每月",
+ "jobs": [
+  {
+   "id": "doctor",
+   "name": "醫師",
+   "sector": "醫療",
+   "salary": 15.0,
+   "living": 9.0,
+   "cash": 8.0,
+   "energy": 12,
+   "assets": [
+    {
+     "id": "home",
+     "name": "自住小宅",
+     "kind": "home",
+     "value": 480.0,
+     "income": 0.0
+    },
+    {
+     "id": "car",
+     "name": "個人代步車",
+     "kind": "car",
+     "value": 40.0,
+     "income": 0.0
+    }
+   ],
+   "debts": [
+    {
+     "id": "home",
+     "name": "自住房貸",
+     "principal": 360.0,
+     "annualPrincipal": 12.0,
+     "rate": 0.03,
+     "assetId": "home"
+    },
+    {
+     "id": "car",
+     "name": "車貸",
+     "principal": 24.0,
+     "annualPrincipal": 6.0,
+     "rate": 0.04,
+     "assetId": "car"
+    }
+   ],
+   "intro": "你有較高的職業收入，也已承擔一間自住房與車輛的貸款。帳面資產不少，能立即投入的現金與精力則有限。"
+  },
+  {
+   "id": "ai",
+   "name": "AI工程師",
+   "sector": "資訊科技",
+   "salary": 12.0,
+   "living": 7.5,
+   "cash": 12.0,
+   "energy": 14,
+   "assets": [
+    {
+     "id": "fund",
+     "name": "既有基金部位",
+     "kind": "fund",
+     "value": 30.0,
+     "income": 0.075
+    }
+   ],
+   "debts": [
+    {
+     "id": "extra",
+     "name": "就學貸款",
+     "principal": 24.0,
+     "annualPrincipal": 4.8,
+     "rate": 0.02
+    }
+   ],
+   "intro": "你靠技術工作維持收入，生活與學習也占去一部分預算。手上有基金部位，仍需逐步處理學貸。"
+  },
+  {
+   "id": "teacher",
+   "name": "教師",
+   "sector": "教育",
+   "salary": 6.0,
+   "living": 3.6,
+   "cash": 28.0,
+   "energy": 26,
+   "assets": [
+    {
+     "id": "fund",
+     "name": "既有基金部位",
+     "kind": "fund",
+     "value": 12.0,
+     "income": 0.03
+    }
+   ],
+   "debts": [],
+   "intro": "你把工作與日常安排得較有秩序。開局沒有貸款，有一點現金和基金可留給下一個選擇。"
+  },
+  {
+   "id": "police",
+   "name": "警察",
+   "sector": "公共安全",
+   "salary": 7.0,
+   "living": 4.0,
+   "cash": 20.0,
+   "energy": 20,
+   "assets": [
+    {
+     "id": "car",
+     "name": "個人代步車",
+     "kind": "car",
+     "value": 18.0,
+     "income": 0.0
+    }
+   ],
+   "debts": [
+    {
+     "id": "car",
+     "name": "車貸",
+     "principal": 10.0,
+     "annualPrincipal": 2.5,
+     "rate": 0.03,
+     "assetId": "car"
+    }
+   ],
+   "intro": "你的工作需要協調與應變，日常也有自己的收支安排。這張開局持有一輛代步車和小額車貸。"
+  },
+  {
+   "id": "banker",
+   "name": "銀行行員",
+   "sector": "金融服務",
+   "salary": 7.0,
+   "living": 4.2,
+   "cash": 30.0,
+   "energy": 18,
+   "assets": [
+    {
+     "id": "fund",
+     "name": "既有基金部位",
+     "kind": "fund",
+     "value": 40.0,
+     "income": 0.1
+    }
+   ],
+   "debts": [
+    {
+     "id": "credit",
+     "name": "信用卡分期",
+     "principal": 12.0,
+     "annualPrincipal": 2.4,
+     "rate": 0.06
+    }
+   ],
+   "intro": "你熟悉金融業的工作流程，自己的資產與分期仍需要整理。這張開局有較多可動用現金和基金。"
+  },
+  {
+   "id": "lawyer",
+   "name": "律師",
+   "sector": "法律",
+   "salary": 13.0,
+   "living": 8.0,
+   "cash": 6.0,
+   "energy": 22,
+   "assets": [
+    {
+     "id": "fund",
+     "name": "既有基金部位",
+     "kind": "fund",
+     "value": 20.0,
+     "income": 0.05
+    },
+    {
+     "id": "car",
+     "name": "個人代步車",
+     "kind": "car",
+     "value": 30.0,
+     "income": 0.0
+    }
+   ],
+   "debts": [
+    {
+     "id": "car",
+     "name": "車貸",
+     "principal": 18.0,
+     "annualPrincipal": 6.0,
+     "rate": 0.035,
+     "assetId": "car"
+    },
+    {
+     "id": "extra",
+     "name": "個人貸款",
+     "principal": 48.0,
+     "annualPrincipal": 6.0,
+     "rate": 0.06
+    }
+   ],
+   "intro": "你的職業收入較高，生活開支與既有貸款也占去不少。這張開局現金少，但保留一些精力，能選擇先處理貸款或等待合適投入。"
+  },
+  {
+   "id": "hair",
+   "name": "美髮師",
+   "sector": "個人服務",
+   "salary": 6.0,
+   "living": 3.0,
+   "cash": 18.0,
+   "energy": 32,
+   "assets": [
+    {
+     "id": "car",
+     "name": "個人代步車",
+     "kind": "car",
+     "value": 12.0,
+     "income": 0.0
+    }
+   ],
+   "debts": [
+    {
+     "id": "extra",
+     "name": "個人貸款",
+     "principal": 8.0,
+     "annualPrincipal": 2.0,
+     "rate": 0.05
+    }
+   ],
+   "intro": "你在服務客人、工作和自己的生活之間累積資源。這張開局生活費較低，有一輛代步車和小額貸款。"
+  },
+  {
+   "id": "designer",
+   "name": "室內設計師",
+   "sector": "空間設計",
+   "salary": 8.0,
+   "living": 4.2,
+   "cash": 10.0,
+   "energy": 30,
+   "assets": [
+    {
+     "id": "car",
+     "name": "個人代步車",
+     "kind": "car",
+     "value": 24.0,
+     "income": 0.0
+    }
+   ],
+   "debts": [
+    {
+     "id": "car",
+     "name": "車貸",
+     "principal": 16.0,
+     "annualPrincipal": 4.0,
+     "rate": 0.04,
+     "assetId": "car"
+    },
+    {
+     "id": "extra",
+     "name": "個人貸款",
+     "principal": 12.0,
+     "annualPrincipal": 2.4,
+     "rate": 0.05
+    }
+   ],
+   "intro": "你的工作圍繞設計、溝通和交付。這張開局保有較多精力，但現金偏少，車與個人貸款都要照顧。"
+  },
+  {
+   "id": "insurance",
+   "name": "保險經理",
+   "sector": "保險",
+   "salary": 10.0,
+   "living": 6.0,
+   "cash": 14.0,
+   "energy": 16,
+   "assets": [
+    {
+     "id": "fund",
+     "name": "既有基金部位",
+     "kind": "fund",
+     "value": 60.0,
+     "income": 0.15
+    }
+   ],
+   "debts": [
+    {
+     "id": "credit",
+     "name": "信用卡分期",
+     "principal": 20.0,
+     "annualPrincipal": 4.0,
+     "rate": 0.06
+    }
+   ],
+   "intro": "你已在保險工作中承擔較多責任，收入和支出也有一定規模。手上的基金較多，現金與精力需要分配。"
+  },
+  {
+   "id": "chef",
+   "name": "廚師",
+   "sector": "餐飲",
+   "salary": 6.5,
+   "living": 3.5,
+   "cash": 16.0,
+   "energy": 30,
+   "assets": [
+    {
+     "id": "car",
+     "name": "個人代步車",
+     "kind": "car",
+     "value": 20.0,
+     "income": 0.0
+    }
+   ],
+   "debts": [
+    {
+     "id": "car",
+     "name": "車貸",
+     "principal": 8.0,
+     "annualPrincipal": 2.0,
+     "rate": 0.03,
+     "assetId": "car"
+    }
+   ],
+   "intro": "你把工作做在每一天的備料與出餐裡。這張開局負債不重，也保留一些精力去選擇新的方向。"
+  },
+  {
+   "id": "guide",
+   "name": "導遊",
+   "sector": "觀光旅遊",
+   "salary": 5.5,
+   "living": 3.0,
+   "cash": 24.0,
+   "energy": 36,
+   "assets": [],
+   "debts": [
+    {
+     "id": "extra",
+     "name": "個人貸款",
+     "principal": 6.0,
+     "annualPrincipal": 2.0,
+     "rate": 0.05
+    }
+   ],
+   "intro": "你熟悉帶領行程與處理現場狀況。這張開局保有較多現金和精力，收入起點較低，也有一筆小額貸款。"
+  },
+  {
+   "id": "pt",
+   "name": "物理治療師",
+   "sector": "復健健康",
+   "salary": 7.5,
+   "living": 4.0,
+   "cash": 20.0,
+   "energy": 26,
+   "assets": [
+    {
+     "id": "fund",
+     "name": "既有基金部位",
+     "kind": "fund",
+     "value": 20.0,
+     "income": 0.05
+    }
+   ],
+   "debts": [
+    {
+     "id": "extra",
+     "name": "就學貸款",
+     "principal": 24.0,
+     "annualPrincipal": 3.0,
+     "rate": 0.02
+    }
+   ],
+   "intro": "你在評估、治療與持續學習中累積工作經驗。這張開局有少量基金和學貸，收入與生活費之間留有餘裕。"
+  }
+ ]
+}

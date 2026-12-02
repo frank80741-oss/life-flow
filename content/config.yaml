@@ -1,26 +1,59 @@
-# 全局設定與人生階段。階段的 background 和 chord 是畫面色調與環境音。
-config:
-  endAge: 70          # 人生在幾歲結束
-  thinkSeconds: 10    # 每張選擇卡的人生時鐘（秒）
-  adultAge: 18        # 幾歲以後算大人（時代事件改用 adult 文字，並開始影響數值）
-  minEraAge: 4        # 幾歲以前不記得時代事件
-  causalRatio: 0.5    # 命運事件裡「自己種的因」的比例
-  interludeMaxChild: 4  # 童年過場最多出現幾句
-  interludeMaxAdult: 3  # 成年後過場最多出現幾句
+# 人生流 M7 遊戲設定。單位：萬元；薪水、生活費、資產收入都是「每月」。
+# 標 🧪 的數字是先定一個值，M8 自己玩、千局模擬後再調。
 
-stages:
-  - id: child
-    until: 18
-    background: "radial-gradient(120% 90% at 50% 0%,#3a2c1a,#17120c)"
-    chord: [261.6, 329.6, 392]
-  - id: youth
-    until: 35
-    background: "radial-gradient(120% 90% at 50% 0%,#1b3140,#0f141c)"
-    chord: [293.7, 370, 440]
-  - id: middle
-    until: 55
-    background: "radial-gradient(120% 90% at 50% 0%,#28243a,#121019)"
-    chord: [220, 261.6, 329.6]
-  - id: late
-    background: "radial-gradient(120% 90% at 50% 0%,#3d2228,#140d10)"
-    chord: [164.8, 196, 246.9]
+time:
+  startAge: 22
+  endAge: 70
+  secondsPerYear: 37.5        # 等速：30 分鐘 = 48 歲
+  accel: { from: 48, to: 27 } # 漸快：22 歲一年 48 秒 → 69 歲一年 27 秒（總長一樣 30 分鐘）🧪
+  beatsPerYear: 4             # 一拍擲一次骰 🧪
+
+energy:
+  cap: 40
+  deathBelow: -2              # 精力低於這個值就過勞死
+  regen:                      # 每歲結算回補（C 案）🧪
+    - { from: 22, to: 29, gain: 10 }
+    - { from: 30, to: 39, gain: 7 }
+    - { from: 40, to: 49, gain: 5 }
+    - { from: 50, to: 70, gain: 2 }
+  jobLoad: 1                  # 主工作每年扣 1，退休後歸零 🧪
+  restDie: 6                  # 休假擲一顆骰
+
+money:
+  emergencyLoanRate: 0.10     # 現金不夠付，自動借的信貸年利率
+  emergencyLoanYears: 5
+  sellRatio: 0.9              # 隨時可賣，市值打 9 折
+  bonusMonths: 1.5            # 拚年終
+  bonusEnergy: -2
+
+retire:
+  age: 65
+  pension: 0.3                # 退休金＝原月薪 30%（試玩開關 0 / 0.3 / 0.5）
+
+market:                       # 每年一次，四人共用同一個市場 🧪
+  fund:     { drift: 0.05, vol: 0.14 }
+  stock:    { drift: 0.06, vol: 0.28 }
+  property: { drift: 0.03, vol: 0.05 }
+  home:     { drift: 0.03, vol: 0.05 }
+  business: { drift: 0.00, vol: 0.12 }   # 各自的生意各自運氣
+  side:     { drift: 0.00, vol: 0.00 }
+  car:      { drift: -0.10, vol: 0.00 }
+  bond:     { drift: 0.02, vol: 0.03 }
+
+board:
+  # 每一層的格子比例 🧪（一半格子不跳卡：行情、覺察只跳一行字）
+  earth:  { opp: 30, mkt: 14, aware: 12, life: 18, rest: 14, adv: 5 }
+  heaven: { big: 25, opp: 30, rest: 20, aware: 15, mkt: 10 }
+  hell:   { adv: 40, exit: 22, rest: 18, aware: 20 }
+  youngAdversityHalf: true    # 20 多歲逆境減半（試玩開關）
+  hellMaxBeats: 8             # 保底：在地獄待滿 8 拍（約 2 年）自動回人間 🧪
+
+eras:                          # 時代大事件（試玩開關：開／關）
+  enabled: true
+
+elder:
+  everyYears: 5
+  warnAge: 60
+
+ai:
+  energyFloor: 4              # 電腦一般不讓精力掉到這以下（小芸例外）

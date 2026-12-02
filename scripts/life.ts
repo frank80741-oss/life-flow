@@ -1,63 +1,55 @@
-// 在終端機裡跑一條人生，把過程印出來：npm run life -- 名字 [種子]
-// 選擇是隨機的（偶爾猶豫），用來在沒有畫面時檢查內容和流程。
-import { ContentError, createGame, createRng } from '../src/engine/index.ts';
+// npm run life -- [種子] [--detail]：在終端機跑一局（四個都是電腦），印出四人的一生
 import { loadContent } from './lib/loadContent.ts';
+import {
+  createGame, advance, drain, choose, roll, decide, ageOf, results, LAYER_NAME,
+  passiveMonthly, expenseMonthly, netWorth, cashflowMonthly,
+} from '../src/engine/index.ts';
 
-const [name = '小明', seed = String(Date.now())] = process.argv.slice(2);
-let content;
-try {
-  content = loadContent();
-} catch (e) {
-  if (!(e instanceof ContentError)) throw e;
-  console.error(`✗ ${e.message}`);
-  process.exit(1);
-}
-const game = createGame(content, { name, seed });
-const player = createRng(`${seed}-player`);
-const line = (s = '') => console.log(s);
+const args = process.argv.slice(2);
+const seed = args.find((a) => !a.startsWith('--')) ?? String(Date.now());
+const detail = args.includes('--detail');
+const c = loadContent();
+const s = createGame(c, { seed, allAI: true });
+const f = (v: number) => (Math.round(v * 10) / 10).toLocaleString('zh-TW');
+const name = (pid: number) => s.players[pid]!.name;
+const dreamName = (id: string) => c.dreams.find((d) => d.id === id)!.name;
 
-for (let scene = game.scene; ; ) {
-  if (scene.type === 'birth') {
-    line(`【投胎】${scene.name}，你出生在${scene.yearText}。`);
-    line(`　${scene.homeText}。長大後，你會成為一名${scene.jobName}。`);
-  } else if (scene.type === 'interlude') {
-    line(`\n　⋯ ${scene.fromAge} 歲 → ${scene.toAge} 歲 ⋯`);
-    for (const b of scene.beats) {
-      if (b.kind === 'snippet') line(`　${b.age} 歲　${b.text}`);
-      if (b.kind === 'era') line(`　${b.age} 歲　${b.icon} ${b.year} 年　${b.text}`);
-      if (b.kind === 'moment') line(`　${b.age} 歲　${b.icon}【片段】${b.text}（${b.button}）`);
-    }
-  } else if (scene.type === 'choice') {
-    line(`\n【${scene.age} 歲・${scene.year} 年】${scene.icon} ${scene.text}　〔${scene.cardId}〕`);
-    const open = scene.options.flatMap((o, k) => (o.locked ? [] : [k]));
-    const hesitated = player.next() < 0.15;
-    const pick = hesitated ? scene.defaultOption : player.pick(open);
-    scene.options.forEach((o, k) => {
-      const mark = k === pick ? '▶' : '　';
-      line(`　${mark} ${o.locked ? `🔒 ${o.label}——${o.locked}` : o.label}`);
-    });
-    if (hesitated) line('　（你猶豫了。人生沒有等你。）');
-    scene = game.advance({ option: pick, hesitated });
-    continue;
-  } else if (scene.type === 'fate') {
-    line(`\n【${scene.age} 歲・命運敲門】${scene.text}　（${scene.causal ? '自己種的因' : '純運氣'}）`);
-  } else {
-    line('\n════════ 結局 ════════');
-    for (const ch of scene.chapters) {
-      line(`\n〈${ch.title}〉${ch.fromYear} — ${ch.toYear}`);
-      ch.lines.forEach((l) => line(`　${l}`));
-    }
-    line(`\n〈${scene.endAge} 歲〉${scene.born + scene.endAge}`);
-    line(`　${scene.name}，`);
-    scene.finalLines.forEach((l) => line(`　${l}`));
-    line(`　${scene.closing}`);
-    if (scene.ghost) line(`\n　${scene.ghost.lead}\n　${scene.ghost.body}`);
-    line(`\n${scene.headline}`);
-    line(scene.stats.map((s) => `${s.name} ${s.value}`).join('　'));
-    line(`\n「${scene.question}」— 人生教練`);
-    line(`\n分享：${scene.shareText}`);
-    line(`\n（種子：${seed}　用同一個名字和種子可以重現這條人生）`);
-    break;
+console.log(`\n人生流｜種子 ${seed}\n`);
+for (const p of s.players) console.log(`  ${p.name.padEnd(3, '　')}${p.job.name}（月薪 ${f(p.baseSalary)}、現金 ${f(p.cash)}、精力 ${p.energy}）夢想：${dreamName(p.dreamId)}`);
+console.log(`  時代事件：${s.eraPlan.map((e) => `${e.age} 歲 ${e.title}`).join('、')}\n`);
+
+const snap = (A: number) => {
+  console.log(`── ${A} 歲 ──`);
+  for (const p of s.players) {
+    if (!p.alive) { console.log(`  ${p.name}　（${Math.floor(p.deathAge!)} 歲過勞倒下）`); continue; }
+    console.log(`  ${p.name.padEnd(3, '　')}${LAYER_NAME[p.layer]}｜現金 ${f(p.cash)}｜月現金流 ${f(cashflowMonthly(p, A, s.settings.pension))}｜被動 ${f(passiveMonthly(p))}／支出 ${f(expenseMonthly(p, A))}｜淨資產 ${f(netWorth(p))}｜精力 ${f(p.energy)}｜${p.status}`);
   }
-  scene = game.advance();
+};
+
+let lastSnap = 22;
+while (!s.over) {
+  advance(s, 1);
+  const me = s.players[0]!;
+  if (me.pending) choose(s, decide(me, me.pending.card, ageOf(s), c, s.settings.pension, s.rng));
+  if (s.rollOpen) roll(s);
+  for (const e of drain(s)) {
+    const a = Math.floor(e.age);
+    if (e.kind === 'era') console.log(`\n★ ${a} 歲 時代事件：${e.title}｜${e.text}\n`);
+    if (e.kind === 'layer') console.log(`  ${a} 歲 ${name(e.pid)} ${LAYER_NAME[e.from]} → ${LAYER_NAME[e.to]}（${e.why}）`);
+    if (e.kind === 'dream') console.log(`  ✨ ${a} 歲 ${name(e.pid)} 圓夢：${dreamName(e.dreamId)}`);
+    if (e.kind === 'death') console.log(`  ✝ ${a} 歲 ${name(e.pid)} 倒下了（${e.cause}）`);
+    if (e.kind === 'loan') console.log(`  ${a} 歲 ${name(e.pid)} 現金不夠，自動借了 ${f(e.amount)} 萬信貸`);
+    if (e.kind === 'elder') console.log(`  長者（${a} 歲）：${e.text}`);
+    if (detail && e.kind === 'card' && !e.auto) console.log(`    ${a} 歲 ${name(e.pid)}｜${e.title} → ${e.label}`);
+    if (detail && e.kind === 'card' && e.auto) console.log(`    ${a} 歲 ${name(e.pid)}｜${e.title}${e.label ? '（' + e.label + '）' : ''}`);
+    if (e.kind === 'settle' && e.pid === 0 && e.age % 5 === 0 && e.age !== lastSnap) { lastSnap = e.age; snap(e.age); }
+  }
 }
+
+console.log('\n══ 結局 ══');
+for (const r of results(s)) {
+  const dream = r.dreamDoneAge !== undefined ? `圓夢（${Math.floor(r.dreamDoneAge)} 歲）` : `沒圓夢（${r.dreamMet}/${r.dreamTotal}）`;
+  const life = r.alive ? '活到 70 歲' : `${Math.floor(r.deathAge!)} 歲倒下`;
+  console.log(`  ${r.name.padEnd(3, '　')}${r.job}｜${r.dream}：${dream}｜${life}｜淨資產 ${f(r.netWorth)}｜被動 ${f(r.passive)}/月｜決策 ${r.decisions} 次、逆境 ${r.stats.adversities}、躲過 ${r.stats.dodged}、天堂 ${r.stats.heavenBeats} 拍、地獄 ${r.stats.hellBeats} 拍、休假 ${r.stats.rests}／年終 ${r.stats.bonuses}、緊急信貸 ${r.stats.emergencyLoans}`);
+}
+console.log('');

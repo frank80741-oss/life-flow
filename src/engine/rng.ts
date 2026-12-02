@@ -4,6 +4,9 @@ export interface Rng {
   int(lo: number, hi: number): number;
   pick<T>(items: readonly T[]): T;
   weighted<T>(items: readonly T[], weight: (item: T) => number): T;
+  /** 常態分布（平均 0、標準差 1） */
+  gauss(): number;
+  chance(p: number): boolean;
 }
 
 export function createRng(seed: string): Rng {
@@ -33,6 +36,11 @@ export function createRng(seed: string): Rng {
       }
       return items[items.length - 1]!;
     },
+    gauss: () => {
+      const u = Math.max(1e-9, next()), v = next();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    },
+    chance: (p) => next() < p,
   };
   return rng;
 }

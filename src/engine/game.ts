@@ -1,0 +1,590 @@
+// 人生流 M7 遊戲引擎：純邏輯，不碰畫面。
+// 時間用「遊戲秒數」推進（advance），時間到了就發生：每歲結算 → 時代事件 → 長者 → 節拍（擲骰）。
+// 玩家（isHuman）要自己按 roll() 擲骰、用 choose() 選卡；電腦同齡人自動。
+import { createRng } from './rng.ts';
+import { makeClock } from './clock.ts';
+import { decide, deltaIncome } from './ai.ts';
+import {
+  activeMods, debtYearly, expenseMonthly, isFree, livingMonthly, metric, passiveMonthly,
+  activeMonthly, regenFor, salaryMonthly, sellValue,
+} from './finance.ts';
+import type {
+  Asset, CardSpec, CharacterSpec, Content, Effect, GameEvent, GameState, JobSpec, Layer, Player, Settings, Tile, YearRecord,
+} from './types.ts';
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const LAYER_NAME: Record<Layer, string> = { heaven: '天堂', earth: '人間', hell: '地獄' };
+export { LAYER_NAME };
+
+export interface NewGameOptions {
+  seed: string;
+  settings?: Partial<Settings>;
+  /** 夢想星級，四人同一星 */
+  star?: number;
+  humanDreamId?: string;
+  humanJobId?: string;
+  /** true＝四個都是電腦（模擬用，「你」用預設個性） */
+  allAI?: boolean;
+}
+
+export function defaultSettings(c: Content): Settings {
+  return {
+    speed: 'even', autoRoll: false, eras: c.config.eras.enabled,
+    pension: c.config.retire.pension, youngAdversityHalf: c.config.board.youngAdversityHalf,
+  };
+}
+
+/* ---------- 開局 ---------- */
+
+function pickJobs(content: Content, chars: CharacterSpec[], rng: ReturnType<typeof createRng>, humanJobId?: string): JobSpec[] {
+  const jobs = content.jobs;
+  const taken = new Set<string>();
+  const human = humanJobId ? jobs.find((j) => j.id === humanJobId)! : rng.pick(jobs);
+  taken.add(human.id);
+  const out = [human];
+  for (const ch of chars) {
+    const free = jobs.filter((j) => !taken.has(j.id));
+    const likely = free.filter((j) => ch.likelyJobs.includes(j.id));
+    const others = free.filter((j) => !ch.likelyJobs.includes(j.id));
+    const j = rng.weighted(free, (x) => (likely.includes(x) ? 25 : 25 / Math.max(1, others.length)));
+    taken.add(j.id);
+    out.push(j);
+  }
+  return out;
+}
+
+function makePlayer(s: GameState, id: number, ch: CharacterSpec, job: JobSpec, isHuman: boolean, dreamId: string): Player {
+  const assets: Asset[] = [];
+  const idMap = new Map<string, number>();
+  for (const a of job.assets) {
+    const uid = ++s.uid;
+    idMap.set(a.id, uid);
+    assets.push({ uid, name: a.name, kind: a.kind, value: a.value, income: a.income, workload: 0, active: false, boughtAge: 22, cost: a.value });
+  }
+  const debts = job.debts.map((d) => ({
+    uid: ++s.uid, name: d.name, principal: d.principal, annualPrincipal: d.annualPrincipal, rate: d.rate,
+    assetUid: d.assetId ? idMap.get(d.assetId) : undefined,
+    consumer: !/學貸|就學/.test(d.name) && (!d.assetId || d.assetId === 'car'),
+  }));
+  return {
+    id, name: isHuman ? '你' : ch.name, isHuman, charId: ch.id, traits: ch.traits, color: ch.color, job,
+    baseSalary: job.salary, living: job.living, cash: job.cash, energy: job.energy, layer: 'earth', pos: 0,
+    assets, debts, mods: [], delayed: [], flags: new Set(), employed: true, retired: false, alive: true,
+    dreamId, hellBeats: 0, yearUnemployed: 0, yearOps: [], yearStartCash: job.cash, history: [], decisions: [],
+    seenTiles: new Set(), recentCards: [], pending: null,
+    stats: { adversities: 0, rests: 0, bonuses: 0, heavenBeats: 0, hellBeats: 0, falls: 0, flights: 0, dodged: 0, emergencyLoans: 0, sold: 0 },
+    status: '剛出社會',
+  };
+}
+
+export function createGame(content: Content, opts: NewGameOptions): GameState {
+  const settings = { ...defaultSettings(content), ...opts.settings };
+  const rng = createRng(opts.seed);
+  const cfg = content.config;
+  const s: GameState = {
+    seed: opts.seed, content, settings, t: 0, beat: 0,
+    nextSettleAge: cfg.time.startAge + 1, nextElderAge: cfg.time.startAge + cfg.elder.everyYears - (cfg.time.startAge % cfg.elder.everyYears),
+    warned60: false, erasDone: new Set(), eraPlan: [], players: [], rollOpen: false, world: {},
+    events: [], log: [], over: false, uid: 0, rng, clock: makeClock(cfg.time, settings.speed),
+  };
+  // 時代事件：每個年紀抽一個
+  const byAge = new Map<number, typeof content.eras>();
+  for (const e of content.eras) byAge.set(e.age, [...(byAge.get(e.age) ?? []), e]);
+  s.eraPlan = [...byAge.values()].map((list) => rng.pick(list)).sort((a, b) => a.age - b.age);
+
+  const pool = content.characters.filter((c) => c.id !== 'you');
+  const chars: CharacterSpec[] = [];
+  const left = [...pool];
+  for (let i = 0; i < 3; i++) chars.push(left.splice(Math.floor(rng.next() * left.length), 1)[0]!);
+  const you = content.characters.find((c) => c.id === 'you')!;
+  const jobs = pickJobs(content, chars, rng, opts.humanJobId);
+  const star = opts.star ?? 1;
+  const dreams = content.dreams.filter((d) => d.star === star);
+  if (!dreams.length) throw new Error(`沒有 ${star} 星的夢想`);
+  const humanDream = opts.humanDreamId ?? rng.pick(dreams).id;
+  s.players.push(makePlayer(s, 0, you, jobs[0]!, !opts.allAI, humanDream));
+  chars.forEach((ch, i) => s.players.push(makePlayer(s, i + 1, ch, jobs[i + 1]!, false, rng.pick(dreams).id)));
+  drawWorld(s);
+  s.players.forEach((p) => refresh(s, p));
+  return s;
+}
+
+/* ---------- 小工具 ---------- */
+
+export function ageOf(s: GameState): number { return s.clock.ageAt(s.t); }
+function emit(s: GameState, e: GameEvent) { s.events.push(e); s.log.push(e); }
+export function drain(s: GameState): GameEvent[] { const e = s.events; s.events = []; return e; }
+const human = (s: GameState) => s.players.find((p) => p.isHuman);
+
+function addCash(p: Player, v: number, label: string) {
+  if (!v) return;
+  p.cash = r2(p.cash + v);
+  p.yearOps.push({ label, v: r2(v) });
+}
+function setEnergy(s: GameState, p: Player, v: number) {
+  p.energy = Math.min(s.content.config.energy.cap, r2(v));
+}
+function checkDeath(s: GameState, p: Player, cause: string) {
+  if (p.alive && p.energy < s.content.config.energy.deathBelow) {
+    p.alive = false; p.deathAge = ageOf(s); p.deathCause = cause; p.pending = null; p.status = '過勞倒下';
+    emit(s, { kind: 'death', age: ageOf(s), pid: p.id, cause });
+  }
+}
+
+/** 每條路格子：用種子＋層＋位置算出來，三層位置對齊、每局不同 */
+export function tileAt(s: GameState, layer: Layer, pos: number): Tile {
+  const w = s.content.config.board[layer];
+  const entries = Object.entries(w) as [Tile, number][];
+  const total = entries.reduce((a, [, v]) => a + v, 0);
+  // 不吃 s.rng，這樣畫面可以先算前面的格子
+  let h = 2166136261;
+  for (const ch of `${s.seed}|${layer}|${pos}`) { h ^= ch.codePointAt(0)!; h = Math.imul(h, 16777619); }
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
+  let r = ((h >>> 0) / 4294967296) * total;
+  for (const [t, v] of entries) { r -= v; if (r < 0) return t; }
+  return entries[0]![0];
+}
+
+function needsOk(s: GameState, p: Player, needs: string[] | undefined): boolean {
+  for (const n of needs ?? []) {
+    const neg = n.startsWith('!'), k = neg ? n.slice(1) : n;
+    let ok: boolean;
+    if (k === 'employed') ok = p.employed && !p.retired;
+    else if (k === 'unemployed') ok = !p.employed;
+    else if (k.startsWith('has:')) ok = p.assets.some((a) => a.kind === k.slice(4));
+    else if (k.startsWith('flag:')) ok = p.flags.has(k.slice(5));
+    else if (k.startsWith('cash>=')) ok = p.cash >= Number(k.slice(6));
+    else throw new Error(`不認得的 needs：${n}`);
+    if (neg ? ok : !ok) return false;
+  }
+  return true;
+}
+
+function drawCard(s: GameState, p: Player, tile: Tile): CardSpec | undefined {
+  const age = ageOf(s);
+  const all = s.content.cards.filter((c) => c.tile === tile && (!c.ages || (age >= c.ages[0] && age < c.ages[1] + 1)) && needsOk(s, p, c.needs));
+  const fresh = all.filter((c) => !p.recentCards.includes(c.id));
+  const card = (fresh.length ? fresh : all).length ? s.rng.pick(fresh.length ? fresh : all) : undefined;
+  if (card) { p.recentCards.push(card.id); if (p.recentCards.length > 6) p.recentCards.shift(); }
+  return card;
+}
+
+/* ---------- 效果 ---------- */
+
+function applyEffects(s: GameState, p: Player, effects: Effect[] | undefined, label: string, adversity = false): string[] {
+  const notes: string[] = [];
+  const cfg = s.content.config, age = ageOf(s);
+  const soften = (v: number) => (adversity && v < 0 && p.flags.has('insured') ? v / 2 : v);
+  for (const e of effects ?? []) {
+    if ('cash' in e) addCash(p, soften(e.cash), label);
+    else if ('cashPct' in e) { if (p.cash > 0) addCash(p, soften(p.cash * e.cashPct), label); }
+    else if ('energy' in e) setEnergy(s, p, p.energy + e.energy);
+    else if ('asset' in e) {
+      const a = e.asset, uid = ++s.uid;
+      p.assets.push({ uid, name: a.name, kind: a.kind, value: a.value, income: a.income, workload: a.workload ?? 0, active: !!a.active, vol: a.vol, boughtAge: age, cost: a.value });
+      if (a.debt) p.debts.push({ uid: ++s.uid, name: a.debt.name ?? `${a.name}貸款`, principal: a.debt.principal, annualPrincipal: r2(a.debt.principal / a.debt.years), rate: a.debt.rate, assetUid: uid, consumer: a.kind === 'car' });
+    } else if ('debt' in e) {
+      p.debts.push({ uid: ++s.uid, name: e.debt.name ?? '貸款', principal: e.debt.principal, annualPrincipal: r2(e.debt.principal / e.debt.years), rate: e.debt.rate, consumer: true });
+    } else if ('salaryPct' in e) p.mods.push({ kind: 'salaryPct', v: e.salaryPct.v, untilAge: e.salaryPct.years ? age + e.salaryPct.years : undefined });
+    else if ('living' in e) p.mods.push({ kind: 'living', v: e.living.v, untilAge: e.living.years ? age + e.living.years : undefined });
+    else if ('load' in e) p.mods.push({ kind: 'load', v: e.load.v, untilAge: e.load.years ? age + e.load.years : undefined });
+    else if ('market' in e) {
+      for (const a of p.assets) if (e.market.kinds.includes(a.kind)) a.value = r2(Math.max(0, a.value * (1 + e.market.pct)));
+    } else if ('unemployed' in e) { if (!p.retired) p.employed = false; }
+    else if ('exit' in e) leaveHell(s, p, '走出谷底');
+    else if ('flag' in e) p.flags.add(e.flag);
+    else if ('restRoll' in e) {
+      const d = s.rng.int(1, cfg.energy.restDie);
+      setEnergy(s, p, p.energy + d); p.stats.rests++; notes.push(`擲到 ${d}，精力 +${d}`);
+    } else if ('bonus' in e) {
+      const b = r2(salaryMonthly(p, age, s.settings.pension) * cfg.money.bonusMonths);
+      addCash(p, b, '年終'); setEnergy(s, p, p.energy + cfg.money.bonusEnergy); p.stats.bonuses++; notes.push(`年終 +${b} 萬`);
+    } else if ('delay' in e) p.delayed.push({ age: age + e.delay.years, then: e.delay.then, cause: label });
+    else if ('chance' in e) {
+      const hit = s.rng.chance(e.chance.p);
+      notes.push(hit ? '結果：成了' : '結果：沒成');
+      notes.push(...applyEffects(s, p, hit ? e.chance.then : e.chance.else, label, adversity));
+    }
+  }
+  return notes;
+}
+
+/* ---------- 換層 ---------- */
+
+function setLayer(s: GameState, p: Player, to: Layer, why: string) {
+  if (p.layer === to) return;
+  const from = p.layer;
+  p.layer = to;
+  if (to === 'hell') { p.hellBeats = 0; p.stats.falls++; }
+  if (to === 'heaven') p.stats.flights++;
+  emit(s, { kind: 'layer', age: ageOf(s), pid: p.id, from, to, why });
+}
+function leaveHell(s: GameState, p: Player, why: string) {
+  if (p.layer !== 'hell') return;
+  if (!p.employed && !p.retired) p.employed = true;   // 回人間恢復原薪
+  p.hellBeats = 0;
+  setLayer(s, p, 'earth', why);
+}
+
+/** 每次數字變了就檢查：天堂、夢想、近況 */
+function refresh(s: GameState, p: Player) {
+  if (!p.alive) return;
+  const age = ageOf(s);
+  if (p.layer === 'earth' && isFree(p, age)) setLayer(s, p, 'heaven', '被動收入蓋過支出，財富自由');
+  else if (p.layer === 'heaven' && !isFree(p, age)) setLayer(s, p, 'earth', '被動收入不夠付支出了');
+  const d = s.content.dreams.find((x) => x.id === p.dreamId);
+  if (d && p.dreamDoneAge === undefined && dreamMet(p, d.conds, age) === d.conds.length) {
+    p.dreamDoneAge = age;
+    emit(s, { kind: 'dream', age, pid: p.id, dreamId: d.id });
+  }
+  p.status = statusOf(s, p);
+}
+
+export function dreamMet(p: Player, conds: Content['dreams'][number]['conds'], age: number): number {
+  return conds.filter((c) => {
+    const a = metric(p, c.m, age);
+    const b = c.ref ? metric(p, c.ref, age) * (c.times ?? 1) : c.v!;
+    return c.op === '>=' ? a >= b : c.op === '>' ? a > b : c.op === '<=' ? a <= b : Math.abs(a - b) < 0.005;
+  }).length;
+}
+
+function statusOf(s: GameState, p: Player): string {
+  const age = ageOf(s);
+  if (!p.alive) return '過勞倒下';
+  if (p.layer === 'hell') return p.employed ? '在谷底撐著' : '失業中・停薪';
+  if (p.energy < 8) return '快累垮了';
+  if (p.cash < expenseMonthly(p, age)) return '缺錢';
+  if (p.dreamDoneAge !== undefined) return '圓夢了';
+  if (p.layer === 'heaven') return '財富自由';
+  if (p.retired) return '退休了';
+  return '走在人間';
+}
+
+/* ---------- 擲骰與落地 ---------- */
+
+function move(s: GameState, ps: Player[], missed: boolean) {
+  const rolls = ps.map((p) => ({ pid: p.id, n: s.rng.int(1, 6) }));
+  emit(s, { kind: 'roll', age: ageOf(s), rolls, missed });
+  for (const r of rolls) {
+    const p = s.players[r.pid]!;
+    p.pos += r.n;
+    land(s, p);
+  }
+}
+
+function land(s: GameState, p: Player) {
+  const age = ageOf(s);
+  let tile = tileAt(s, p.layer, p.pos);
+  if (p.layer === 'hell' && tile === 'adv') tile = 'hadv';
+  emit(s, { kind: 'land', age, pid: p.id, tile, layer: p.layer, pos: p.pos });
+  if (p.isHuman && !p.seenTiles.has(tile)) {
+    p.seenTiles.add(tile);
+    const text = s.content.elder.firstTile[tile];
+    if (text) emit(s, { kind: 'elder', age, key: `first:${tile}`, text });
+  }
+  if (tile === 'adv') {
+    if (s.settings.youngAdversityHalf && age < 30 && s.rng.chance(0.5)) {
+      p.stats.dodged++;
+      emit(s, { kind: 'dodge', age, pid: p.id, text: '差一點就出事了，還好年輕，撐過去了。' });
+      return;
+    }
+    const card = drawCard(s, p, 'adv');
+    if (card) {
+      const notes = applyEffects(s, p, card.effects, card.title, true);
+      emit(s, { kind: 'card', age, pid: p.id, cardId: card.id, title: card.title, text: card.text, auto: true, label: notes.join('，') || undefined });
+    }
+    p.stats.adversities++;
+    setLayer(s, p, 'hell', card ? card.title : '逆境');
+    checkDeath(s, p, card?.title ?? '逆境');
+    refresh(s, p);
+    return;
+  }
+  const card = drawCard(s, p, tile);
+  if (!card) return;
+  if (!card.options?.length) {
+    const notes = applyEffects(s, p, card.effects, card.title, tile === 'hadv');
+    if (tile === 'hadv') p.stats.adversities++;
+    emit(s, { kind: 'card', age, pid: p.id, cardId: card.id, title: card.title, text: card.text, auto: true, label: notes.join('，') || undefined });
+    checkDeath(s, p, card.title);
+    refresh(s, p);
+    return;
+  }
+  if (p.isHuman) { p.pending = { card }; return; }
+  applyOption(s, p, card, decide(p, card, age, s.content, s.settings.pension, s.rng));
+}
+
+function applyOption(s: GameState, p: Player, card: CardSpec, i: number) {
+  const age = ageOf(s);
+  const o = card.options![i]!;
+  const cashCost = o.cost?.cash ?? 0, energyCost = o.cost?.energy ?? 0;
+  const dInc = deltaIncome(p, o.effects, age, s.settings.pension);
+  if (cashCost) addCash(p, -cashCost, card.title);
+  if (energyCost) setEnergy(s, p, p.energy - energyCost);
+  const notes = applyEffects(s, p, o.effects, card.title);
+  p.decisions.push({ age, cardId: card.id, title: card.title, option: i, label: o.label, tags: o.tags ?? [], cashCost, energyCost, deltaIncome: r2(dInc) });
+  emit(s, { kind: 'card', age, pid: p.id, cardId: card.id, title: card.title, text: card.text, auto: false, option: i, label: [o.label, ...notes].join('，') });
+  checkDeath(s, p, `${card.title}（${o.label}）`);
+  refresh(s, p);
+}
+
+/* ---------- 玩家操作 ---------- */
+
+/** 玩家按擲骰：這一拍四人一起走 */
+export function roll(s: GameState): boolean {
+  const me = human(s);
+  if (!me || !s.rollOpen || me.pending || !me.alive || s.over) return false;
+  s.rollOpen = false;
+  move(s, s.players.filter((p) => p.alive), false);
+  return true;
+}
+
+export function canChoose(s: GameState, i: number): { ok: boolean; why?: string } {
+  const me = human(s);
+  const o = me?.pending?.card.options?.[i];
+  if (!me || !o) return { ok: false, why: '沒有這個選項' };
+  if ((o.cost?.cash ?? 0) > me.cash) return { ok: false, why: '現金不夠' };
+  return { ok: true };
+}
+
+/** 玩家選卡片上的選項 */
+export function choose(s: GameState, i: number): boolean {
+  const me = human(s);
+  if (!me?.pending || !canChoose(s, i).ok) return false;
+  const card = me.pending.card;
+  me.pending = null;
+  applyOption(s, me, card, i);
+  return true;
+}
+
+/** 隨時賣資產：市值打折，先還清綁在上面的貸款 */
+export function sell(s: GameState, pid: number, assetUid: number): boolean {
+  const p = s.players[pid];
+  const a = p?.assets.find((x) => x.uid === assetUid);
+  if (!p || !a || !p.alive) return false;
+  const got = sellValue(p, a, s.content.config);
+  if (p.cash + got < 0) return false;   // 賣了還不夠還貸款
+  p.assets = p.assets.filter((x) => x !== a);
+  p.debts = p.debts.filter((d) => d.assetUid !== a.uid);
+  if (a.kind === 'home') p.mods.push({ kind: 'living', v: 1.2 });   // 沒房住要付房租 🧪
+  addCash(p, got, `賣掉${a.name}`);
+  p.stats.sold++;
+  emit(s, { kind: 'sell', age: ageOf(s), pid, name: a.name, cash: got });
+  refresh(s, p);
+  return true;
+}
+
+/** 提前還款（不還完也可以） */
+export function repay(s: GameState, pid: number, debtUid: number, amount?: number): boolean {
+  const p = s.players[pid];
+  const d = p?.debts.find((x) => x.uid === debtUid);
+  if (!p || !d || !p.alive) return false;
+  const pay = r2(Math.min(amount ?? d.principal, d.principal, p.cash));
+  if (pay <= 0) return false;
+  d.principal = r2(d.principal - pay);
+  if (d.principal <= 0.005) p.debts = p.debts.filter((x) => x !== d);
+  else d.annualPrincipal = Math.min(d.annualPrincipal, d.principal);
+  addCash(p, -pay, `提前還${d.name}`);
+  refresh(s, p);
+  return true;
+}
+
+/** 電腦每歲結算後整理一下：精力撐不住就賣掉累人的資產；錢夠就提前還貴的債 */
+function housekeeping(s: GameState, p: Player, A: number) {
+  const cfg = s.content.config;
+  const floor = p.traits.energyFloor ?? cfg.ai.energyFloor;
+  const load = () => (p.employed && !p.retired && A < cfg.retire.age ? cfg.energy.jobLoad : 0) + p.assets.reduce((t, a) => t + a.workload, 0) + activeMods(p, 'load', A);
+  for (let guard = 0; guard < 5; guard++) {
+    if (p.energy + regenFor(A, cfg) - load() >= floor) break;
+    const heavy = [...p.assets].filter((a) => a.workload > 0).sort((a, b) => b.workload - a.workload || a.income - b.income)[0];
+    if (!heavy || !sell(s, p.id, heavy.uid)) break;
+  }
+  const exp = expenseMonthly(p, A);
+  const d = s.content.dreams.find((x) => x.id === p.dreamId);
+  const wantsZero = !!d?.conds.some((c) => c.m === 'debt' && c.op === '==' && c.v === 0);
+  const targets = [...p.debts].filter((x) => x.rate >= 0.05 || wantsZero).sort((a, b) => b.rate - a.rate || a.principal - b.principal);
+  for (const debt of targets) {
+    const spare = p.cash - p.traits.buffer * exp;
+    if (spare >= debt.principal) repay(s, p.id, debt.uid);
+    else if (wantsZero && spare > 20) repay(s, p.id, debt.uid, r2(spare));
+  }
+}
+
+/* ---------- 定時發生的事 ---------- */
+
+function drawWorld(s: GameState) {
+  const z = s.rng.gauss(), zp = s.rng.gauss();
+  s.world = { equity: z, property: zp };
+}
+
+function settle(s: GameState, A: number) {
+  const cfg = s.content.config;
+  const y = A - 1;
+  for (const p of s.players) {
+    if (!p.alive) continue;
+    const salary = p.retired
+      ? p.baseSalary * s.settings.pension * 12
+      : p.baseSalary * Math.max(0, 1 + activeMods(p, 'salaryPct', y)) * 12 * Math.max(0, 1 - p.yearUnemployed);
+    const passive = passiveMonthly(p) * 12, active = activeMonthly(p) * 12, living = livingMonthly(p, y) * 12;
+    let debtPay = 0;
+    for (const d of p.debts) {
+      debtPay += debtYearly(d);
+      d.principal = r2(Math.max(0, d.principal - Math.min(d.annualPrincipal, d.principal)));
+    }
+    p.debts = p.debts.filter((d) => d.principal > 0.005);
+    const saved = r2(salary + passive + active - living - debtPay);
+    const startCash = p.yearStartCash;
+    p.cash = r2(p.cash + saved);
+    const rec: YearRecord = {
+      age: y, startCash, salary: r2(salary), passive: r2(passive), active: r2(active), living: r2(living),
+      debtPay: r2(debtPay), saved, ops: p.yearOps, endCash: p.cash,
+    };
+    p.history.push(rec);
+    if (p.cash < 0) {
+      const amt = r2(-p.cash);
+      p.debts.push({ uid: ++s.uid, name: '緊急信貸', principal: amt, annualPrincipal: r2(amt / cfg.money.emergencyLoanYears), rate: cfg.money.emergencyLoanRate, consumer: true });
+      p.cash = 0; p.stats.emergencyLoans++;
+      emit(s, { kind: 'loan', age: A, pid: p.id, amount: amt });
+    }
+    p.yearOps = []; p.yearUnemployed = 0; p.yearStartCash = p.cash;
+    // 市場：四人共用同一個大盤，生意各看各的
+    for (const a of p.assets) {
+      const m = cfg.market[a.kind];
+      const z = a.vol !== undefined || a.kind === 'business' ? s.rng.gauss()
+        : a.kind === 'property' || a.kind === 'home' ? s.world.property! : s.world.equity!;
+      a.value = r2(Math.max(0, a.value * (1 + m.drift + (a.vol ?? m.vol) * z)));
+    }
+    // 精力
+    const load = (p.employed && !p.retired ? cfg.energy.jobLoad : 0) + p.assets.reduce((t, a) => t + a.workload, 0) + activeMods(p, 'load', y);
+    const delta = regenFor(y, cfg) - load;
+    setEnergy(s, p, p.energy + delta);
+    emit(s, { kind: 'settle', age: A, pid: p.id, record: rec, energyDelta: delta });
+    checkDeath(s, p, '長期透支，過勞');
+    if (!p.alive) continue;
+    p.mods = p.mods.filter((m) => m.untilAge === undefined || m.untilAge > A);
+    const due = p.delayed.filter((d) => d.age <= A);
+    p.delayed = p.delayed.filter((d) => d.age > A);
+    for (const d of due) applyEffects(s, p, d.then, d.cause);
+    if (A >= cfg.retire.age && !p.retired) {
+      p.retired = true;
+      emit(s, { kind: 'retire', age: A, pid: p.id });
+    }
+    if (!p.isHuman) housekeeping(s, p, A);
+    refresh(s, p);
+  }
+  drawWorld(s);
+}
+
+function era(s: GameState, e: GameState['eraPlan'][number]) {
+  emit(s, { kind: 'era', age: ageOf(s), id: e.id, title: e.title, text: e.text });
+  for (const p of s.players) {
+    if (!p.alive) continue;
+    applyEffects(s, p, e.effects.all, e.title);
+    applyEffects(s, p, e.effects.jobs?.[p.job.id], e.title);
+    if (!p.assets.some((a) => a.kind === 'property' || a.kind === 'home')) applyEffects(s, p, e.effects.noProperty, e.title);
+    checkDeath(s, p, e.title);
+    refresh(s, p);
+  }
+}
+
+function elderKey(s: GameState, p: Player): string {
+  const age = ageOf(s);
+  const d = s.content.dreams.find((x) => x.id === p.dreamId)!;
+  if (p.layer === 'hell') return 'hell';
+  if (p.energy < 8) return 'energyLow';
+  if (p.cash < 3 * expenseMonthly(p, age)) return 'cashTight';
+  if (p.dreamDoneAge !== undefined) return 'dreamDone';
+  if (dreamMet(p, d.conds, age) === d.conds.length - 1) return 'dreamClose';
+  if (p.layer === 'heaven') return 'heaven';
+  return 'reflect';
+}
+function elder(s: GameState, A: number) {
+  const p = s.players[0]!;
+  if (!p.alive) return;
+  const lines = s.content.elder;
+  if (A >= s.content.config.elder.warnAge && !s.warned60) {
+    s.warned60 = true;
+    emit(s, { kind: 'elder', age: A, key: 'warn60', text: s.rng.pick(lines.warn60!) });
+  }
+  const key = elderKey(s, p);
+  emit(s, { kind: 'elder', age: A, key, text: s.rng.pick(lines[key]!) });
+}
+
+function onBeat(s: GameState) {
+  const bpy = s.content.config.time.beatsPerYear;
+  // 上一拍你沒按：對手照走，你那一拍沒了
+  if (s.rollOpen) {
+    s.rollOpen = false;
+    move(s, s.players.filter((p) => p.alive && !p.isHuman), true);
+  }
+  for (const p of s.players) {
+    if (!p.alive) continue;
+    if (!p.employed && !p.retired) p.yearUnemployed = Math.min(1, p.yearUnemployed + 1 / bpy);
+    if (p.layer === 'hell') {
+      p.hellBeats++; p.stats.hellBeats++;
+      if (p.hellBeats >= s.content.config.board.hellMaxBeats) { leaveHell(s, p, '撐過最難的時候了'); refresh(s, p); }
+    }
+    if (p.layer === 'heaven') p.stats.heavenBeats++;
+  }
+  const me = human(s);
+  if (me && me.alive && !s.settings.autoRoll) s.rollOpen = true;
+  else move(s, s.players.filter((p) => p.alive && !(p.isHuman && p.pending)), false);
+  s.beat++;
+}
+
+/** 讓遊戲時間往前走 dt 秒，期間該發生的事依序發生 */
+export function advance(s: GameState, dt: number) {
+  if (s.over) return;
+  const cfg = s.content.config, c = s.clock;
+  const target = Math.min(s.t + dt, c.total);
+  for (;;) {
+    const beatAge = cfg.time.startAge + s.beat / cfg.time.beatsPerYear;
+    const cands: { at: number; run: () => void }[] = [];
+    if (s.nextSettleAge <= cfg.time.endAge) {
+      const A = s.nextSettleAge;
+      cands.push({ at: c.timeAt(A) - 1e-6, run: () => { s.t = Math.max(s.t, c.timeAt(A)); settle(s, A); s.nextSettleAge++; } });
+    }
+    const era = s.settings.eras ? s.eraPlan.find((e) => !s.erasDone.has(e.id)) : undefined;
+    if (era) cands.push({ at: c.timeAt(era.age) - 5e-7, run: () => { s.t = Math.max(s.t, c.timeAt(era.age)); s.erasDone.add(era.id); eraRun(s, era); } });
+    if (s.nextElderAge < cfg.time.endAge) {
+      const A = s.nextElderAge;
+      cands.push({ at: c.timeAt(A) - 2e-7, run: () => { s.t = Math.max(s.t, c.timeAt(A)); elder(s, A); s.nextElderAge += cfg.elder.everyYears; } });
+    }
+    if (beatAge < cfg.time.endAge) cands.push({ at: c.timeAt(beatAge), run: () => { s.t = Math.max(s.t, c.timeAt(beatAge)); onBeat(s); } });
+    cands.sort((a, b) => a.at - b.at);
+    const next = cands[0];
+    if (!next || next.at > target) break;
+    next.run();
+  }
+  s.t = target;
+  if (s.t >= c.total && !s.over) {
+    s.over = true; s.rollOpen = false;
+    emit(s, { kind: 'end', age: cfg.time.endAge });
+  }
+}
+const eraRun = era;
+
+/** 模擬用：一口氣跑完整局（全部電腦） */
+export function runToEnd(s: GameState, step = 1) {
+  while (!s.over) {
+    advance(s, step);
+    const me = human(s);
+    if (me?.pending) choose(s, decide(me, me.pending.card, ageOf(s), s.content, s.settings.pension, s.rng));
+    if (s.rollOpen) roll(s);
+  }
+}
+
+/* ---------- 結局用 ---------- */
+
+export function results(s: GameState) {
+  const age = ageOf(s);
+  return s.players.map((p) => {
+    const d = s.content.dreams.find((x) => x.id === p.dreamId)!;
+    return {
+      id: p.id, name: p.name, charId: p.charId, job: p.job.name, jobId: p.job.id, dream: d.name, dreamId: d.id,
+      dreamDoneAge: p.dreamDoneAge, dreamMet: dreamMet(p, d.conds, age), dreamTotal: d.conds.length,
+      alive: p.alive, deathAge: p.deathAge, deathCause: p.deathCause,
+      netWorth: r2(metric(p, 'netWorth', age)), cash: p.cash, passive: passiveMonthly(p), energy: p.energy, layer: p.layer,
+      decisions: p.decisions.length, stats: p.stats,
+    };
+  });
+}

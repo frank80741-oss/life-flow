@@ -1,0 +1,237 @@
+# 機會格（人間）＋大機會格（天堂）。原創初稿，W3 給 Louis 審。
+
+- id: O01
+  tile: opp
+  title: 公司開放員工持股信託
+  text: 人資說每個月可以從薪水撥一筆買大盤 ETF，公司再補貼一點。
+  options:
+    - label: 投入 10 萬
+      cost: { cash: 10 }
+      effects: [ { asset: { name: 大盤 ETF, kind: fund, value: 10, income: 0.03 } } ]
+      tags: [invest, safe]
+    - label: 投入 30 萬
+      cost: { cash: 30 }
+      effects: [ { asset: { name: 大盤 ETF, kind: fund, value: 30, income: 0.09 } } ]
+      tags: [invest]
+    - label: 先不要
+      tags: [pass]
+
+- id: O02
+  tile: opp
+  title: 高股息 ETF 除息前夕
+  text: 同事說這檔每年配 5% 到 6%，下週除息，要買要快。
+  options:
+    - label: 買 20 萬
+      cost: { cash: 20 }
+      effects: [ { asset: { name: 高股息 ETF, kind: fund, value: 20, income: 0.09 } } ]
+      tags: [invest, safe]
+    - label: 不追
+      tags: [pass]
+
+- id: O03
+  tile: opp
+  title: 大學學長的新創在募資
+  text: 做寵物健康 App，學長說明年就要擴大。成了可能翻好幾倍，失敗就歸零。
+  options:
+    - label: 投 20 萬
+      cost: { cash: 20, energy: 1 }
+      effects:
+        - chance:
+            p: 0.3
+            then: [ { asset: { name: 新創股份, kind: stock, value: 90, income: 0, vol: 0.5 } } ]
+            else: [ { asset: { name: 新創股份, kind: stock, value: 2, income: 0, vol: 0.5 } } ]
+      tags: [invest, risky]
+    - label: 祝他順利就好
+      tags: [pass]
+
+- id: O04
+  tile: opp
+  ages: [24, 60]
+  title: 捷運站旁的小套房
+  text: 屋主急售，自備兩成，租給上班族每月大概收 1.6 萬。
+  options:
+    - label: 買下來出租（自備 120 萬）
+      cost: { cash: 120, energy: 2 }
+      effects: [ { asset: { name: 出租小套房, kind: property, value: 600, income: 1.6, debt: { principal: 480, years: 20, rate: 0.025 } } } ]
+      tags: [invest, leverage]
+    - label: 錢不夠或不想背房貸
+      tags: [pass]
+
+- id: O05
+  tile: opp
+  ages: [26, 60]
+  title: 老公寓整層改分租
+  text: 三房隔成四間雅房，租金好，但房客問題要自己處理。
+  options:
+    - label: 買下來分租（自備 180 萬）
+      cost: { cash: 180, energy: 3 }
+      effects: [ { asset: { name: 分租公寓, kind: property, value: 900, income: 3.2, workload: 1, debt: { principal: 720, years: 20, rate: 0.027 } } } ]
+      tags: [invest, leverage]
+    - label: 太麻煩了
+      tags: [pass]
+
+- id: O06
+  tile: opp
+  title: 早午餐店找小股東
+  text: 學長的店假日都排隊，想開第二家。平常不用到店，開幕那幾個月要幫忙顧。
+  options:
+    - label: 入股 30 萬
+      cost: { cash: 30, energy: 3 }
+      effects: [ { asset: { name: 早午餐店股份, kind: business, value: 30, income: 0.5 } }, { load: { v: 1, years: 1 } } ]
+      tags: [invest]
+    - label: 不接
+      tags: [pass]
+
+- id: O07
+  tile: opp
+  ages: [22, 55]
+  title: 下班後開網拍
+  text: 你很會挑東西，朋友一直問你在哪裡買的。下班後經營，收入看你多拚。
+  options:
+    - label: 開店試試（5 萬進貨）
+      cost: { cash: 5, energy: 4 }
+      effects: [ { asset: { name: 網拍副業, kind: side, value: 5, income: 0.8, workload: 2, active: true } } ]
+      tags: [career, invest]
+    - label: 下班只想休息
+      tags: [pass, rest]
+
+- id: O08
+  tile: opp
+  ages: [25, 58]
+  title: 手搖飲加盟說明會
+  text: 總部輔導開店，加盟金加設備 150 萬，可以貸一部分。店長要自己找。
+  options:
+    - label: 全額自己出
+      cost: { cash: 150, energy: 5 }
+      effects: [ { asset: { name: 手搖飲加盟店, kind: business, value: 150, income: 2, workload: 1 } } ]
+      tags: [invest]
+    - label: 出 50 萬，貸 100 萬
+      cost: { cash: 50, energy: 5 }
+      effects: [ { asset: { name: 手搖飲加盟店, kind: business, value: 150, income: 2, workload: 1, debt: { principal: 100, years: 5, rate: 0.06 } } } ]
+      tags: [invest, leverage]
+    - label: 不加盟
+      tags: [pass]
+
+- id: O09
+  tile: opp
+  title: 社區停車位拍賣
+  text: 一個平面車位，租給鄰居每月 4500 元，幾乎不用管。
+  options:
+    - label: 買下（自備 50 萬）
+      cost: { cash: 50 }
+      effects: [ { asset: { name: 出租車位, kind: property, value: 150, income: 0.45, debt: { principal: 100, years: 10, rate: 0.025 } } } ]
+      tags: [invest, leverage, safe]
+    - label: 不買
+      tags: [pass]
+
+- id: O10
+  tile: opp
+  title: 銀行推薦的債券基金
+  text: 理專說波動很小，一年配 3% 到 4%。
+  options:
+    - label: 放 20 萬
+      cost: { cash: 20 }
+      effects: [ { asset: { name: 債券基金, kind: bond, value: 20, income: 0.06 } } ]
+      tags: [invest, safe]
+    - label: 放 50 萬
+      cost: { cash: 50 }
+      effects: [ { asset: { name: 債券基金, kind: bond, value: 50, income: 0.15 } } ]
+      tags: [invest, safe]
+    - label: 不用
+      tags: [pass]
+
+- id: O11
+  tile: opp
+  ages: [26, 60]
+  title: 鄰居的烘豆坊找合夥
+  text: 他負責烘豆，你負責通路和帳。兩個人一起顧，比較累，但分紅多。
+  options:
+    - label: 合夥 60 萬
+      cost: { cash: 60, energy: 4 }
+      effects: [ { asset: { name: 烘豆坊股份, kind: business, value: 60, income: 1.1, workload: 2 } } ]
+      tags: [invest, career]
+    - label: 不合夥
+      tags: [pass]
+
+- id: O12
+  tile: opp
+  title: 把你的專業錄成線上課
+  text: 平台幫你上架、抽成。錄的時候很累，之後每個月都有一點版稅。
+  options:
+    - label: 錄一門課
+      cost: { cash: 10, energy: 6 }
+      effects: [ { asset: { name: 線上課程版權, kind: business, value: 20, income: 0.35 } } ]
+      tags: [invest, career]
+    - label: 沒時間
+      tags: [pass]
+
+- id: O13
+  tile: opp
+  ages: [30, 62]
+  title: 朋友揪買台積電零股
+  text: 「每個月存一點，十年後再看。」群組裡大家都在曬對帳單。
+  options:
+    - label: 買 30 萬
+      cost: { cash: 30 }
+      effects: [ { asset: { name: 台積電零股, kind: stock, value: 30, income: 0.04 } } ]
+      tags: [invest]
+    - label: 不跟
+      tags: [pass]
+
+# ---------- 大機會（只在天堂） ----------
+
+- id: B01
+  tile: big
+  title: 整棟小商辦標售
+  text: 一樓店面、樓上辦公室，租約都還有好幾年。
+  options:
+    - label: 標下來（自備 400 萬）
+      cost: { cash: 400, energy: 3 }
+      effects: [ { asset: { name: 小商辦大樓, kind: property, value: 1200, income: 6, workload: 1, debt: { principal: 800, years: 20, rate: 0.025 } } } ]
+      tags: [invest, leverage]
+    - label: 不標
+      tags: [pass]
+
+- id: B02
+  tile: big
+  title: 連鎖品牌找策略股東
+  text: 十家店的品牌準備展店，想找懂經營的人進董事會。
+  options:
+    - label: 投 300 萬
+      cost: { cash: 300, energy: 4 }
+      effects: [ { asset: { name: 連鎖品牌股份, kind: business, value: 300, income: 3.2 } }, { load: { v: 1, years: 2 } } ]
+      tags: [invest]
+    - label: 不投
+      tags: [pass]
+
+- id: B03
+  tile: big
+  title: 天使投資聚會
+  text: 五個團隊上台簡報，其中一個你很看好。
+  options:
+    - label: 投 100 萬
+      cost: { cash: 100, energy: 2 }
+      effects:
+        - chance:
+            p: 0.35
+            then: [ { asset: { name: 天使投資股份, kind: stock, value: 500, income: 0, vol: 0.5 } } ]
+            else: [ { asset: { name: 天使投資股份, kind: stock, value: 10, income: 0, vol: 0.5 } } ]
+      tags: [invest, risky]
+    - label: 聽聽就好
+      tags: [pass]
+
+- id: B04
+  tile: big
+  title: 海外不動產基金
+  text: 投資一籃子物流倉庫，每季配息，不用自己管。
+  options:
+    - label: 放 500 萬
+      cost: { cash: 500 }
+      effects: [ { asset: { name: 海外不動產基金, kind: fund, value: 500, income: 2.6 } } ]
+      tags: [invest, safe]
+    - label: 放 200 萬
+      cost: { cash: 200 }
+      effects: [ { asset: { name: 海外不動產基金, kind: fund, value: 200, income: 1.05 } } ]
+      tags: [invest, safe]
+    - label: 不用
+      tags: [pass]
