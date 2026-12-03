@@ -1,5 +1,5 @@
 // 財務：收支、資產負債、每歲結算要用的數字。單位：萬元；回傳「每月」的都寫 Monthly。
-import type { Asset, Config, Debt, Player } from './types.ts';
+import type { Asset, AssetSpec, Config, Debt, Player } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 100) / 100;
 
@@ -13,13 +13,25 @@ export function salaryMonthly(p: Player, age: number, pension: number): number {
   if (!p.employed) return 0;
   return r1(p.baseSalary * Math.max(0, 1 + activeMods(p, 'salaryPct', age)));
 }
+/** 這種資產要不要照 4% 提領算（自訂波動的私人股份不算，賣不掉） */
+export function withdrawFor(kind: string, vol: number | undefined, cfg: Config): number {
+  return vol === undefined && cfg.money.withdrawKinds.includes(kind as never) ? cfg.money.withdrawRate : 0;
+}
+/** 一項資產每月帶來的錢：配息，或 4% 提領（取高的） */
+export function assetIncome(a: Pick<Asset, 'income' | 'value' | 'withdraw'>): number {
+  return Math.max(a.income, (a.value * a.withdraw) / 12);
+}
+/** 卡片上還沒買的資產，每月會帶來多少 */
+export function specIncome(a: AssetSpec, cfg?: Config): number {
+  return assetIncome({ income: a.income, value: a.value, withdraw: cfg ? withdrawFor(a.kind, a.vol, cfg) : 0 });
+}
 /** 被動收入：不用自己顧的資產帶來的錢 */
 export function passiveMonthly(p: Player): number {
-  return r1(p.assets.filter((a) => !a.active).reduce((s, a) => s + a.income, 0));
+  return r1(p.assets.filter((a) => !a.active).reduce((s, a) => s + assetIncome(a), 0));
 }
 /** 副業收入：要自己做的（算收入，但不算被動） */
 export function activeMonthly(p: Player): number {
-  return r1(p.assets.filter((a) => a.active).reduce((s, a) => s + a.income, 0));
+  return r1(p.assets.filter((a) => a.active).reduce((s, a) => s + assetIncome(a), 0));
 }
 export function livingMonthly(p: Player, age: number): number {
   return r1(Math.max(0, p.living + activeMods(p, 'living', age)));
@@ -96,4 +108,9 @@ export function yearlyLoad(p: Player, age: number, cfg: Config): number {
 /** 照現在的負荷，下次結算精力會淨增減多少（畫面的精力警告用） */
 export function energyForecast(p: Player, age: number, cfg: Config, extraLoad = 0): number {
   return regenFor(Math.floor(age), cfg) - yearlyLoad(p, age, cfg) - extraLoad;
+}
+/** 精力撐不到下次結算（低於這個就算「硬接」，卡片要亮紅字） */
+export const STRAIN_BELOW = 3;
+export function strained(p: Player, age: number, cfg: Config): boolean {
+  return p.energy + Math.min(0, energyForecast(p, age, cfg)) < STRAIN_BELOW;
 }

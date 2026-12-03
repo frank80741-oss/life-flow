@@ -1,10 +1,10 @@
 // 檢查內容資料：卡片格式、夢想指標、職業代號。回傳問題清單（空的＝沒問題）。
 import type { Content, Effect } from './types.ts';
 
-const TILES = ['opp', 'mkt', 'aware', 'life', 'rest', 'adv', 'hadv', 'big', 'exit'];
+const TILES = ['opp', 'mkt', 'aware', 'life', 'rest', 'adv', 'storm', 'radv', 'hadv', 'big', 'exit'];
 const KINDS = ['fund', 'stock', 'bond', 'property', 'home', 'business', 'side', 'car'];
 const METRICS = ['cash', 'passiveYear', 'expenseYear', 'netWorth', 'energy', 'age', 'business', 'property', 'financial', 'debt', 'consumerDebt'];
-const EFFECT_KEYS = ['cash', 'cashPct', 'energy', 'asset', 'debt', 'salaryPct', 'living', 'load', 'market', 'unemployed', 'exit', 'flag', 'restRoll', 'bonus', 'delay', 'chance'];
+const EFFECT_KEYS = ['cash', 'cashPct', 'cashMonths', 'wealthPct', 'energy', 'asset', 'debt', 'salaryPct', 'living', 'load', 'market', 'unemployed', 'exit', 'flag', 'restRoll', 'bonus', 'delay', 'chance'];
 
 function checkEffects(list: Effect[] | undefined, where: string, out: string[]) {
   for (const e of list ?? []) {
@@ -31,12 +31,12 @@ export function validate(c: Content): string[] {
     if (!TILES.includes(card.tile)) out.push(`${w}：格子 ${card.tile} 不認得`);
     if (!card.title || !card.text) out.push(`${w}：缺標題或內文`);
     if (['opp', 'rest', 'big'].includes(card.tile) && !card.options?.length) out.push(`${w}：這種格子要有 options`);
-    if (['adv', 'hadv', 'exit', 'mkt'].includes(card.tile) && !card.effects?.length) out.push(`${w}：這種格子要有 effects`);
-    if (!card.options?.length && !card.effects?.length) out.push(`${w}：要有 options 或 effects`);
+    if (['adv', 'storm', 'radv', 'hadv', 'exit', 'mkt'].includes(card.tile) && !card.effects?.length) out.push(`${w}：這種格子要有 effects`);
+    if (card.tile !== 'aware' && !card.options?.length && !card.effects?.length) out.push(`${w}：要有 options 或 effects`);   // 覺察可以只跳一行字
     card.options?.forEach((o, i) => checkEffects(o.effects, `${w} 選項 ${i + 1}`, out));
     checkEffects(card.effects, w, out);
   }
-  for (const t of ['opp', 'mkt', 'aware', 'life', 'rest', 'adv', 'hadv', 'big', 'exit'])
+  for (const t of TILES)
     if (!c.cards.some((x) => x.tile === t)) out.push(`格子 ${t} 沒有任何卡`);
   for (const d of c.dreams) for (const k of d.conds) {
     if (!METRICS.includes(k.m)) out.push(`夢想 ${d.id}：指標 ${k.m} 不認得`);
@@ -53,6 +53,8 @@ export function validate(c: Content): string[] {
       checkEffects(list, `時代事件 ${e.id}`, out);
     }
   }
+  const d = c.config.difficulty;
+  if (!d?.levels?.[d.default]) out.push(`難度：預設 ${d?.default} 不在 levels 裡`);
   if (c.characters.filter((x) => x.id !== 'you').length < 3) out.push('角色池至少要 3 人');
   if (!c.characters.some((x) => x.id === 'you')) out.push('缺少「你」的預設個性（id: you）');
   return out;

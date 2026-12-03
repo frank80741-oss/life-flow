@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../scripts/lib/loadContent.ts';
 import {
   createGame, advance, drain, roll, choose, canChoose, sell, repay, runToEnd, results, makeClock, validate,
-  passiveMonthly, expenseMonthly, salaryMonthly,
+  passiveMonthly, expenseMonthly, salaryMonthly, tileAt,
 } from '../src/engine/index.ts';
 import type { Content } from '../src/engine/index.ts';
 
@@ -15,6 +15,7 @@ function quiet(): Content {
   c.config.board.hell = { aware: 1 };
   c.cards = c.cards.filter((x) => x.id === 'W03');
   c.config.eras.enabled = false;
+  c.config.difficulty.levels = { normal: { name: '中等', adv: 0, storm: 0 } };
   for (const k of Object.keys(c.config.market) as (keyof typeof c.config.market)[]) c.config.market[k] = { drift: 0, vol: 0 };
   return c;
 }
@@ -76,7 +77,7 @@ describe('每歲結算', () => {
   it('被動收入蓋過支出就飛上天堂', () => {
     const s = createGame(quiet(), { seed: 'fly', allAI: true });
     const p = s.players[2]!;
-    p.assets.push({ uid: 999, name: '測試收租', kind: 'property', value: 100, income: 50, workload: 0, active: false, boughtAge: 22, cost: 100 });
+    p.assets.push({ uid: 999, name: '測試收租', kind: 'property', value: 100, income: 50, workload: 0, active: false, boughtAge: 22, cost: 100, withdraw: 0 });
     advance(s, s.clock.timeAt(23) + 0.01);
     expect(p.layer).toBe('heaven');
   });
@@ -129,5 +130,60 @@ describe('玩家操作', () => {
     expect(repay(s, 0, d.uid)).toBe(true);
     expect(me.debts.length).toBe(0);
     expect(me.cash).toBeCloseTo(100 - 24, 2);
+  });
+});
+
+describe('平衡第一輪（12/03）', () => {
+  it('ETF 照 4% 提領：配息不到 4% 也領 4%，多領的從市值扣', () => {
+    const s = createGame(quiet(), { seed: 'w4', allAI: true });
+    const p = s.players[1]!;
+    p.assets = [{ uid: 998, name: '測試 ETF', kind: 'fund', value: 120, income: 0.12, workload: 0, active: false, boughtAge: 22, cost: 120, withdraw: 0.04 }];
+    expect(passiveMonthly(p)).toBeCloseTo(0.4, 5);   // 120 × 4% ÷ 12
+    advance(s, s.clock.timeAt(23) + 0.01);
+    expect(p.assets[0]!.value).toBeCloseTo(120 - (4.8 - 1.44), 2);
+  });
+  it('小風雨留在人間；錢不夠付只能硬撐，精力多扣 1（記給復盤）', () => {
+    const c = quiet();
+    c.config.board.earth = {};
+    c.config.difficulty.levels = { normal: { name: '中等', adv: 0, storm: 1 } };
+    c.cards = base.cards.filter((x) => x.id === 'S03');   // 冷氣壞了：1 個月支出
+    const s = createGame(c, { seed: 'storm', allAI: true });
+    const p = s.players[0]!;
+    p.cash = 0;
+    const e = p.energy;
+    advance(s, 0.01);
+    expect(p.layer).toBe('earth');
+    expect(p.cash).toBeLessThan(0);
+    expect(p.energy).toBe(e - 1);
+    expect(p.stats.noBuffer).toBe(1);
+  });
+  it('人生風雨難度只換人間的逆境格比重', () => {
+    const c = structuredClone(base);
+    c.config.difficulty.levels = { ...c.config.difficulty.levels, easy: { name: '簡單', adv: 0.4, storm: 4.6 }, hard: { name: '困難', adv: 1.6, storm: 3.4 } };
+    const s = createGame(c, { seed: 'diff', allAI: true, settings: { difficulty: 'hard' } });
+    const n = Array.from({ length: 4000 }, (_, i) => tileAt(s, 'earth', i)).filter((t) => t === 'adv').length;
+    const e = createGame(c, { seed: 'diff', allAI: true, settings: { difficulty: 'easy' } });
+    const m = Array.from({ length: 4000 }, (_, i) => tileAt(e, 'earth', i)).filter((t) => t === 'adv').length;
+    expect(n).toBeGreaterThan(m * 2);
+  });
+  it('長者每 5 年只報時（五年又過去了），60 歲加一句時間不多了', () => {
+    const s = createGame(quiet(), { seed: 'elder', allAI: true });
+    runToEnd(s);
+    const said = s.log.filter((e) => e.kind === 'elder').map((e) => (e as { key: string }).key);
+    expect(new Set(said)).toEqual(new Set(['fiveYears', 'warn60']));
+    expect(said.filter((k) => k === 'fiveYears').length).toBe(9);   // 25、30…65 歲
+  });
+  it('天堂也有逆境：抽有錢人的問題卡，掉進地獄；離婚財產對半分', () => {
+    const c = quiet();
+    c.config.board.heaven = { adv: 1 };
+    c.cards = base.cards.filter((x) => x.id === 'F02');
+    const s = createGame(c, { seed: 'rich', allAI: true, settings: { youngAdversityHalf: false } });
+    const p = s.players[0]!;
+    p.layer = 'heaven'; p.cash = 1000;
+    p.assets.push({ uid: 997, name: '測試收租', kind: 'property', value: 2000, income: 50, workload: 0, active: false, boughtAge: 22, cost: 2000, withdraw: 0 });
+    advance(s, 0.01);
+    expect(p.layer).toBe('hell');
+    expect(p.cash).toBeCloseTo(500, 1);
+    expect(p.assets.at(-1)!.value).toBeCloseTo(1000, 1);
   });
 });

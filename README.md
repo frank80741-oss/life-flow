@@ -20,7 +20,9 @@ tests/          引擎測試
 npm install          # 第一次使用
 npm run check        # 檢查 content/ 資料
 npm run life -- 42   # 在終端機跑一局（種子 42），加 --detail 看每張卡
-npm run sim -- 1000  # 全電腦跑 1000 局，報告存到 reports/模擬報告.md
+npm run sim -- 1000  # 全電腦跑 1000 局，報告存到 reports/模擬報告.md（最上面是目標對照表）
+npm run sim -- 400 --quiet --set energy.deathBelow=0   # 暫時改設定試參數，只印目標表
+npm run sim -- 1000 --diff hard                       # 人生風雨難度：easy／normal／hard
 npm test             # 引擎測試
 npm run typecheck    # 型別檢查
 npm run dev          # 開發伺服器（手機連同一個 Wi-Fi 可直接開）

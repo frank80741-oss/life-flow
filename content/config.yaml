@@ -10,7 +10,7 @@ time:
 
 energy:
   cap: 40
-  deathBelow: -2              # 精力低於這個值就過勞死
+  deathBelow: -2              # 精力最多透支到 -2，再低就過勞倒下（12/03 Louis 定）
   regen:                      # 每歲結算回補（C 案）🧪
     - { from: 22, to: 29, gain: 10 }
     - { from: 30, to: 39, gain: 7 }
@@ -25,6 +25,8 @@ money:
   sellRatio: 0.9              # 隨時可賣，市值打 9 折
   bonusMonths: 1.5            # 拚年終
   bonusEnergy: -2
+  withdrawRate: 0.04          # 4% 提領：ETF、股票每年領「配息」或「市值 4%」較高的那個，多領的從市值扣（12/03 Louis 定）
+  withdrawKinds: [fund, stock]
 
 retire:
   age: 65
@@ -42,11 +44,22 @@ market:                       # 每年一次，四人共用同一個市場 🧪
 
 board:
   # 每一層的格子比例 🧪（一半格子不跳卡：行情、覺察只跳一行字）
-  earth:  { opp: 30, mkt: 14, aware: 12, life: 18, rest: 14, adv: 5 }
-  heaven: { big: 25, opp: 30, rest: 20, aware: 15, mkt: 10 }
-  hell:   { adv: 40, exit: 22, rest: 18, aware: 20 }
+  # ★ 這三行＋下面 difficulty 就是「格子制度」：改數字就能調整，`npm run check` 會印出換算後的百分比。
+  # 12/03 平衡第一輪：跳選擇卡的格子（機會、人生、休息）降到約三成五，一局選卡約 60 次、30 秒一次（原本 114 次）。
+  # Louis 12/03：先照 30 秒一次，看實際遊玩體驗再調。
+  earth:  { opp: 14, mkt: 24, aware: 24, life: 8, rest: 6 }   # 逆境格、小風雨格看下面的 difficulty
+  heaven: { big: 10, opp: 8, rest: 7, aware: 38, mkt: 37, adv: 0.8 }   # adv＝天堂的逆境（有錢人的問題，掉進地獄）
+  hell:   { adv: 40, exit: 22, rest: 10, aware: 20 }
   youngAdversityHalf: true    # 20 多歲逆境減半（試玩開關）
   hellMaxBeats: 8             # 保底：在地獄待滿 8 拍（約 2 年）自動回人間 🧪
+
+# 人生風雨（12/03 Louis 定：降低逆境格比例，分三種難度）🧪
+# adv 逆境格（掉進地獄）｜storm 小風雨格（扣一點精力或錢，留在人間）。兩個加起來是 5。
+# 先只做一般版本（12/03 Louis 定：標準先定出來，困難版之後再加）。加上天堂逆境後：一生大約掉進地獄 1.1 次、68% 的人進過地獄。
+difficulty:
+  default: normal
+  levels:
+    normal: { name: 一般, adv: 0.5, storm: 4.5 }
 
 eras:                          # 時代大事件（試玩開關：開／關）
   enabled: true
@@ -56,4 +69,4 @@ elder:
   warnAge: 60
 
 ai:
-  energyFloor: 4              # 電腦一般不讓精力掉到這以下（小芸例外）
+  energyFloor: 0              # 電腦一般不讓精力掉到這以下（小芸例外）。12/03 平衡第一輪：4 → 0，倒下約 6%

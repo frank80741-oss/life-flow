@@ -6,7 +6,7 @@ import { makeClock } from './clock.ts';
 import { decide, deltaIncome } from './ai.ts';
 import {
   activeMods, debtYearly, expenseMonthly, isFree, livingMonthly, metric, passiveMonthly,
-  activeMonthly, regenFor, salaryMonthly, sellValue,
+  activeMonthly, regenFor, salaryMonthly, sellValue, strained, withdrawFor, yearlyLoad,
 } from './finance.ts';
 import type {
   Asset, CardSpec, CharacterSpec, Content, Effect, GameEvent, GameState, JobSpec, Layer, Player, Settings, Tile, YearRecord,
@@ -31,6 +31,7 @@ export function defaultSettings(c: Content): Settings {
   return {
     speed: 'even', autoRoll: false, eras: c.config.eras.enabled,
     pension: c.config.retire.pension, youngAdversityHalf: c.config.board.youngAdversityHalf,
+    difficulty: c.config.difficulty.default,
   };
 }
 
@@ -59,7 +60,7 @@ function makePlayer(s: GameState, id: number, ch: CharacterSpec, job: JobSpec, i
   for (const a of job.assets) {
     const uid = ++s.uid;
     idMap.set(a.id, uid);
-    assets.push({ uid, name: a.name, kind: a.kind, value: a.value, income: a.income, workload: 0, active: false, boughtAge: 22, cost: a.value });
+    assets.push({ uid, name: a.name, kind: a.kind, value: a.value, income: a.income, workload: 0, active: false, boughtAge: 22, cost: a.value, withdraw: withdrawFor(a.kind, undefined, s.content.config) });
   }
   const debts = job.debts.map((d) => ({
     uid: ++s.uid, name: d.name, principal: d.principal, annualPrincipal: d.annualPrincipal, rate: d.rate,
@@ -72,7 +73,7 @@ function makePlayer(s: GameState, id: number, ch: CharacterSpec, job: JobSpec, i
     assets, debts, mods: [], delayed: [], flags: new Set(), employed: true, retired: false, alive: true,
     dreamId, hellBeats: 0, yearUnemployed: 0, yearOps: [], yearStartCash: job.cash, history: [], decisions: [],
     seenTiles: new Set(), recentCards: [], pending: null,
-    stats: { adversities: 0, rests: 0, bonuses: 0, heavenBeats: 0, hellBeats: 0, falls: 0, flights: 0, dodged: 0, emergencyLoans: 0, sold: 0 },
+    stats: { adversities: 0, storms: 0, noBuffer: 0, rests: 0, bonuses: 0, heavenBeats: 0, hellBeats: 0, falls: 0, flights: 0, dodged: 0, emergencyLoans: 0, sold: 0 },
     status: '剛出社會',
   };
 }
@@ -127,13 +128,26 @@ function setEnergy(s: GameState, p: Player, v: number) {
 function checkDeath(s: GameState, p: Player, cause: string) {
   if (p.alive && p.energy < s.content.config.energy.deathBelow) {
     p.alive = false; p.deathAge = ageOf(s); p.deathCause = cause; p.pending = null; p.status = '過勞倒下';
+    const age = ageOf(s);
+    p.deathSelf = cause === '長期透支，過勞' || p.decisions.some((d) => d.strain && d.age >= age - 2);
     emit(s, { kind: 'death', age: ageOf(s), pid: p.id, cause });
   }
 }
 
+/** 這一層格子的比重；人間的逆境格、小風雨格看人生風雨難度 */
+export function boardWeights(s: GameState, layer: Layer): Partial<Record<Tile, number>> {
+  const w = { ...s.content.config.board[layer] };
+  if (layer === 'earth') {
+    const lv = s.content.config.difficulty.levels[s.settings.difficulty];
+    if (!lv) throw new Error(`沒有這個難度：${s.settings.difficulty}`);
+    w.adv = lv.adv; w.storm = lv.storm;
+  }
+  return w;
+}
+
 /** 每條路格子：用種子＋層＋位置算出來，三層位置對齊、每局不同 */
 export function tileAt(s: GameState, layer: Layer, pos: number): Tile {
-  const w = s.content.config.board[layer];
+  const w = boardWeights(s, layer);
   const entries = Object.entries(w) as [Tile, number][];
   const total = entries.reduce((a, [, v]) => a + v, 0);
   // 不吃 s.rng，這樣畫面可以先算前面的格子
@@ -178,10 +192,17 @@ function applyEffects(s: GameState, p: Player, effects: Effect[] | undefined, la
   for (const e of effects ?? []) {
     if ('cash' in e) addCash(p, soften(e.cash), label);
     else if ('cashPct' in e) { if (p.cash > 0) addCash(p, soften(p.cash * e.cashPct), label); }
+    else if ('cashMonths' in e) addCash(p, soften(r2(e.cashMonths * expenseMonthly(p, age))), label);
+    else if ('wealthPct' in e) {
+      const k = 1 + soften(e.wealthPct);
+      if (p.cash > 0) addCash(p, r2(p.cash * (k - 1)), label);
+      for (const a of p.assets) { a.value = r2(a.value * k); a.income = r2(a.income * k); }
+      for (const d of p.debts) { d.principal = r2(d.principal * k); d.annualPrincipal = r2(d.annualPrincipal * k); }
+    }
     else if ('energy' in e) setEnergy(s, p, p.energy + e.energy);
     else if ('asset' in e) {
       const a = e.asset, uid = ++s.uid;
-      p.assets.push({ uid, name: a.name, kind: a.kind, value: a.value, income: a.income, workload: a.workload ?? 0, active: !!a.active, vol: a.vol, boughtAge: age, cost: a.value });
+      p.assets.push({ uid, name: a.name, kind: a.kind, value: a.value, income: a.income, workload: a.workload ?? 0, active: !!a.active, vol: a.vol, drift: a.drift, boughtAge: age, cost: a.value, withdraw: withdrawFor(a.kind, a.vol, cfg) });
       if (a.debt) p.debts.push({ uid: ++s.uid, name: a.debt.name ?? `${a.name}貸款`, principal: a.debt.principal, annualPrincipal: r2(a.debt.principal / a.debt.years), rate: a.debt.rate, assetUid: uid, consumer: a.kind === 'car' });
     } else if ('debt' in e) {
       p.debts.push({ uid: ++s.uid, name: e.debt.name ?? '貸款', principal: e.debt.principal, annualPrincipal: r2(e.debt.principal / e.debt.years), rate: e.debt.rate, consumer: true });
@@ -205,6 +226,19 @@ function applyEffects(s: GameState, p: Player, effects: Effect[] | undefined, la
       notes.push(hit ? '結果：成了' : '結果：沒成');
       notes.push(...applyEffects(s, p, hit ? e.chance.then : e.chance.else, label, adversity));
     }
+  }
+  return notes;
+}
+
+/** 逆境、地獄逆境、小風雨：保險減半；現金因此見底＝沒有餘裕，只能硬撐（精力再 −1）。
+ *  畫面只說發生了什麼，不說為什麼（不引導）；原因記在 stats.noBuffer，留給結局復盤 */
+function adversity(s: GameState, p: Player, effects: Effect[] | undefined, label: string): string[] {
+  const before = p.cash;
+  const notes = applyEffects(s, p, effects, label, true);
+  if (before >= 0 && p.cash < 0) {
+    setEnergy(s, p, p.energy - 1);
+    p.stats.noBuffer++;
+    notes.push('只能硬撐（精力 −1）');
   }
   return notes;
 }
@@ -276,21 +310,17 @@ function land(s: GameState, p: Player) {
   const age = ageOf(s);
   let tile = tileAt(s, p.layer, p.pos);
   if (p.layer === 'hell' && tile === 'adv') tile = 'hadv';
+  if (p.layer === 'heaven' && tile === 'adv') tile = 'radv';   // 天堂的逆境：有錢人的問題，一樣掉進地獄
   emit(s, { kind: 'land', age, pid: p.id, tile, layer: p.layer, pos: p.pos });
-  if (p.isHuman && !p.seenTiles.has(tile)) {
-    p.seenTiles.add(tile);
-    const text = s.content.elder.firstTile[tile];
-    if (text) emit(s, { kind: 'elder', age, key: `first:${tile}`, text });
-  }
-  if (tile === 'adv') {
+  if (tile === 'adv' || tile === 'radv') {
     if (s.settings.youngAdversityHalf && age < 30 && s.rng.chance(0.5)) {
       p.stats.dodged++;
       emit(s, { kind: 'dodge', age, pid: p.id, text: '差一點就出事了，還好年輕，撐過去了。' });
       return;
     }
-    const card = drawCard(s, p, 'adv');
+    const card = drawCard(s, p, tile);
     if (card) {
-      const notes = applyEffects(s, p, card.effects, card.title, true);
+      const notes = adversity(s, p, card.effects, card.title);
       emit(s, { kind: 'card', age, pid: p.id, cardId: card.id, title: card.title, text: card.text, auto: true, label: notes.join('，') || undefined });
     }
     p.stats.adversities++;
@@ -302,8 +332,10 @@ function land(s: GameState, p: Player) {
   const card = drawCard(s, p, tile);
   if (!card) return;
   if (!card.options?.length) {
-    const notes = applyEffects(s, p, card.effects, card.title, tile === 'hadv');
+    const hit = tile === 'hadv' || tile === 'storm';
+    const notes = hit ? adversity(s, p, card.effects, card.title) : applyEffects(s, p, card.effects, card.title);
     if (tile === 'hadv') p.stats.adversities++;
+    if (tile === 'storm') p.stats.storms++;
     emit(s, { kind: 'card', age, pid: p.id, cardId: card.id, title: card.title, text: card.text, auto: true, label: notes.join('，') || undefined });
     checkDeath(s, p, card.title);
     refresh(s, p);
@@ -317,11 +349,15 @@ function applyOption(s: GameState, p: Player, card: CardSpec, i: number) {
   const age = ageOf(s);
   const o = card.options![i]!;
   const cashCost = o.cost?.cash ?? 0, energyCost = o.cost?.energy ?? 0;
-  const dInc = deltaIncome(p, o.effects, age, s.settings.pension);
+  const dInc = deltaIncome(p, o.effects, age, s.settings.pension, s.content.config);
+  const cfg = s.content.config, e0 = p.energy, load0 = yearlyLoad(p, age, cfg);
   if (cashCost) addCash(p, -cashCost, card.title);
   if (energyCost) setEnergy(s, p, p.energy - energyCost);
   const notes = applyEffects(s, p, o.effects, card.title);
-  p.decisions.push({ age, cardId: card.id, title: card.title, option: i, label: o.label, tags: o.tags ?? [], cashCost, energyCost, deltaIncome: r2(dInc) });
+  // 硬接：這個選項花了精力（當下或每年），接完撐不到下次結算
+  const demanding = p.energy < e0 || yearlyLoad(p, age, cfg) > load0;
+  const strain = demanding && strained(p, age, cfg);
+  p.decisions.push({ age, cardId: card.id, title: card.title, option: i, label: o.label, tags: o.tags ?? [], cashCost, energyCost, deltaIncome: r2(dInc), strain });
   emit(s, { kind: 'card', age, pid: p.id, cardId: card.id, title: card.title, text: card.text, auto: false, option: i, label: [o.label, ...notes].join('，') });
   checkDeath(s, p, `${card.title}（${o.label}）`);
   refresh(s, p);
@@ -446,12 +482,14 @@ function settle(s: GameState, A: number) {
       emit(s, { kind: 'loan', age: A, pid: p.id, amount: amt });
     }
     p.yearOps = []; p.yearUnemployed = 0; p.yearStartCash = p.cash;
-    // 市場：四人共用同一個大盤，生意各看各的
+    if (cfg.money.livingGrowth) p.living = r2(p.living * (1 + cfg.money.livingGrowth));   // 物價和生活水準慢慢變高
+    // 市場：四人共用同一個大盤，生意各看各的。4% 提領多領的部分先從市值扣
     for (const a of p.assets) {
+      if (a.withdraw > 0) a.value = r2(Math.max(0, a.value - Math.max(0, a.value * a.withdraw - a.income * 12)));
       const m = cfg.market[a.kind];
       const z = a.vol !== undefined || a.kind === 'business' ? s.rng.gauss()
         : a.kind === 'property' || a.kind === 'home' ? s.world.property! : s.world.equity!;
-      a.value = r2(Math.max(0, a.value * (1 + m.drift + (a.vol ?? m.vol) * z)));
+      a.value = r2(Math.max(0, a.value * (1 + (a.drift ?? m.drift) + (a.vol ?? m.vol) * z)));
     }
     // 精力
     const load = (p.employed && !p.retired ? cfg.energy.jobLoad : 0) + p.assets.reduce((t, a) => t + a.workload, 0) + activeMods(p, 'load', y);
@@ -486,27 +524,16 @@ function era(s: GameState, e: GameState['eraPlan'][number]) {
   }
 }
 
-function elderKey(s: GameState, p: Player): string {
-  const age = ageOf(s);
-  const d = s.content.dreams.find((x) => x.id === p.dreamId)!;
-  if (p.layer === 'hell') return 'hell';
-  if (p.energy < 8) return 'energyLow';
-  if (p.cash < 3 * expenseMonthly(p, age)) return 'cashTight';
-  if (p.dreamDoneAge !== undefined) return 'dreamDone';
-  if (dreamMet(p, d.conds, age) === d.conds.length - 1) return 'dreamClose';
-  if (p.layer === 'heaven') return 'heaven';
-  return 'reflect';
-}
+/** 每 5 年敲鐘：「五年又過去了。」60 歲再加一句「時間不多了。」只提醒時間，不看玩家狀態（12/03 Louis 定） */
 function elder(s: GameState, A: number) {
   const p = s.players[0]!;
   if (!p.alive) return;
   const lines = s.content.elder;
+  emit(s, { kind: 'elder', age: A, key: 'fiveYears', text: s.rng.pick(lines.fiveYears!) });
   if (A >= s.content.config.elder.warnAge && !s.warned60) {
     s.warned60 = true;
     emit(s, { kind: 'elder', age: A, key: 'warn60', text: s.rng.pick(lines.warn60!) });
   }
-  const key = elderKey(s, p);
-  emit(s, { kind: 'elder', age: A, key, text: s.rng.pick(lines[key]!) });
 }
 
 function onBeat(s: GameState) {
@@ -582,7 +609,7 @@ export function results(s: GameState) {
     return {
       id: p.id, name: p.name, charId: p.charId, job: p.job.name, jobId: p.job.id, dream: d.name, dreamId: d.id,
       dreamDoneAge: p.dreamDoneAge, dreamMet: dreamMet(p, d.conds, age), dreamTotal: d.conds.length,
-      alive: p.alive, deathAge: p.deathAge, deathCause: p.deathCause,
+      alive: p.alive, deathAge: p.deathAge, deathCause: p.deathCause, deathSelf: p.deathSelf,
       netWorth: r2(metric(p, 'netWorth', age)), cash: p.cash, passive: passiveMonthly(p), energy: p.energy, layer: p.layer,
       decisions: p.decisions.length, stats: p.stats,
     };

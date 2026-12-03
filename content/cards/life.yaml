@@ -86,7 +86,7 @@
 - id: L07
   tile: life
   title: 朋友揪你一起上健身房
-  text: 每個月多一筆會費，但睡得比較好、比較有精神。
+  text: 朋友說他去了以後睡得比較好。每個月要多一筆會費。
   options:
     - label: 加入（每月 0.2 萬）
       effects: [ { living: { v: 0.2 } }, { load: { v: -1 } } ]

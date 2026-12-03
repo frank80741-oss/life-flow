@@ -1,21 +1,21 @@
 // 電腦同齡人怎麼選卡：看數字（現金、精力、報酬率）＋個性（敢冒險、愛休假、愛花錢…）。
 // 模擬時「你」也用這套，個性用 characters.yaml 的 you。
-import type { CardSpec, Content, Effect, OptionSpec, Player } from './types.ts';
+import type { CardSpec, Config, Content, Effect, OptionSpec, Player } from './types.ts';
 import type { Rng } from './rng.ts';
-import { activeMods, expenseMonthly, regenFor, salaryMonthly } from './finance.ts';
+import { activeMods, expenseMonthly, regenFor, salaryMonthly, specIncome } from './finance.ts';
 
 /** 這個選項大概會讓每月收入變多少（扣掉新貸款月付） */
-export function deltaIncome(p: Player, effects: Effect[] | undefined, age: number, pension: number): number {
+export function deltaIncome(p: Player, effects: Effect[] | undefined, age: number, pension: number, cfg?: Config): number {
   let d = 0;
   for (const e of effects ?? []) {
     if ('asset' in e) {
-      d += e.asset.income;
+      d += specIncome(e.asset, cfg);
       if (e.asset.debt) d -= (e.asset.debt.principal / e.asset.debt.years + e.asset.debt.principal * e.asset.debt.rate) / 12;
     } else if ('salaryPct' in e) d += e.salaryPct.v * salaryMonthly(p, age, pension);
     else if ('living' in e) d -= e.living.v;
     else if ('debt' in e) d -= (e.debt.principal / e.debt.years + e.debt.principal * e.debt.rate) / 12;
-    else if ('delay' in e) d += deltaIncome(p, e.delay.then, age, pension) * 0.7;
-    else if ('chance' in e) d += e.chance.p * deltaIncome(p, e.chance.then, age, pension);
+    else if ('delay' in e) d += deltaIncome(p, e.delay.then, age, pension, cfg) * 0.7;
+    else if ('chance' in e) d += e.chance.p * deltaIncome(p, e.chance.then, age, pension, cfg);
   }
   return d;
 }
@@ -61,7 +61,7 @@ export function decide(p: Player, card: CardSpec, age: number, content: Content,
     const eHit = energyHit(o);
     if (eHit > 0 && p.energy - eHit < floor) return;        // 精力撐不住
     let u = 0;
-    const dInc = deltaIncome(p, o.effects, age, pension);
+    const dInc = deltaIncome(p, o.effects, age, pension, cfg);
     const roi = cashCost > 0 ? (dInc * 12) / cashCost : dInc > 0 ? 0.3 : 0;
     const vg = valueGain(o.effects);
     if (tags.includes('pass')) u += (1 - T.take) * 0.6;

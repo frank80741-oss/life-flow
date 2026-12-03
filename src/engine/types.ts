@@ -3,7 +3,7 @@ import type { Rng } from './rng.ts';
 import type { Clock } from './clock.ts';
 
 export type Layer = 'heaven' | 'earth' | 'hell';
-export type Tile = 'opp' | 'mkt' | 'aware' | 'life' | 'rest' | 'adv' | 'hadv' | 'big' | 'exit';
+export type Tile = 'opp' | 'mkt' | 'aware' | 'life' | 'rest' | 'adv' | 'storm' | 'radv' | 'hadv' | 'big' | 'exit';
 export type AssetKind = 'fund' | 'stock' | 'bond' | 'property' | 'home' | 'business' | 'side' | 'car';
 
 /* ---------- 內容（content/ 讀進來的樣子） ---------- */
@@ -12,10 +12,16 @@ export interface DebtSpec { name?: string; principal: number; years: number; rat
 export interface AssetSpec {
   name: string; kind: AssetKind; value: number; income: number;
   workload?: number; active?: boolean; vol?: number; debt?: DebtSpec;
+  /** 這項資產自己的年漲幅（沒寫就用 config.market） */
+  drift?: number;
 }
 export type Effect =
   | { cash: number }
   | { cashPct: number }
+  /** 現金加減「幾個月的支出」（逆境用：有預備金的人撐得住） */
+  | { cashMonths: number }
+  /** 全部身家（現金、每項資產的市值和收入、每筆負債）都變成 1＋pct 倍；離婚分一半＝-0.5 */
+  | { wealthPct: number }
   | { energy: number }
   | { asset: AssetSpec }
   | { debt: DebtSpec }
@@ -68,13 +74,21 @@ export interface EraSpec {
 export interface Config {
   time: { startAge: number; endAge: number; secondsPerYear: number; accel: { from: number; to: number }; beatsPerYear: number };
   energy: { cap: number; deathBelow: number; regen: { from: number; to: number; gain: number }[]; jobLoad: number; restDie: number };
-  money: { emergencyLoanRate: number; emergencyLoanYears: number; sellRatio: number; bonusMonths: number; bonusEnergy: number };
+  money: {
+    emergencyLoanRate: number; emergencyLoanYears: number; sellRatio: number; bonusMonths: number; bonusEnergy: number;
+    /** 4% 提領：這些種類每年領「配息」或「市值×比例」較高的那個，多領的從市值扣 */
+    withdrawRate: number; withdrawKinds: AssetKind[];
+    /** 生活費每年變高多少（0.01＝1%） */
+    livingGrowth?: number;
+  };
   retire: { age: number; pension: number };
   market: Record<AssetKind, { drift: number; vol: number }>;
   board: {
     earth: Partial<Record<Tile, number>>; heaven: Partial<Record<Tile, number>>; hell: Partial<Record<Tile, number>>;
     youngAdversityHalf: boolean; hellMaxBeats: number;
   };
+  /** 人生風雨：只換人間的逆境格（掉地獄）和小風雨格（留在人間）的比重 */
+  difficulty: { default: string; levels: Record<string, { name: string; adv: number; storm: number }> };
   eras: { enabled: boolean };
   elder: { everyYears: number; warnAge: number };
   ai: { energyFloor: number };
@@ -87,14 +101,17 @@ export interface Content {
   characters: CharacterSpec[];
   cards: CardSpec[];
   eras: EraSpec[];
-  elder: Record<string, string[]> & { firstTile: Record<string, string> };
+  /** 長者在遊戲中說的話：fiveYears 每 5 年、warn60 60 歲。只提醒時間，不依狀態給回饋 */
+  elder: Record<string, string[]>;
 }
 
 /* ---------- 遊戲中的狀態 ---------- */
 
 export interface Asset {
   uid: number; name: string; kind: AssetKind; value: number; income: number;
-  workload: number; active: boolean; vol?: number; boughtAge: number; cost: number;
+  workload: number; active: boolean; vol?: number; drift?: number; boughtAge: number; cost: number;
+  /** 4% 提領的比例；0＝只領配息 */
+  withdraw: number;
 }
 export interface Debt {
   uid: number; name: string; principal: number; annualPrincipal: number; rate: number; assetUid?: number; consumer: boolean;
@@ -109,6 +126,8 @@ export interface YearRecord {
 export interface Decision {
   age: number; cardId: string; title: string; option: number; label: string; tags: string[];
   cashCost: number; energyCost: number; deltaIncome: number;
+  /** 硬接：要花精力，接完精力撐不到下次結算（畫面的紅字警告也用這個） */
+  strain: boolean;
 }
 
 export interface Player {
@@ -135,6 +154,8 @@ export interface Player {
   alive: boolean;
   deathAge?: number;
   deathCause?: string;
+  /** 倒下前兩年內有硬接，或長期透支＝自己造成的 */
+  deathSelf?: boolean;
   dreamId: string;
   dreamDoneAge?: number;
   hellBeats: number;       // 這次在地獄待了幾拍
@@ -147,7 +168,7 @@ export interface Player {
   recentCards: string[];
   pending: { card: CardSpec } | null;   // 只有玩家會有（等你選）
   stats: {
-    adversities: number; rests: number; bonuses: number; heavenBeats: number; hellBeats: number;
+    adversities: number; storms: number; noBuffer: number; rests: number; bonuses: number; heavenBeats: number; hellBeats: number;
     falls: number; flights: number; dodged: number; emergencyLoans: number; sold: number;
   };
   status: string;          // 一句近況
@@ -175,6 +196,8 @@ export interface Settings {
   eras: boolean;
   pension: number;
   youngAdversityHalf: boolean;
+  /** 人生風雨：easy／normal／hard */
+  difficulty: string;
 }
 
 export interface GameState {

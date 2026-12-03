@@ -1,4 +1,5 @@
-# 不用選的卡：逆境（踩到就掉進地獄）、地獄裡的逆境、行情、覺察、出口。原創初稿，W3 給 Louis 審。
+# 不用選的卡：逆境（踩到就掉進地獄）、小風雨（留在人間）、地獄裡的逆境、行情、覺察、出口。原創初稿，W3 給 Louis 審。
+# 12/03 Louis 定：逆境一次只扣精力 1–2；錢用「幾個月支出」算（有預備金的人撐得住，沒有的只能硬撐、再扣 1 精力）。
 
 # ---------- 逆境（人間踩到 → 掉進地獄） ----------
 - id: A01
@@ -6,39 +7,130 @@
   needs: [employed]
   title: 公司裁員
   text: 早上開會宣布部門解散。你被列在名單上。
-  effects: [ { unemployed: true } ]
+  effects: [ { unemployed: true }, { energy: -1 } ]
 
 - id: A02
   tile: adv
   ages: [22, 50]
   title: 分手了
   text: 交往很久的人說想一個人走一段路。你好幾個月提不起勁。
-  effects: [ { energy: -6 } ]
+  effects: [ { energy: -2 } ]
 
 - id: A03
   tile: adv
   title: 一場大病
   text: 健檢報告要你回診，接著是住院和半年的復健。
-  effects: [ { energy: -8 }, { cash: -20 } ]
+  effects: [ { energy: -2 }, { cashMonths: -3 } ]
 
 - id: A04
   tile: adv
   title: 借出去的錢要不回來
   text: 朋友說周轉一下就還，後來電話再也打不通。
-  effects: [ { cashPct: -0.25 } ]
+  effects: [ { cashMonths: -3 } ]
 
 - id: A05
   tile: adv
   title: 車禍
   text: 人沒大礙，但車和對方的醫藥費都要處理。
-  effects: [ { cash: -15 }, { energy: -4 } ]
+  effects: [ { energy: -1 }, { cashMonths: -2 } ]
 
 - id: A06
   tile: adv
   needs: ["has:business"]
   title: 合夥的生意出事了
   text: 合夥人帳目不清，店只能先收起來重整。
-  effects: [ { market: { kinds: [business], pct: -0.5 } }, { energy: -3 } ]
+  effects: [ { market: { kinds: [business], pct: -0.5 } }, { energy: -1 } ]
+
+# ---------- 天堂的逆境（有錢人的問題；踩到一樣掉進地獄） ----------
+# 12/03 Louis 定：天堂也有逆境，內容是有錢人才會遇到的事。錢的損失照身家比例算。
+- id: F01
+  tile: radv
+  title: 國稅局來查帳
+  text: 前幾年的收入被翻出來一筆一筆對，補稅還要加罰款。
+  effects: [ { cashPct: -0.3 }, { energy: -1 } ]
+
+- id: F02
+  tile: radv
+  title: 離婚
+  text: 談了一年，律師說財產要對半分。
+  effects: [ { wealthPct: -0.5 }, { energy: -2 } ]
+
+- id: F03
+  tile: radv
+  needs: ["has:business"]
+  title: 店長捲款跑了
+  text: 帳上的錢和三個月的貨款一起不見，店只能先停下來。
+  effects: [ { market: { kinds: [business], pct: -0.5 } }, { energy: -2 } ]
+
+- id: F04
+  tile: radv
+  needs: ["has:property"]
+  title: 整棟房子要大修
+  text: 管線老化、外牆剝落，房客陸續搬走，修好之前收不到租。
+  effects: [ { market: { kinds: [property], pct: -0.15 } }, { cashMonths: -6 }, { energy: -1 } ]
+
+- id: F05
+  tile: radv
+  title: 重押的標的爆雷
+  text: 大家都說穩的那檔，一夕之間跌掉一半以上。
+  effects: [ { market: { kinds: [fund, stock], pct: -0.45 } }, { energy: -1 } ]
+
+- id: F06
+  tile: radv
+  title: 被告了
+  text: 合作方說你違約，官司一打就是兩年。
+  effects: [ { cashPct: -0.2 }, { energy: -2 } ]
+
+- id: F07
+  tile: radv
+  needs: ["has:business"]
+  title: 合夥人鬧翻
+  text: 對經營方向吵了半年，最後只能拆夥、分家產。
+  effects: [ { market: { kinds: [business], pct: -0.4 } }, { energy: -2 } ]
+
+- id: F08
+  tile: radv
+  title: 親戚來借一大筆錢
+  text: 開口就是幾百萬，說是救急。你借了，後來就沒有下文。
+  effects: [ { cashPct: -0.25 }, { energy: -1 } ]
+
+# ---------- 小風雨（人間踩到，留在人間） ----------
+- id: S01
+  tile: storm
+  title: 重感冒一週
+  text: 喉嚨痛到說不出話，工作還是得做。
+  effects: [ { energy: -1 } ]
+
+- id: S02
+  tile: storm
+  title: 手機摔壞了
+  text: 螢幕碎成蜘蛛網，只好換一支。
+  effects: [ { cashMonths: -0.5 } ]
+
+- id: S03
+  tile: storm
+  title: 家裡冷氣壞了
+  text: 師傅說壓縮機要換，不如買新的。
+  effects: [ { cashMonths: -1 } ]
+
+- id: S04
+  tile: storm
+  needs: [employed]
+  title: 連續加班趕專案
+  text: 三個禮拜都十點後才下班。
+  effects: [ { energy: -1 } ]
+
+- id: S05
+  tile: storm
+  title: 牙痛去根管治療
+  text: 跑了四趟牙醫，錢和時間都花了。
+  effects: [ { energy: -1 }, { cashMonths: -0.5 } ]
+
+- id: S06
+  tile: storm
+  title: 收到一張超速罰單
+  text: 那段路明明大家都開這麼快。
+  effects: [ { cashMonths: -0.3 } ]
 
 # ---------- 地獄裡的逆境（已經在谷底，又一件事） ----------
 - id: H01
@@ -51,7 +143,7 @@
   tile: hadv
   title: 失眠
   text: 半夜一直醒來，白天什麼都做不好。
-  effects: [ { energy: -3 } ]
+  effects: [ { energy: -1 } ]
 
 - id: H03
   tile: hadv
@@ -104,15 +196,17 @@
   text: 便當從 90 漲到 110，什麼都變貴了。
   effects: [ { living: { v: 0.2 } } ]
 
-# ---------- 覺察 ----------
+# ---------- 覺察（一個生活片段＋一句人生提醒；不提示怎麼選，12/03 Louis 定） ----------
 - id: W01
   tile: aware
+  needs: ["!flag:budgeted"]
   title: 記帳一個月
   text: 你發現每個月有好幾千塊花在根本不記得的地方。
-  effects: [ { living: { v: -0.2 } }, { energy: -1 } ]
+  effects: [ { living: { v: -0.2 } }, { flag: budgeted } ]
 
 - id: W02
   tile: aware
+  needs: ["!flag:payYourself"]
   title: 讀完一本理財書
   text: 書上說：「先付錢給自己。」你把這句話抄在手機備忘錄。
   effects: [ { energy: 1 }, { flag: payYourself } ]
@@ -121,11 +215,65 @@
   tile: aware
   title: 早睡一週
   text: 你關掉手機提早上床，早上醒來覺得腦袋清楚多了。
-  effects: [ { energy: 2 } ]
+  effects: [ { energy: 1 } ]
 
 - id: W04
   tile: aware
   needs: ["!flag:insured"]
   title: 盤點保險
-  text: 你把保單攤開來看，補上缺的醫療險。逆境來的時候，損失會少一半。
+  text: 你把保單攤開來看，補上缺的醫療險。
   effects: [ { cash: -1 }, { flag: insured } ]
+
+- id: W05
+  tile: aware
+  title: 慶祝一件小事
+  text: 拖了很久的事終於做完。你買了一塊蛋糕，跟自己說辛苦了。
+  effects: [ { energy: 1 } ]
+
+- id: W06
+  tile: aware
+  title: 先做眼前這件
+  text: 你把通知關掉，只做手上這一件事。做完的時候，天還沒黑。
+
+- id: W07
+  tile: aware
+  title: 不再怪自己
+  text: 事情沒照計畫走。你把能補救的寫下來，然後讓自己去睡覺。
+  effects: [ { energy: 1 } ]
+
+- id: W08
+  tile: aware
+  title: 踏出第一步
+  text: 放在清單上半年的那件事，今天你終於開了頭。
+
+- id: W09
+  tile: aware
+  title: 回家吃飯
+  text: 你發現爸媽的頭髮白了好多。飯桌上，你多聊了半小時。
+  effects: [ { energy: 1 } ]
+
+- id: W10
+  tile: aware
+  title: 跟老朋友聊到半夜
+  text: 他說起這幾年的低潮，你才知道，原來不是只有你這樣。
+  effects: [ { energy: 1 } ]
+
+- id: W11
+  tile: aware
+  title: 翻到一張舊照片
+  text: 二十幾歲的你，站在第一份工作的公司門口。那時候你想成為什麼樣的人？
+
+- id: W12
+  tile: aware
+  title: 說出真正在意的事
+  text: 吵完架冷靜下來，你終於說得出自己介意的不是那件事，是被忽略的感覺。
+
+- id: W13
+  tile: aware
+  title: 留一段空白
+  text: 你在行事曆上畫掉一個晚上，什麼都不排。
+
+- id: W14
+  tile: aware
+  title: 同學會
+  text: 有人換了第三份工作，有人當上主管，有人說他準備搬回老家了。每個人都走在自己的路上。
