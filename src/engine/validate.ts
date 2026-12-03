@@ -30,9 +30,9 @@ export function validate(c: Content): string[] {
     ids.add(card.id);
     if (!TILES.includes(card.tile)) out.push(`${w}：格子 ${card.tile} 不認得`);
     if (!card.title || !card.text) out.push(`${w}：缺標題或內文`);
-    const choice = ['opp', 'life', 'rest', 'big'].includes(card.tile);
-    if (choice && !card.options?.length) out.push(`${w}：這種格子要有 options`);
-    if (!choice && !card.effects?.length) out.push(`${w}：這種格子要有 effects`);
+    if (['opp', 'rest', 'big'].includes(card.tile) && !card.options?.length) out.push(`${w}：這種格子要有 options`);
+    if (['adv', 'hadv', 'exit', 'mkt'].includes(card.tile) && !card.effects?.length) out.push(`${w}：這種格子要有 effects`);
+    if (!card.options?.length && !card.effects?.length) out.push(`${w}：要有 options 或 effects`);
     card.options?.forEach((o, i) => checkEffects(o.effects, `${w} 選項 ${i + 1}`, out));
     checkEffects(card.effects, w, out);
   }

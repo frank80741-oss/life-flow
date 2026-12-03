@@ -7,8 +7,13 @@ import type { Content } from '../../src/engine/types.ts';
 const root = join(import.meta.dirname, '..', '..', 'content');
 const y = (f: string) => parse(readFileSync(join(root, f), 'utf8'));
 
-export function loadContent(): Content {
-  const cards = readdirSync(join(root, 'cards')).filter((f) => f.endsWith('.yaml')).sort().flatMap((f) => y(join('cards', f)) ?? []);
+/** deck：'mine' 原創卡；'orig' 財富流原卡（只在本機：參考/原卡測試/cards.json），休息、出口、地獄逆境、行情仍用原創卡 */
+export function loadContent(deck: 'mine' | 'orig' = 'mine'): Content {
+  let cards = readdirSync(join(root, 'cards')).filter((f) => f.endsWith('.yaml')).sort().flatMap((f) => y(join('cards', f)) ?? []);
+  if (deck === 'orig') {
+    const orig = JSON.parse(readFileSync(join(root, '..', '參考', '原卡測試', 'cards.json'), 'utf8'));
+    cards = [...orig, ...cards.filter((c: { tile: string }) => ['rest', 'exit', 'hadv', 'mkt'].includes(c.tile))];
+  }
   const ev = y('events.yaml');
   return {
     config: y('config.yaml'),

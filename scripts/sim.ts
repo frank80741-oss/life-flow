@@ -4,8 +4,9 @@ import { join } from 'node:path';
 import { loadContent } from './lib/loadContent.ts';
 import { createGame, runToEnd, results } from '../src/engine/index.ts';
 
-const N = Number(process.argv[2] ?? 1000);
-const c = loadContent();
+const orig = process.argv.includes('--orig');
+const N = Number(process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 1000);
+const c = loadContent(orig ? 'orig' : 'mine');
 type Row = ReturnType<typeof results>[number];
 const rows: Row[] = [];
 const t0 = Date.now();
@@ -33,7 +34,8 @@ const names: Record<string, string> = Object.fromEntries(c.characters.map((x) =>
 const deaths = new Map<string, number>();
 for (const r of rows) if (!r.alive) deaths.set(r.deathCause!, (deaths.get(r.deathCause!) ?? 0) + 1);
 const report = [
-  `# 人生流 M7 模擬報告`, '',
+  `# 人生流 M7 模擬報告${orig ? '（財富流原卡）' : '（原創卡）'}`, '',
+  orig ? '> 卡片：財富流線上版 v0.16.1 原卡 209 張（只在本機測試，不能上線）＋原創的休息、出口、地獄逆境、行情卡' : '> 卡片：原創初稿 47 張', '',
   `> ${new Date().toLocaleDateString('sv-SE')}｜${N} 局 × 4 人＝${rows.length} 人次｜全部電腦（「你」用預設個性）｜奇數局 ★★ 夢想、偶數局 ★｜跑了 ${(ms / 1000).toFixed(1)} 秒`,
   '> 數字只看電腦策略，不等於真人難度。', '',
   table((r) => r.charId, '依個性', (k) => names[k] ?? k), '',
@@ -43,5 +45,5 @@ const report = [
   `平均每人決策 ${avg(rows.map((r) => r.decisions))} 次、逆境 ${avg(rows.map((r) => r.stats.adversities))} 次、躲過 ${avg(rows.map((r) => r.stats.dodged))} 次、休假 ${avg(rows.map((r) => r.stats.rests))}／年終 ${avg(rows.map((r) => r.stats.bonuses))}、賣資產 ${avg(rows.map((r) => r.stats.sold))} 次`,
 ].join('\n');
 mkdirSync(join(import.meta.dirname, '..', 'reports'), { recursive: true });
-writeFileSync(join(import.meta.dirname, '..', 'reports', '模擬報告.md'), report + '\n');
+writeFileSync(join(import.meta.dirname, '..', 'reports', orig ? '模擬報告_原卡.md' : '模擬報告.md'), report + '\n');
 console.log(report);

@@ -8,7 +8,7 @@ import {
 const args = process.argv.slice(2);
 const seed = args.find((a) => !a.startsWith('--')) ?? String(Date.now());
 const detail = args.includes('--detail');
-const c = loadContent();
+const c = loadContent(args.includes('--orig') ? 'orig' : 'mine');
 const s = createGame(c, { seed, allAI: true });
 const f = (v: number) => (Math.round(v * 10) / 10).toLocaleString('zh-TW');
 const name = (pid: number) => s.players[pid]!.name;

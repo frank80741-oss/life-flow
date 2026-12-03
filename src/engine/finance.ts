@@ -87,3 +87,13 @@ export function regenFor(age: number, cfg: Config): number {
   const band = cfg.energy.regen.find((b) => age >= b.from && age <= b.to);
   return band ? band.gain : 0;
 }
+
+/** 每年精力負荷：主工作＋資產要顧的＋暫時的加減 */
+export function yearlyLoad(p: Player, age: number, cfg: Config): number {
+  return (p.employed && !p.retired && age < cfg.retire.age ? cfg.energy.jobLoad : 0)
+    + p.assets.reduce((t, a) => t + a.workload, 0) + activeMods(p, 'load', age);
+}
+/** 照現在的負荷，下次結算精力會淨增減多少（畫面的精力警告用） */
+export function energyForecast(p: Player, age: number, cfg: Config, extraLoad = 0): number {
+  return regenFor(Math.floor(age), cfg) - yearlyLoad(p, age, cfg) - extraLoad;
+}
