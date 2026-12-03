@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../scripts/lib/loadContent.ts';
 import {
   createGame, advance, drain, roll, choose, canChoose, sell, repay, runToEnd, results, makeClock, validate,
-  passiveMonthly, expenseMonthly, salaryMonthly, tileAt,
+  passiveMonthly, expenseMonthly, salaryMonthly, tileAt, previewOption, snapshot, cashflowMonthly, ageOf,
 } from '../src/engine/index.ts';
 import type { Content } from '../src/engine/index.ts';
 
@@ -185,5 +185,18 @@ describe('平衡第一輪（12/03）', () => {
     expect(p.layer).toBe('hell');
     expect(p.cash).toBeCloseTo(500, 1);
     expect(p.assets.at(-1)!.value).toBeCloseTo(1000, 1);
+  });
+  it('卡片的「接了之後你的財報」：現金扣頭期款、月現金流加租金扣房貸、精力扣掉', () => {
+    const s = createGame(quiet(), { seed: 'pv', allAI: true });
+    const p = s.players[0]!;
+    p.cash = 500;
+    const card = base.cards.find((x) => x.id === 'O04')!;
+    const now = snapshot(s, p), pv = previewOption(s, p, card.options![0]!);
+    const loan = (480 / 30 + 480 * 0.022) / 12;
+    expect(now.cashflow).toBeCloseTo(cashflowMonthly(p, ageOf(s), s.settings.pension), 2);
+    expect(pv.cash).toBeCloseTo(380, 2);
+    expect(pv.cashflow).toBeCloseTo(now.cashflow + 1.6 - loan, 2);
+    expect(pv.energy).toBe(p.energy - 2);
+    expect(pv.heaven).toBeCloseTo(1.6 / (expenseMonthly(p, ageOf(s)) + loan), 3);
   });
 });
