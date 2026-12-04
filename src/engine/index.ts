@@ -5,5 +5,6 @@ export { makeClock } from './clock.ts';
 export { createRng } from './rng.ts';
 export { decide, deltaIncome } from './ai.ts';
 export { validate } from './validate.ts';
+export { origDeck } from './deck.ts';
 export { snapshot, previewOption } from './preview.ts';
 export type { Snapshot } from './preview.ts';

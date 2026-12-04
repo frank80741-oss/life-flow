@@ -41,16 +41,17 @@ button { font-family: inherit; }
 .heaven .bar i { background: #C9962E; }
 
 .bottom { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 8px; }
-.rollrow { display: flex; align-items: flex-end; gap: 8px; min-height: 72px; }
+.rollrow { display: flex; align-items: flex-end; gap: 8px; min-height: 80px; }
 .toast { flex: 1; min-width: 0; padding: 7px 10px; font-size: 12.5px; border-radius: 12px; background: rgba(30,42,45,.88); color: #fff; opacity: 0; transform: translateY(6px); transition: .25s; }
 .toast.on { opacity: 1; transform: none; }
 .toast b { color: #FFE08A; }
-.roll { flex: none; width: 72px; height: 72px; border-radius: 50%; border: 0; padding: 0; background: conic-gradient(#fff calc(var(--p, 0) * 1turn), rgba(255,255,255,.35) 0);
-  box-shadow: 0 4px 12px rgba(0,0,0,.25); cursor: pointer; display: grid; place-items: center; }
-.roll span { width: 62px; height: 62px; border-radius: 50%; background: #FF5E5E; color: #fff; font-weight: 700; font-size: 14px; display: grid; place-items: center; line-height: 1.1; }
-.roll span em { font-style: normal; font-size: 22px; display: block; }
+.roll { flex: none; width: 74px; height: 80px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; justify-items: center; align-content: end; gap: 6px; }
 .roll:disabled { cursor: default; }
-.roll:disabled span { background: #B9C2C3; }
+.roll:disabled .face { background: #E4E8E9; } .roll:disabled .face i.on { background: #9AA5A7; } .roll:disabled .face.f1 i.on { background: #C99; }
+.roll:not(:disabled) .dice { animation: ready 1.6s ease-in-out infinite; }
+.roll .beat { width: 46px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.55); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.roll .beat i { display: block; height: 100%; background: #FF5E5E; }
+@keyframes ready { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 .roll:focus-visible, .me:focus-visible, .era:focus-visible, .mini:focus-visible { outline: 3px solid #2F7FA6; outline-offset: 2px; }
 .me { padding: 9px 11px; display: grid; gap: 5px; font-size: 12px; text-align: left; border: 0; cursor: pointer; width: 100%; color: inherit; }
 .me .who { font-size: 13px; } .me .av { width: 24px; height: 24px; font-size: 12px; }
@@ -67,10 +68,10 @@ button { font-family: inherit; }
 .float { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-weight: 700; font-size: 13px; padding: 3px 9px; border-radius: 99px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); animation: rise 3.2s forwards; }
 .float.big { font-size: 14px; background: #1E2A2D; color: #fff; }
 @keyframes rise { 0% { opacity: 0; margin-top: 8px; } 10% { opacity: 1; margin-top: 0; } 80% { opacity: 1; margin-top: -26px; } 100% { opacity: 0; margin-top: -34px; } }
-.bubble { position: absolute; transform: translate(-20%, -100%); max-width: 200px; background: #FFFDF6; border: 2px solid #8C6B4F; border-radius: 12px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.18); opacity: 0; transition: opacity .3s; }
+.bubble { position: absolute; transform: translate(-80%, -100%); max-width: 210px; background: rgba(255,253,246,.96); border: 2px solid #D9B45A; border-radius: 12px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.18); opacity: 0; transition: opacity .3s; }
 .bubble.on { opacity: 1; }
-.bubble::after { content: ""; position: absolute; left: 16%; bottom: -8px; border: 7px solid transparent; border-top-color: #8C6B4F; border-bottom: 0; }
-.bubble b { color: #8C6B4F; }
+.bubble::after { content: ""; position: absolute; left: 80%; bottom: -8px; border: 7px solid transparent; border-top-color: #D9B45A; border-bottom: 0; }
+.bubble b { color: #A8801F; }
 .banner { position: absolute; left: 14px; right: 14px; top: 34%; padding: 12px 14px; border-radius: 14px; background: rgba(30,42,45,.92); color: #fff; display: grid; gap: 4px; text-align: center; animation: pop 6s forwards; pointer-events: none; }
 .banner b { font-size: 16px; color: #FFE08A; }
 .backbtn { position: absolute; left: 50%; top: 52%; transform: translateX(-50%); border: 0; border-radius: 99px; padding: 7px 16px; background: #1E2A2D; color: #fff; font-size: 13px; cursor: pointer; }
@@ -123,6 +124,72 @@ button { font-family: inherit; }
 .acts button small { font-weight: 500; font-size: 11px; opacity: .8; }
 .acts button:disabled { opacity: .45; cursor: default; }
 
+/* 機會格三選一：牌背發出來，選了翻牌 */
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; perspective: 600px; }
+.pk { border: 0; border-radius: 12px; padding: 14px 6px 12px; cursor: pointer; color: #fff; display: grid; justify-items: center; gap: 4px; min-height: 132px; align-content: center;
+  background: radial-gradient(circle at 50% 30%, rgba(255,255,255,.28), transparent 60%), var(--c); box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 4px 10px rgba(0,0,0,.18);
+  animation: deal .45s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: var(--d); }
+.pk .ic { font-size: 30px; line-height: 1; }
+.pk b { font-size: 16px; letter-spacing: .08em; }
+.pk small { font-size: 10.5px; opacity: .92; line-height: 1.3; text-align: center; }
+.pk:active { transform: scale(.96); }
+@keyframes deal { from { opacity: 0; transform: translateY(40px) rotateY(80deg) scale(.8); } }
+.gcard.flip { animation: flipin .4s ease-out; }
+@keyframes flipin { from { transform: rotateY(75deg) scale(.92); opacity: .4; } }
+
+/* 抽卡：牌背從右下角的骰子那邊飛出來，翻面 */
+.cback { min-height: 230px; display: grid; place-items: center; align-content: center; gap: 6px; color: #fff; border-radius: 16px;
+  background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.3), transparent 55%), repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 8px, transparent 8px 16px), var(--c);
+  box-shadow: inset 0 0 0 4px rgba(255,255,255,.6); }
+.cback .ic { font-size: 46px; line-height: 1; }
+.cback b { font-size: 20px; letter-spacing: .1em; }
+.cback small { font-size: 10.5px; opacity: .8; letter-spacing: .3em; }
+.gcard.back { background: transparent; box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: draw .55s cubic-bezier(.2,.8,.3,1.1); }
+@keyframes draw { from { transform: translate(110px, 300px) scale(.25) rotate(25deg); opacity: .2; } }
+.reveal { position: absolute; left: 50%; top: 47%; width: 256px; transform: translate(-50%, -50%); z-index: 3; }
+.rdeal.deal { animation: draw .5s cubic-bezier(.2,.8,.3,1.1); }
+.rcard { display: grid; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,.7,.3,1); cursor: pointer; }
+.rcard.open { transform: rotateY(180deg); }
+.rside { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; box-shadow: 0 10px 28px rgba(0,0,0,.35); }
+.rside.rback .cback { min-height: 100%; }
+.rfront { transform: rotateY(180deg); max-height: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips span { background: #F1F5F5; border-radius: 99px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+.tap { color: #9AA5A7; font-size: 10.5px; justify-self: end; }
+
+/* 骰子（就是右下角那顆，不另外跳出來） */
+.dice { position: relative; width: 56px; height: 56px; perspective: 400px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.28)); }
+.dice.toss { animation: toss .85s cubic-bezier(.2,.7,.3,1) !important; }
+@keyframes toss { 0% { transform: none; } 30% { transform: translateY(-34px) scale(1.12); } 60% { transform: translateY(0) scale(.96); } 75% { transform: translateY(-7px); } 100% { transform: none; } }
+.cube { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-18deg) rotateY(24deg); transition: transform .85s cubic-bezier(.15,.7,.25,1); }
+.face { position: absolute; inset: 0; background: #fff; border-radius: 11px; box-shadow: inset 0 0 0 2px #E8DCD6, inset 0 -4px 8px rgba(0,0,0,.08);
+  display: grid; grid-template-columns: repeat(3, 1fr); padding: 7px; gap: 1px; backface-visibility: hidden; }
+.face i { border-radius: 50%; margin: 2px; }
+.face i.on { background: #1E2A2D; } .face.f1 i.on { background: #FF5E5E; transform: scale(1.3); }
+.face.f1 { transform: translateZ(28px); } .face.f6 { transform: rotateY(180deg) translateZ(28px); }
+.face.f3 { transform: rotateY(90deg) translateZ(28px); } .face.f4 { transform: rotateY(-90deg) translateZ(28px); }
+.face.f5 { transform: rotateX(90deg) translateZ(28px); } .face.f2 { transform: rotateX(-90deg) translateZ(28px); }
+
+/* 格子圖例、提示列的格子小標、財報明細按鈕 */
+.legend { position: absolute; top: calc(48px + env(safe-area-inset-top, 0px)); left: 8px; right: 8px; padding: 10px 12px; z-index: 3; }
+.legend h3 { margin: 0 0 6px; font-size: 14px; }
+.legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.legend li { display: grid; grid-template-columns: 16px 66px 1fr; gap: 6px; align-items: start; font-size: 12px; }
+.legend li i { width: 14px; height: 14px; border-radius: 4px; margin-top: 1px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.15); }
+.legend li span { color: #3A4749; }
+.more { justify-self: start; border: 1px solid #C9D2D3; background: #fff; border-radius: 99px; font-size: 12px; padding: 4px 12px; cursor: pointer; color: #2F7FA6; }
+
+/* 同齡人名牌、別層影子的標示、他們說的話 */
+.ptag { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 3px; pointer-events: none; }
+.ptag i { width: 18px; height: 18px; border-radius: 50%; color: #fff; font-style: normal; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+.ptag span { font-size: 10px; font-weight: 700; color: #fff; background: rgba(30,42,45,.7); border-radius: 6px; padding: 0 4px; }
+.ptag span:empty { display: none; }
+.ptag.ghost { opacity: .7; }
+.osay { position: absolute; transform: translate(-50%, -100%); max-width: 170px; background: #fff; border-radius: 10px; padding: 4px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.2); opacity: 0; transition: opacity .25s; pointer-events: none; white-space: normal; }
+.osay.on { opacity: 1; }
+.osay small { display: block; font-size: 10.5px; color: #5B6A6C; margin-bottom: 1px; }
+.osay b { margin-right: 4px; }
+
 /* 開始、結局 */
 .screen { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,251,240,.96), rgba(234,244,247,.97)); display: grid; align-content: center; gap: 14px; padding: 24px 20px; overflow: auto; z-index: 5; }
 .screen h1 { margin: 0; font-size: 34px; letter-spacing: .12em; text-align: center; }
@@ -140,4 +207,26 @@ button { font-family: inherit; }
 .res td, .res th { padding: 6px 4px; border-bottom: 1px solid #EEF2F2; text-align: left; vertical-align: top; }
 .res th { color: #5B6A6C; font-weight: 500; font-size: 11px; }
 .res td small { display: block; color: #7A8889; }
-@media (prefers-reduced-motion: reduce) { .sheet, .toast, .bar i { transition: none; } .float, .delta, .banner { animation-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { .sheet, .toast, .bar i, .cube { transition: none; } .dice, .dice.toss { animation: none !important; } .pk, .gcard.flip, .gcard.back, .rdeal.deal { animation: none; } .rcard { transition: none; } .float, .delta, .banner { animation-duration: .01s; } }
+
+/* 這一生的故事（結局時間線，12/04） */
+.story h2 { margin-bottom: 6px; }
+.tl { list-style: none; margin: 0; padding: 0 0 0 4px; max-height: 38vh; overflow-y: auto; text-align: left; }
+.tl li { display: flex; gap: 10px; padding: 4px 0 4px 10px; border-left: 2px solid #D5DCDD; font-size: 13px; line-height: 1.45; }
+.tl li span { flex: 0 0 2.2em; color: #5B6A6C; font-weight: 700; }
+
+/* 輕重分級（12/04）：小事＝下方飄一條；大事＝棋盤變暗、金邊卡 */
+.whisper { position: absolute; left: 50%; bottom: calc(232px + var(--k, 0) * 62px); transform: translateX(-50%); width: min(330px, calc(100% - 28px));
+  background: rgba(255,255,255,.96); border-left: 4px solid var(--c, #9B7BD1); border-radius: 12px; padding: 7px 11px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  display: grid; gap: 1px; font-size: 12.5px; line-height: 1.4; pointer-events: none; animation: whisper 4s forwards; transition: bottom .3s; z-index: 2; }
+.whisper b { font-size: 13px; }
+.whisper span { color: #3D4B4E; }
+.whisper i { font-style: normal; font-weight: 700; color: #1E2A2D; font-size: 12px; }
+@keyframes whisper { 0% { opacity: 0; transform: translate(-50%, 12px); } 8%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+#app.hv #cv { filter: brightness(.42) saturate(.5); }
+#cv { transition: filter .6s ease; }
+.cardwrap.heavy { background: rgba(8,12,16,.62); }
+.cardwrap.heavy .gcard, .reveal.heavy .rfront { box-shadow: 0 0 0 3px #F2B53C, 0 14px 40px rgba(0,0,0,.55); }
+.cardwrap.heavy .gcard h3, .reveal.heavy .rfront h3 { font-size: 21px; }
+.reveal.heavy { width: 290px; }
+@media (prefers-reduced-motion: reduce) { .whisper { animation-duration: .01s; } #cv { transition: none; } }

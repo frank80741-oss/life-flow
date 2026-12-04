@@ -135,6 +135,7 @@
 # ---------- 地獄裡的逆境（已經在谷底，又一件事） ----------
 - id: H01
   tile: hadv
+  needs: ["!has:home"]
   title: 房東說要漲租金
   text: 本來就緊，現在每個月又多一筆。
   effects: [ { living: { v: 0.3, years: 2 } } ]

@@ -47,7 +47,8 @@ board:
   # ★ 這三行＋下面 difficulty 就是「格子制度」：改數字就能調整，`npm run check` 會印出換算後的百分比。
   # 12/03 平衡第一輪：跳選擇卡的格子（機會、人生、休息）降到約三成五，一局選卡約 60 次、30 秒一次（原本 114 次）。
   # Louis 12/03：先照 30 秒一次，看實際遊玩體驗再調。
-  earth:  { opp: 14, mkt: 24, aware: 24, life: 8, rest: 6 }   # 逆境格、小風雨格看下面的 difficulty
+  # 12/03 機會格改三選一類別、補 3 張副業卡 → 投資卡被稀釋，opp 14 → 17 拉回原本的天堂率。
+  earth:  { opp: 17, mkt: 24, aware: 24, life: 8, rest: 6 }   # 逆境格、小風雨格看下面的 difficulty
   heaven: { big: 10, opp: 8, rest: 7, aware: 38, mkt: 37, adv: 0.8 }   # adv＝天堂的逆境（有錢人的問題，掉進地獄）
   hell:   { adv: 40, exit: 22, rest: 10, aware: 20 }
   youngAdversityHalf: true    # 20 多歲逆境減半（試玩開關）

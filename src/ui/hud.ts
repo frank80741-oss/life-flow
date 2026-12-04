@@ -1,9 +1,10 @@
 // HUD 的 HTML：同齡人小卡、你的大卡、往天堂條、財報四頁、卡片。只放數字和情境，不加警告或建議（12/03）。
 import {
   LAYER_NAME, ageOf, assetIncome, canChoose, debtYearly, dreamMet, expenseMonthly, livingMonthly, metric, passiveMonthly,
-  previewOption, salaryMonthly, sellValue, snapshot, cashflowMonthly,
+  salaryMonthly, sellValue, cashflowMonthly,
 } from '../engine/index.ts';
-import type { CardSpec, GameState, Player, Tile } from '../engine/index.ts';
+import type { CardSpec, Delta, GameState, OppCat, Player, Tile } from '../engine/index.ts';
+import { OPP_CAT_NAME } from '../engine/index.ts';
 import { TILE_COLOR } from './board.ts';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -13,6 +14,26 @@ export const pct = (v: number) => `${Math.round(v * 100)}%`;
 const avChar = (p: Player) => (p.isHuman ? '你' : p.name.slice(-1));
 const color = (p: Player) => (p.isHuman ? '#FF5E5E' : p.color);
 const layerTag = (p: Player) => (p.alive ? `<span class="lyr L-${p.layer}">${LAYER_NAME[p.layer]}</span>` : '<span class="lyr L-dead">倒下</span>');
+
+/** 你是誰：已婚、孩子幾歲、有沒有自己的房子（12/04 敘事有感：遊戲要記得你是誰） */
+export function lifeTags(p: Player, age: number): string[] {
+  const out: string[] = [];
+  if (p.flags.has('married')) out.push('已婚');
+  const born = p.story.find((b) => b.key === 'flag:child');
+  if (born) out.push(`孩子 ${Math.max(0, Math.floor(age - born.age))} 歲`);
+  if (p.assets.some((a) => a.kind === 'home')) out.push('有房');
+  if (!p.employed && !p.retired) out.push('失業中');
+  return out;
+}
+/** 一件事前後身上的數字差多少 */
+export function deltaChips(d?: Delta): string[] {
+  if (!d) return [];
+  const out: string[] = [];
+  if (Math.abs(d.cash) >= 0.05) out.push(`現金 ${sg(d.cash)} 萬`);
+  if (Math.abs(d.flow) >= 0.05) out.push(`每月 ${sg(d.flow)} 萬`);
+  if (Math.abs(d.energy) >= 0.05) out.push(`精力 ${sg(d.energy)}`);
+  return out;
+}
 
 export function clockText(s: GameState) {
   const age = ageOf(s), a = Math.floor(age), mo = Math.floor((age - a) * 12);
@@ -25,7 +46,7 @@ export function minisHTML(s: GameState, peek: number, extra: Record<number, stri
     <span class="who"><span class="av" style="background:${color(p)}">${esc(avChar(p))}</span><span class="nm">${esc(p.name)}</span>${layerTag(p)}</span>
     <span class="bar"><i style="width:${Math.max(0, (p.energy / cap) * 100)}%"></i></span>
     <span class="row tnum"><span>精力 ${f1(p.energy)}</span><span>${sg(cashflowMonthly(p, age, s.settings.pension))}萬/月</span></span>
-    <span class="st">${esc(p.job.name)}・${esc(p.status)}</span>${extra[p.id] ?? ''}</button>`).join('');
+    <span class="st">${esc([p.job.name, p.status, ...lifeTags(p, age)].join('・'))}</span>${extra[p.id] ?? ''}</button>`).join('');
 }
 
 export function heavenHTML(s: GameState, p: Player) {
@@ -38,7 +59,8 @@ export function meHTML(s: GameState, p: Player) {
   const d = s.content.dreams.find((x) => x.id === p.dreamId)!;
   const met = dreamMet(p, d.conds, age);
   const cf = cashflowMonthly(p, age, s.settings.pension);
-  return `<span class="who"><span class="av" style="background:#FF5E5E">你</span><span class="nm">你・${esc(p.job.name)}・${Math.floor(age)} 歲</span>${layerTag(p)}</span>
+  const tags = lifeTags(p, age);
+  return `<span class="who"><span class="av" style="background:#FF5E5E">你</span><span class="nm">你・${esc(p.job.name)}・${Math.floor(age)} 歲${tags.length ? `<small class="k">・${esc(tags.join('・'))}</small>` : ''}</span>${layerTag(p)}</span>
     <span class="bar"><i style="width:${Math.max(0, (p.energy / cap) * 100)}%"></i></span>
     <span class="trio tnum">
       <span><span class="k">現金</span><span class="big">${f1(p.cash)} 萬</span></span>
@@ -52,7 +74,9 @@ export function meHTML(s: GameState, p: Player) {
 type Row = { n: string; s?: string; v: string; cls?: string; extra?: string };
 const rows = (list: Row[]) => list.map((r) => `<tr class="${r.cls ?? ''}"><td>${esc(r.n)}${r.s ? `<small>${esc(r.s)}</small>` : ''}${r.extra ?? ''}</td><td>${r.v}</td></tr>`).join('');
 
-export function sheetHTML(s: GameState, p: Player, tab: string) {
+const moreBtn = (key: string, more: Set<string>) => `<button type="button" class="more" data-more="${key}" aria-expanded="${more.has(key)}">${more.has(key) ? '收起 ▴' : key === 'bs' ? '負債明細・賣資產 ▾' : '看明細 ▾'}</button>`;
+
+export function sheetHTML(s: GameState, p: Player, tab: string, more: Set<string> = new Set()) {
   const age = ageOf(s), pension = s.settings.pension;
   const pas = passiveMonthly(p), e = expenseMonthly(p, age), sal = salaryMonthly(p, age, pension);
   const act = p.assets.filter((a) => a.active).reduce((t, a) => t + assetIncome(a), 0);
@@ -60,33 +84,32 @@ export function sheetHTML(s: GameState, p: Player, tab: string) {
   if (tab === 'pl') {
     const inc = sal + pas + act;
     return `<div class="sum tnum"><div><span>每月收入</span><b>${f1(inc)}</b></div><div><span>每月支出</span><b>${f1(e)}</b></div><div><span>每月結餘</span><b>${sg(cf)}</b></div></div>
-    <table class="ledger"><thead><tr><th>收入（萬/月）</th><th></th></tr></thead><tbody>${rows([
+    <div class="goal"><div class="row"><b>離天堂（財富自由）</b><span class="tnum">${pct(e > 0 ? pas / e : 0)}</span></div><span class="bar"><i style="width:${Math.min(100, e > 0 ? (pas / e) * 100 : 0)}%"></i></span><span>被動收入 ${f1(pas)} 萬蓋過每月支出 ${f1(e)} 萬，就飛上天堂。</span></div>
+    ${moreBtn('pl', more)}${more.has('pl') ? `<table class="ledger"><thead><tr><th>收入（萬/月）</th><th></th></tr></thead><tbody>${rows([
       { n: p.retired ? '退休金' : '薪水', s: p.retired ? '' : p.employed ? p.job.name : '失業中', v: f1(sal) },
       ...p.assets.filter((a) => assetIncome(a) > 0).map((a) => ({ n: a.name, s: a.active ? '副業（要自己顧）' : a.withdraw && a.value * a.withdraw / 12 > a.income ? '被動收入（4% 提領）' : '被動收入', v: f1(assetIncome(a)) })),
       { n: '收入合計', v: f1(inc), cls: 'tot' }])}</tbody></table>
     <table class="ledger"><thead><tr><th>支出（萬/月）</th><th></th></tr></thead><tbody>${rows([
       { n: '生活費', v: f1(livingMonthly(p, age)) },
       ...p.debts.map((d) => ({ n: `${d.name}月付`, s: `年利率 ${f1(d.rate * 100)}%`, v: f1(debtYearly(d) / 12) })),
-      { n: '支出合計', v: f1(e), cls: 'tot' }])}</tbody></table>
-    <div class="goal"><div class="row"><b>離天堂（財富自由）</b><span class="tnum">被動 ${f1(pas)} ÷ 支出 ${f1(e)} ＝ ${pct(e > 0 ? pas / e : 0)}</span></div><span class="bar"><i style="width:${Math.min(100, e > 0 ? (pas / e) * 100 : 0)}%"></i></span><span>被動收入蓋過每月支出，就飛上天堂。</span></div>`;
+      { n: '支出合計', v: f1(e), cls: 'tot' }])}</tbody></table>` : ''}`;
   }
   if (tab === 'bs') {
     const A = metric(p, 'netWorth', age) + p.debts.reduce((t, d) => t + d.principal, 0);
     const D = p.debts.reduce((t, d) => t + d.principal, 0);
     return `<div class="sum tnum"><div><span>資產</span><b>${f1(A)}</b></div><div><span>負債</span><b>${f1(D)}</b></div><div><span>淨資產</span><b>${f1(A - D)}</b></div></div>
-    <table class="ledger"><thead><tr><th>資產（萬）</th><th></th></tr></thead><tbody>${rows([
+    <table class="ledger"><thead><tr><th>你有的東西（萬）</th><th></th></tr></thead><tbody>${rows([
       { n: '現金', v: f1(p.cash) },
       ...p.assets.map((a) => {
         const got = sellValue(p, a, s.content.config);
         const can = p.alive && p.cash + got >= 0;
-        return { n: a.name, s: assetIncome(a) > 0 ? `每月帶來 +${f1(assetIncome(a))} 萬` : '', v: f1(a.value),
-          extra: can ? `<br><button type="button" class="sellbtn" data-sell="${a.uid}">賣掉，拿到 ${f1(got)} 萬</button>` : '' };
-      }),
-      { n: '資產合計', v: f1(A), cls: 'tot' }])}</tbody></table>
-    <table class="ledger"><thead><tr><th>負債（萬）</th><th></th></tr></thead><tbody>${rows([
+        return { n: a.name, s: assetIncome(a) > 0 ? `每月 +${f1(assetIncome(a))}` : '', v: f1(a.value),
+          extra: can && more.has('bs') ? `<br><button type="button" class="sellbtn" data-sell="${a.uid}">賣掉，拿到 ${f1(got)} 萬</button>` : '' };
+      })])}</tbody></table>
+    ${moreBtn('bs', more)}${more.has('bs') ? `<table class="ledger"><thead><tr><th>負債（萬）</th><th></th></tr></thead><tbody>${rows([
       ...p.debts.map((d) => ({ n: d.name, s: `每月付 ${f1(debtYearly(d) / 12)} 萬`, v: f1(d.principal) })),
       { n: '負債合計', v: f1(D), cls: 'tot' }])}</tbody></table>
-    <p class="note">房子、基金、股份是市值，沒賣掉就不是現金。賣掉照市值九折，綁在上面的貸款先還清。</p>`;
+    <p class="note">房子、基金、股份是市值，沒賣掉就不是現金。賣掉照市值九折，綁在上面的貸款先還清。</p>` : ''}`;
   }
   if (tab === 'cf') {
     const L = p.history.at(-1);
@@ -98,7 +121,10 @@ export function sheetHTML(s: GameState, p: Player, tab: string) {
         <text x="${x + (bw - 6) / 2}" y="${H - 3}" font-size="9" text-anchor="middle" fill="#5B6A6C">${h.age}</text>
         ${last ? `<text x="${x + (bw - 6) / 2}" y="${y - 3}" font-size="9" text-anchor="middle" fill="#1E2A2D" font-weight="700">${f1(h.saved)}</text>` : ''}`;
     }).join('');
-    return `<table class="ledger"><thead><tr><th>${Math.floor(age)} 歲到現在（萬）</th><th></th></tr></thead><tbody>${rows([
+    const chart = L ? `<div class="chart"><div class="row"><b style="font-size:12px">每年存下多少（萬）</b><span class="note">最近 ${hist.length} 年</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每年存下的金額長條圖"><line x1="0" x2="${W}" y1="${H - 16}" y2="${H - 16}" stroke="#D5DCDD"/>${bars}</svg></div>` : '<p class="note">還沒過完第一年。</p>';
+    return `${chart}${L ? `<div class="sum tnum"><div><span>${L.age} 歲存下</span><b>${sg(L.saved)}</b></div><div><span>現在現金</span><b>${f1(p.cash)}</b></div></div>` : ''}
+    ${moreBtn('cf', more)}${more.has('cf') ? `<table class="ledger"><thead><tr><th>${Math.floor(age)} 歲到現在（萬）</th><th></th></tr></thead><tbody>${rows([
       { n: '年初現金', v: f1(p.yearStartCash) },
       ...p.yearOps.map((o) => ({ n: o.label, v: sg(o.v) })),
       { n: '現在現金', v: f1(p.cash), cls: 'tot' }])}</tbody></table>
@@ -110,9 +136,7 @@ export function sheetHTML(s: GameState, p: Player, tab: string) {
       { n: '生活費', v: sg(-L.living) }, { n: '貸款還款', s: '利息＋本金', v: sg(-L.debtPay) },
       { n: '這一年存下', v: sg(L.saved), cls: 'tot' },
       ...L.ops.map((o) => ({ n: o.label, v: sg(o.v) })),
-      { n: '年底現金', v: f1(L.endCash), cls: 'tot' }])}</tbody></table>
-    <div class="chart"><div class="row"><b style="font-size:12px">每年存下多少（萬）</b><span class="note">最近 ${hist.length} 年</span></div>
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每年存下的金額長條圖"><line x1="0" x2="${W}" y1="${H - 16}" y2="${H - 16}" stroke="#D5DCDD"/>${bars}</svg></div>` : '<p class="note">還沒過完第一年。</p>'}`;
+      { n: '年底現金', v: f1(L.endCash), cls: 'tot' }])}</tbody></table>` : ''}` : ''}`;
   }
   // 夢想
   const d = s.content.dreams.find((x) => x.id === p.dreamId)!;
@@ -132,27 +156,67 @@ export function sheetHTML(s: GameState, p: Player, tab: string) {
 }
 
 /* ---------- 卡片 ---------- */
-const TILE_LABEL: Partial<Record<Tile, string>> = { opp: '機會', big: '大機會', life: '人生', rest: '休息／年終', exit: '出口', adv: '逆境', storm: '小風雨', aware: '覺察', mkt: '行情' };
+export const TILE_LABEL: Partial<Record<Tile, string>> = { opp: '機會', big: '大機會', life: '人生', rest: '休息／衝刺', exit: '出口', adv: '逆境', radv: '逆境', hadv: '逆境', storm: '風雨', aware: '覺察', mkt: '行情' };
+const TILE_INFO: [Tile, string][] = [
+  ['opp', '投資機會。先挑一類（副業、金融、企業、房地產），再翻一張牌'],
+  ['life', '人生大事：進修、升遷、結婚、生小孩……要你選'],
+  ['rest', '告一段落：休息回精力，還是衝刺拿獎金'],
+  ['mkt', '市場消息：股市、房市漲跌，影響你手上的資產'],
+  ['aware', '生活裡的一個提醒，停下來想一下'],
+  ['storm', '生病、東西壞了，花一點錢或精力；偶爾是大逆境，掉進地獄'],
+  ['adv', '地獄才有：更難熬的日子，扣錢、扣精力'],
+  ['big', '天堂才有：金額大、報酬高'],
+  ['exit', '地獄才有：踩到就回人間'],
+];
+/** 格子圖例：顏色對應什麼格子（只說明格子，不教怎麼選） */
+export function legendHTML() {
+  return `<h3>格子是什麼</h3><ul>${TILE_INFO.map(([t, d]) => `<li><i style="background:${TILE_COLOR[t]}"></i><b>${TILE_LABEL[t]}</b><span>${esc(d)}</span></li>`).join('')}</ul>`;
+}
+
+/* ---------- 抽卡：每一格都先出一張牌背，翻過來才看到發生什麼（12/04 Louis：每一步都要有存在感） ---------- */
+const TILE_ICON: Partial<Record<Tile, string>> = { opp: '💡', big: '💎', life: '🌱', rest: '☕', mkt: '📊', aware: '🪞', storm: '🌧️', adv: '⚡', radv: '⚡', hadv: '🔥', exit: '🚪' };
+const tileColor = (t?: Tile) => (t ? TILE_COLOR[t === 'radv' || t === 'hadv' ? 'adv' : t] : undefined) ?? '#7A8889';
+/** 牌背：格子的顏色和圖案 */
+export function backHTML(t?: Tile) {
+  return `<div class="cback" style="--c:${tileColor(t)}"><span class="ic">${t ? TILE_ICON[t] ?? '🂠' : '🂠'}</span><b>${t ? TILE_LABEL[t] ?? '' : ''}</b><small>人生流</small></div>`;
+}
+/** 不用選的牌翻過來：發生什麼事、你的數字變了多少 */
+export function revealHTML(t: Tile | undefined, title: string, text: string, label?: string, delta?: Delta, band?: string) {
+  const chips = [...(label ?? '').split('，').map((x) => x.trim()).filter(Boolean), ...deltaChips(delta)];
+  return `<div class="band" style="background:${tileColor(t)}"><span>${band ? esc(band) : `${t ? TILE_ICON[t] ?? '' : ''} ${t ? TILE_LABEL[t] ?? '' : ''}`}</span></div>
+    <div class="gbody"><h3>${esc(title)}</h3><p>${esc(text)}</p>${chips.length ? `<div class="chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}<small class="tap">點一下收起來</small></div>`;
+}
+
+const CAT_LOOK: Record<OppCat, { icon: string; color: string; desc: string }> = {
+  side: { icon: '🛠️', color: '#E8833A', desc: '用下班時間，多賺一份' },
+  fin: { icon: '📈', color: '#3C7FC9', desc: '股票、ETF、債券' },
+  biz: { icon: '🏪', color: '#8463C9', desc: '入股、合夥、頂店' },
+  estate: { icon: '🏠', color: '#2F9A62', desc: '買房出租、車位' },
+};
+/** 機會格三選一：類別牌背（時間另外填進 data-clock，HTML 不變才不會一直重播發牌動畫） */
+export function pickHTML(pick: OppCat[], tile: Tile) {
+  return `<div class="band" style="background:${TILE_COLOR[tile] ?? '#4FB477'}"><span>${TILE_LABEL[tile] ?? ''}格・${pick.length === 3 ? '三選一' : `${pick.length} 選 1`}</span><span class="clock tnum" data-clock></span></div>
+    <div class="gbody"><div class="picks">${pick.map((c, i) => `<button type="button" class="pk" data-pick="${i}" style="--c:${CAT_LOOK[c].color};--d:${i * 0.09}s"><span class="ic">${CAT_LOOK[c].icon}</span><b>${OPP_CAT_NAME[c]}</b><small>${CAT_LOOK[c].desc}</small></button>`).join('')}</div></div>`;
+}
 
 export function cardHTML(s: GameState, p: Player, card: CardSpec) {
+  // 12/04 Louis：卡上只寫抽到什麼卡（牌面本身的數字），不放「接了之後財報會怎樣」——30 分鐘太短，數字太多只會困惑
   const opts = card.options ?? [];
-  const now = snapshot(s, p);
-  const cols = opts.map((o, i) => ({ o, i })).filter((x) => !(x.o.tags ?? []).includes('pass'));
-  const pv = cols.map((x) => previewOption(s, p, x.o));
-  const short = (t: string) => esc(t.replace(/（.*?）/g, '').slice(0, 7));
-  const line = (n: string, cur: string, f: (v: (typeof pv)[number]) => string) => `<tr><td>${n}</td><td>${cur}</td>${pv.map((v) => `<td><b>${f(v)}</b></td>`).join('')}</tr>`;
-  const table = cols.length ? `<div class="diff"><table class="ledger"><thead><tr><th>接了之後你的財報</th><th>現在</th>${cols.map((x) => `<th>${short(x.o.label)}</th>`).join('')}</tr></thead><tbody>
-    ${line('現金', f1(now.cash), (v) => f1(v.cash))}
-    ${line('月現金流', sg(now.cashflow), (v) => sg(v.cashflow))}
-    ${line('離天堂', pct(now.heaven), (v) => pct(v.heaven))}
-    ${line('精力', f1(now.energy), (v) => (v.energyMax !== undefined ? `${f1(v.energy)}–${f1(v.energyMax)}` : f1(v.energy)))}
-  </tbody></table></div>` : '';
-  const chips = (o: (typeof opts)[number]) => [o.cost?.cash ? `現金 −${f1(o.cost.cash)} 萬` : '', o.cost?.energy ? `精力 −${o.cost.energy}` : ''].filter(Boolean).join('・');
-  return `<div class="band" style="background:${TILE_COLOR[card.tile] ?? '#4FB477'}"><span>${TILE_LABEL[card.tile] ?? ''}格</span><span class="clock tnum" data-clock>${clockText(s)}</span></div>
-    <div class="gbody"><h3>${esc(card.title)}</h3><p>${esc(card.text)}</p>${table}
+  const face = (o: (typeof opts)[number]) => {
+    const a = o.effects?.flatMap((e) => ('asset' in e ? [e.asset] : 'chance' in e ? e.chance.then.flatMap((x) => ('asset' in x ? [x.asset] : [])) : []))[0];
+    return [
+      o.cost?.cash ? `付 ${f1(o.cost.cash)} 萬` : '',
+      a?.debt ? `貸款 ${f1(a.debt.principal)} 萬` : '',
+      a && a.income > 0 ? `每月 +${f1(a.income)} 萬` : '',
+      o.cost?.energy ? `精力 ${o.cost.energy > 0 ? '−' : '+'}${Math.abs(o.cost.energy)}` : '',
+    ].filter(Boolean).join('・');
+  };
+  return `<div class="band" style="background:${card.cat ? CAT_LOOK[card.cat].color : TILE_COLOR[card.tile] ?? '#4FB477'}"><span>${TILE_LABEL[card.tile] ?? ''}格${card.cat ? `・${CAT_LOOK[card.cat].icon} ${OPP_CAT_NAME[card.cat]}` : ''}</span><span class="clock tnum" data-clock>${clockText(s)}</span></div>
+    <div class="gbody"><h3>${esc(card.title)}</h3><p>${esc(card.text)}</p>
       <div class="acts">${opts.map((o, i) => {
         const c = canChoose(s, i);
         const pass = (o.tags ?? []).includes('pass');
-        return `<button type="button" data-opt="${i}" class="${pass ? '' : 'go'}"${c.ok ? '' : ' disabled'}>${esc(o.label)}${chips(o) || !c.ok ? `<small>${esc(c.ok ? chips(o) : c.why ?? '')}</small>` : ''}</button>`;
+        const sub = [face(o), c.ok ? '' : c.why ?? ''].filter(Boolean).join('｜');
+        return `<button type="button" data-opt="${i}" class="${pass ? '' : 'go'}"${c.ok ? '' : ' disabled'}>${esc(o.label)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
       }).join('')}</div></div>`;
 }

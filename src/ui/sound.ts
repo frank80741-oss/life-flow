@@ -38,3 +38,15 @@ export function tick() {
   g.gain.setValueAtTime(0.08, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
   o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + 0.15);
 }
+
+/** 人生大事的低音（12/04 輕重分級）：兩個低頻慢慢消失，像心裡一沉 */
+export function thud() {
+  if (muted || !ctx) return;
+  const c = ctx, t0 = c.currentTime;
+  for (const [f, gain, decay] of [[98, 0.3, 1.4], [147, 0.12, 1.0], [65, 0.2, 1.8]] as const) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f * 1.06, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.3);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+    o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + decay + 0.05);
+  }
+}

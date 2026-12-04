@@ -1,21 +1,21 @@
 // npm run sim -- [局數] [選項]：全電腦跑很多局，看平衡（M8 校準用）。報告存到 reports/
-//   --orig            用財富流原卡（只在本機）
+//   --orig            用財富流原卡（只在本機；畫面開發版預設這樣）
 //   --diff hard       人生風雨難度（easy／normal／hard，預設照 config）
 //   --set a.b.c=值    暫時改 config 試參數，可以寫很多個（例：--set energy.deathBelow=0）
 //   --quiet           只印目標對照表，不存報告（試參數用）
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContent } from './lib/loadContent.ts';
+import { deckFromArgs, loadContent } from './lib/loadContent.ts';
 import { createGame, runToEnd, results, specIncome } from '../src/engine/index.ts';
 import type { CardSpec, Config, Effect } from '../src/engine/index.ts';
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => argv.includes(k);
 const val = (k: string) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
-const orig = flag('--orig'), quiet = flag('--quiet');
+const deck = deckFromArgs(argv), orig = deck !== 'mine', quiet = flag('--quiet');
 const sets = argv.flatMap((a, i) => (argv[i - 1] === '--set' ? [a] : []));
 const N = Number(argv.find((a, i) => /^\d+$/.test(a) && !['--set', '--diff'].includes(argv[i - 1] ?? '')) ?? 1000);
-const c = loadContent(orig ? 'orig' : 'mine');
+const c = loadContent(deck);
 for (const kv of sets) {
   const [path, raw] = kv.split('=') as [string, string];
   const keys = path.split('.');
@@ -108,7 +108,7 @@ const deaths = new Map<string, number>();
 for (const r of dead) deaths.set(r.deathCause!, (deaths.get(r.deathCause!) ?? 0) + 1);
 const report = [
   `# 人生流 M7 模擬報告${orig ? '（財富流原卡）' : '（原創卡）'}`, '',
-  orig ? '> 卡片：財富流線上版 v0.16.1 原卡 209 張（只在本機測試，不能上線）＋原創的休息、出口、地獄逆境、行情卡' : `> 卡片：原創初稿 ${c.cards.length} 張`, '',
+  orig ? `> 卡片：Notion 財富流原卡（只在本機測試，不能上線）＋原創的休息、出口卡，共 ${c.cards.length} 張（逆流卡同時用在風雨、逆境格）` : `> 卡片：原創初稿 ${c.cards.length} 張`, '',
   `> ${new Date().toLocaleDateString('sv-SE')}｜${N} 局 × 4 人＝${rows.length} 人次｜全部電腦（「你」用預設個性）｜奇數局 ★★ 夢想、偶數局 ★｜跑了 ${(ms / 1000).toFixed(1)} 秒`,
   '> 數字只看電腦策略，不等於真人難度。', '',
   targets, '',

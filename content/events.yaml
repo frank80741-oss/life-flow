@@ -6,6 +6,7 @@ eras:
     age: 35
     title: 金融風暴
     text: 海外銀行接連倒閉，股市一個月跌了三成。
+    world: { equity: -0.2 }      # 接下來幾年股市偏冷，行情消息多半是下跌（大盤每年 ±0.33 左右，−0.2 已經很冷；設太大會連跌好幾年）
     effects:
       all: [ { market: { kinds: [fund, stock], pct: -0.3 } }, { market: { kinds: [business], pct: -0.15 } } ]
       jobs:
@@ -27,6 +28,7 @@ eras:
     age: 58
     title: 房價飆漲
     text: 三年漲了三成。有房的人帳面變有錢，沒房的人房租一直漲。
+    world: { property: 0.2 }     # 接下來幾年房市偏熱
     effects:
       all: [ { market: { kinds: [property, home], pct: 0.3 } } ]
       noProperty: [ { living: { v: 0.3 } } ]

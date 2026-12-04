@@ -1,13 +1,66 @@
-// 3D 棋盤：三層浮空平台、之字形路一直往前長、四個棋子＋長者、鏡頭跟著你。
+// 3D 棋盤：三層浮空平台，每層一圈 24 格（12/03 Louis 定：改環狀，大家永遠在同一圈、看得到彼此）。
 // 從 參考/人生流_三層3D_demo.html、人生流_主畫面模擬.html 搬過來，改成 TS 模組。
-// 路是無限長的：只蓋棋子附近的路段（每段 5 格＝一排 4 格＋轉角 1 格），走遠的拆掉。
+// 12/04 Louis：正方形一圈太無趣 → 每層一條自己的彎曲小路（人間蜿蜒、天堂像雲朵、地獄折來折去），有上坡下坡。
+// 規則一樣是 24 格一圈；只改畫面上的樣子。
 import * as THREE from 'three';
 import type { Layer, Tile } from '../engine/index.ts';
 
 export const LAYER_Y: Record<Layer, number> = { heaven: 8, earth: 0, hell: -8 };
 const LAYERS: Layer[] = ['heaven', 'earth', 'hell'];
-const COLS = [-1.5, -0.5, 0.5, 1.5];
-const SEG = 5;
+export const RING_N = 24;
+const ISLAND_W = 6.4, ISLAND_D = 10.4;   // 平台大小（手機直式剛好塞得下）
+
+/** 每層小路的控制點（x 左右、z 前後；z 大＝靠鏡頭）。起點在左下，往上走、繞右邊回來 */
+const ROUTE: Record<Layer, { pts: [number, number][]; sharp?: boolean; hill: (t: number) => number }> = {
+  earth: {
+    pts: [[-1.9, 3.9], [-2.4, 2.2], [-1.3, 0.9], [-2.3, -0.6], [-2.2, -2.6], [-1.4, -4.1], [0.1, -3.4], [1.0, -4.3], [2.3, -3.4],
+      [1.6, -1.7], [2.4, 0.0], [1.1, 1.2], [2.3, 2.6], [1.6, 4.0], [0.0, 3.2], [-0.8, 4.2]],
+    hill: (t) => 0.55 * bump(t, 0.42, 0.08) + 0.3 * bump(t, 0.8, 0.05),   // 一座小橋、一個小坡
+  },
+  heaven: {
+    pts: [[-1.6, 4.0], [-2.5, 2.5], [-1.5, 1.2], [-2.5, -0.2], [-2.0, -2.0], [-2.4, -3.7], [-0.9, -4.3], [0.4, -3.4], [1.9, -4.2],
+      [2.5, -2.5], [1.4, -1.2], [2.4, 0.4], [2.2, 2.2], [2.5, 3.8], [0.8, 4.3], [0.0, 3.3]],
+    hill: (t) => 0.22 * (1 + Math.sin(t * Math.PI * 2 * 4)) / 2,   // 雲上輕輕起伏
+  },
+  hell: {
+    pts: [[-2.2, 4.0], [-1.3, 2.6], [-2.4, 1.0], [-1.2, -0.4], [-2.4, -1.8], [-1.5, -3.2], [-2.1, -4.4], [-0.4, -3.6], [0.8, -4.4],
+      [2.3, -3.8], [1.4, -2.4], [2.4, -1.0], [1.2, 0.4], [2.4, 1.8], [1.4, 3.0], [2.1, 4.3], [0.4, 3.5]],
+    sharp: true,
+    hill: (t) => 0.6 * bump(t, 0.3, 0.05) + 0.45 * bump(t, 0.72, 0.05),   // 兩段陡坡
+  },
+};
+function bump(t: number, c: number, w: number) { const d = Math.min(Math.abs(t - c), 1 - Math.abs(t - c)); return Math.exp(-(d * d) / (2 * w * w)); }
+
+type Spot = { x: number; y: number; z: number; rot: number };
+/** 把一條封閉曲線切成 n 個等距的點（含高度、方向） */
+function sample(l: Layer, n: number): Spot[] {
+  const r = ROUTE[l];
+  const curve = new THREE.CatmullRomCurve3(r.pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, r.sharp ? 'catmullrom' : 'centripetal', r.sharp ? 0.05 : 0.5);
+  const pts = curve.getSpacedPoints(n);
+  return pts.slice(0, n).map((p, i) => {
+    const nx = pts[i + 1]!, pv = pts[(i + n - 1) % n]!;
+    return { x: p.x, y: r.hill(i / n), z: p.z, rot: Math.atan2(nx.x - pv.x, nx.z - pv.z) };
+  });
+}
+const PATH = {} as Record<Layer, Spot[]>;
+for (const l of LAYERS) PATH[l] = sample(l, RING_N);
+/** 路面：一條連續的帶子，讓人一眼看出路怎麼走 */
+function roadGeo(l: Layer, width: number): THREE.BufferGeometry {
+  const pts = sample(l, 24 * 12), pos: number[] = [], idx: number[] = [];
+  pts.forEach((p, i) => {
+    const nx = Math.cos(p.rot) * width / 2, nz = -Math.sin(p.rot) * width / 2;   // 垂直於前進方向
+    pos.push(p.x - nx, p.y, p.z - nz, p.x + nx, p.y, p.z + nz);
+    const a = i * 2, b = ((i + 1) % pts.length) * 2;
+    idx.push(a, b, a + 1, a + 1, b, b + 1);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const ROAD: Record<Layer, [string, string]> = { earth: ['#E3CFA2', '#C9B07C'], heaven: ['#F7E3A6', '#D9B65A'], hell: ['#6A2E22', '#3A1A14'] };
+/** 第 layer 層小路上第 i 格（中心在原點） */
+export function spot(layer: Layer, i: number): Spot { return PATH[layer][((i % RING_N) + RING_N) % RING_N]!; }
 
 export const TILE_COLOR: Partial<Record<Tile, string>> = {
   opp: '#4FB477', mkt: '#4A90D9', aware: '#9B7BD4', life: '#E57AA0', rest: '#F2C14E',
@@ -19,12 +72,6 @@ const LOOK: Record<Layer, { top: [string, string]; side: string; under: string; 
   hell: { top: ['#4D3631', '#402C27'], side: '#2E1F1B', under: '#1E1411', deco: ['ruin', 'spire'], bg: '#3A1512' },
 };
 
-/** 路上第 i 格的位置：一排 4 格左右來回，排與排之間一格轉角，往畫面上方（−z）長 */
-export function pathXZ(i: number): { x: number; z: number } {
-  const k = Math.floor(i / SEG), j = i % SEG, rev = k % 2 === 1;
-  if (j < 4) return { x: rev ? COLS[3 - j]! : COLS[j]!, z: -2 * k };
-  return { x: rev ? COLS[0]! : COLS[3]!, z: -2 * k - 1 };
-}
 
 /* ---------- 共用的幾何和材質 ---------- */
 const mats = new Map<string, THREE.MeshStandardMaterial>();
@@ -90,20 +137,48 @@ function pawnObj(color: string, hair: string): THREE.Group {
   g.add(mesh(G('phair', () => new THREE.SphereGeometry(0.157, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)), hair, 0, 0.58, 0));
   return g;
 }
+/** 長者：不站在路上，是一個半透明的巨大身影，藏在世界旁邊、從高處看著所有人（Louis 12/03）。
+ *  原點在頭頂；身體往下延伸、淡出在平台下面。說話時亮起來。 */
+const ELDER_MATS: THREE.MeshBasicMaterial[] = [];
+function ghost(color: string, op: number) {
+  const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false, fog: false });
+  m.userData = { base: op };
+  ELDER_MATS.push(m);
+  return m;
+}
 function elderObj(): THREE.Group {
   const g = new THREE.Group();
-  g.add(mesh(G('eb', () => new THREE.ConeGeometry(0.24, 0.62, 10)), '#8C6B4F', 0, 0.31, 0));
-  g.add(mesh(G('eh', () => new THREE.SphereGeometry(0.14, 12, 10)), '#EFC9A4', 0, 0.7, 0));
-  g.add(mesh(G('ehr', () => new THREE.SphereGeometry(0.147, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)), '#F4F4F0', 0, 0.72, 0));
-  g.add(mesh(G('es', () => new THREE.CylinderGeometry(0.015, 0.015, 0.66, 5)), '#6B4A2E', 0.22, 0.33, 0.05));
+  const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.renderOrder = -1; g.add(o); return o; };
+  const robe = ghost('#FFF3D6', 0.2), hood = ghost('#FFE9B8', 0.32), dark = ghost('#2A2433', 0.24), eye = ghost('#FFE28A', 0.7), halo = ghost('#FFD66B', 0.3);
+  add(new THREE.CylinderGeometry(1.1, 2.1, 3.4, 18, 1, true), robe, 0, -2.8, 0);                 // 長袍（只到腰，下面隱沒在空中）
+  const hd = add(new THREE.SphereGeometry(1.25, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hood, 0, -1.2, 0);   // 兜帽
+  hd.scale.set(1, 1.25, 1);
+  add(new THREE.SphereGeometry(0.85, 16, 12), dark, 0, -1.55, 0.42);                            // 兜帽裡的暗處
+  add(new THREE.SphereGeometry(0.09, 8, 6), eye, -0.28, -1.45, 1.2);
+  add(new THREE.SphereGeometry(0.09, 8, 6), eye, 0.28, -1.45, 1.2);
+  const ring = add(new THREE.TorusGeometry(1.9, 0.05, 8, 48), halo, 0, -1.3, -0.6);             // 背後的光圈
+  ring.rotation.x = 0.1;
+  add(new THREE.CylinderGeometry(0.06, 0.06, 4, 6), hood, 2.3, -3, 0.8);                       // 手杖
+  add(new THREE.SphereGeometry(0.32, 12, 10), eye, 2.3, -0.9, 0.8);
   return g;
 }
 
-const OFFSETS: [number, number][] = [[0, 0], [-0.2, 0.16], [0.2, 0.16], [0.16, -0.2]];
-const HAIR = ['#2B1E16', '#5A3A22', '#3B2A20', '#1F1A18'];
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-interface Pawn { obj: THREE.Group; pos: number; layer: Layer; queue: Promise<void>; off: [number, number] }
+const OFFSETS: [number, number][] = [[0, 0], [-0.22, 0.18], [0.22, 0.18], [0.18, -0.22]];
+const HAIR = ['#2B1E16', '#5A3A22', '#3B2A20', '#1F1A18'];
+
+/** 別層的人：在你這一圈上留一個半透明的影子，知道他在哪 */
+function ghostPawn(color: string): THREE.Group {
+  const g = new THREE.Group();
+  const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.38, depthWrite: false });
+  const body = new THREE.Mesh(G('pbody', () => new THREE.CylinderGeometry(0.14, 0.2, 0.42, 12)), m); body.position.y = 0.21;
+  const head = new THREE.Mesh(G('phead', () => new THREE.SphereGeometry(0.15, 12, 10)), m); head.position.y = 0.56;
+  g.add(body, head);
+  g.visible = false;
+  return g;
+}
+
+interface Pawn { obj: THREE.Group; ghost: THREE.Group; pos: number; goal: number; layer: Layer; queue: Promise<void>; off: [number, number] }
 
 export class Board {
   readonly renderer: THREE.WebGLRenderer;
@@ -112,10 +187,18 @@ export class Board {
   private sun: THREE.DirectionalLight;
   private lava: THREE.PointLight;
   private groups: Record<Layer, THREE.Group>;
-  private chunks: Record<Layer, Map<number, { g: THREE.Group; tiles: THREE.Mesh[] }>>;
+  private tiles: Record<Layer, THREE.Mesh[]> = { heaven: [], earth: [], hell: [] };
   private spin: THREE.Object3D[] = [];
   private pawns: Pawn[] = [];
   private elder: THREE.Group;
+  private elderPos = new THREE.Vector3();
+  private elderGlow = 0;
+  private elderLitUntil = 0;
+  /** 長者相對圈中心的位置：縮在平台遠端的右上角，不擋路（12/04 Louis） */
+  elderOffset = new THREE.Vector3(3.0, 1.05, -5.4);
+  /** 鏡頭相對圈中心的位置（手機直式要看到整圈） */
+  camOffset = new THREE.Vector3(0, 16, 11.5);
+  tgtOffset = new THREE.Vector3(0, 0, 0.8);
   private arrow: THREE.Mesh;
   private embers: THREE.Points;
   private emberPos: Float32Array;
@@ -126,9 +209,9 @@ export class Board {
   private bg = new THREE.Color();
   private tt = 0;
   private lit = -1;
-  /** 鏡頭在看誰（0＝你）；過場時拉遠看三層 */
+  /** 鏡頭在看誰那一層（0＝你）；換層過場時拉遠看兩層 */
   focus = 0;
-  private overview = 0;   // >0：拉遠看三層的剩餘秒數
+  private overview = 0;   // >0：拉遠看兩層的剩餘秒數
   private ovMid = 0;      // 拉遠時鏡頭看的高度（兩層中間）
   private viewLayer: Layer = 'earth';
 
@@ -141,27 +224,30 @@ export class Board {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.camera = new THREE.PerspectiveCamera(46, 9 / 18, 0.1, 200);
     this.scene.background = new THREE.Color(LOOK.earth.bg);
-    this.scene.fog = new THREE.Fog(LOOK.earth.bg, 16, 38);
+    this.scene.fog = new THREE.Fog(LOOK.earth.bg, 22, 46);
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.2));
     this.sun = new THREE.DirectionalLight(0xfff4e0, 2.4);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(this.sun.shadow.camera, { left: -8, right: 8, top: 12, bottom: -12, near: 1, far: 50 });
+    Object.assign(this.sun.shadow.camera, { left: -7, right: 7, top: 8, bottom: -8, near: 1, far: 50 });
     this.scene.add(this.sun, this.sun.target);
     this.lava = new THREE.PointLight(0xff5a2a, 30, 22);
     this.scene.add(this.lava);
 
     this.groups = { heaven: new THREE.Group(), earth: new THREE.Group(), hell: new THREE.Group() };
-    this.chunks = { heaven: new Map(), earth: new Map(), hell: new Map() };
-    for (const l of LAYERS) { this.groups[l].position.y = LAYER_Y[l]; this.scene.add(this.groups[l]); }
+    for (const l of LAYERS) { this.groups[l].position.y = LAYER_Y[l]; this.scene.add(this.groups[l]); this.buildLayer(l); }
 
     players.forEach((p, i) => {
-      const obj = pawnObj(i === 0 ? '#FF5E5E' : p.color, HAIR[i % HAIR.length]!);
-      this.scene.add(obj);
-      this.pawns.push({ obj, pos: 0, layer: 'earth', queue: Promise.resolve(), off: OFFSETS[i % OFFSETS.length]! });
-      obj.position.copy(this.at('earth', 0, OFFSETS[i % OFFSETS.length]));
+      const color = i === 0 ? '#FF5E5E' : p.color;
+      const obj = pawnObj(color, HAIR[i % HAIR.length]!);
+      const ghost = ghostPawn(color);
+      this.scene.add(obj, ghost);
+      const off = OFFSETS[i % OFFSETS.length]!;
+      this.pawns.push({ obj, ghost, pos: 0, goal: 0, layer: 'earth', queue: Promise.resolve(), off });
+      obj.position.copy(this.at('earth', 0, off));
     });
     this.elder = elderObj();
+    this.elder.scale.setScalar(0.5);
     this.scene.add(this.elder);
     this.arrow = mesh(new THREE.ConeGeometry(0.11, 0.24, 4), '#FFFFFF', 0, 0, 0, 0.9, false);
     this.arrow.rotation.x = Math.PI;
@@ -169,70 +255,64 @@ export class Board {
 
     const N = 120;
     this.emberPos = new Float32Array(N * 3);
-    for (let i = 0; i < N; i++) { this.emberPos[i * 3] = (Math.random() - 0.5) * 12; this.emberPos[i * 3 + 1] = Math.random() * 7 - 5; this.emberPos[i * 3 + 2] = -Math.random() * 24 + 4; }
+    for (let i = 0; i < N; i++) { this.emberPos[i * 3] = (Math.random() - 0.5) * 10; this.emberPos[i * 3 + 1] = Math.random() * 7 - 5; this.emberPos[i * 3 + 2] = (Math.random() - 0.5) * 12; }
     const eg = new THREE.BufferGeometry();
     eg.setAttribute('position', new THREE.BufferAttribute(this.emberPos, 3));
     this.embers = new THREE.Points(eg, new THREE.PointsMaterial({ color: 0xffa040, size: 0.1 }));
     this.groups.hell.add(this.embers);
 
-    this.ensureChunks();
     this.closeGoals();
     this.camera.position.copy(this.camGoal);
     this.tgt.copy(this.tgtGoal);
     this.setVisible();
   }
 
-  /* ---------- 路段 ---------- */
+  /* ---------- 一層一圈 ---------- */
   private at(layer: Layer, i: number, off: [number, number] = [0, 0]) {
-    const p = pathXZ(i);
-    return new THREE.Vector3(p.x + off[0], LAYER_Y[layer] + 0.16, p.z + off[1]);
+    const p = spot(layer, i);
+    return new THREE.Vector3(p.x + off[0], LAYER_Y[layer] + 0.27 + p.y, p.z + off[1]);
   }
-  private buildChunk(layer: Layer, k: number) {
-    const L = LOOK[layer], g = new THREE.Group(), tiles: THREE.Mesh[] = [];
-    g.add(mesh(G('base', () => new THREE.BoxGeometry(6.2, 0.7, 2)), L.side, 0, -0.35, -2 * k - 0.5));
+  private buildLayer(layer: Layer) {
+    const L = LOOK[layer], g = this.groups[layer];
+    // 平台：圓角的浮空島
+    const shape = new THREE.Shape(), w = ISLAND_W / 2, d = ISLAND_D / 2, r = 1.1;
+    shape.moveTo(-w + r, -d); shape.lineTo(w - r, -d); shape.quadraticCurveTo(w, -d, w, -d + r); shape.lineTo(w, d - r); shape.quadraticCurveTo(w, d, w - r, d);
+    shape.lineTo(-w + r, d); shape.quadraticCurveTo(-w, d, -w, d - r); shape.lineTo(-w, -d + r); shape.quadraticCurveTo(-w, -d, -w + r, -d);
+    const slab = (depth: number, inset: number) => { const gg = new THREE.ExtrudeGeometry(inset ? new THREE.Shape(shape.getPoints(8).map((p) => p.clone().multiplyScalar(1 - inset))) : shape, { depth, bevelEnabled: false, curveSegments: 8 }); gg.rotateX(Math.PI / 2); return gg; };
+    g.add(mesh(slab(0.8, 0), L.side, 0, 0.1, 0));
+    g.add(mesh(slab(0.02, 0.012), L.top[0], 0, 0.115, 0, 0, false));
     // 平台下面：人間、地獄是倒過來的岩錐，天堂是雲
     if (L.under === 'cloud') {
-      for (let i = 0; i < 2; i++) g.add(mesh(G('uc', () => new THREE.SphereGeometry(1.2, 12, 9)), '#FFFFFF', (hash(k * 7 + i) - 0.5) * 4, -1.1 - hash(k * 3 + i) * 0.5, -2 * k - i, 0, false));
-    } else if (k % 2 === 0) {
-      const c = mesh(G('ucone', () => new THREE.ConeGeometry(2.4, 3.6, 7)), L.under, (hash(k) - 0.5) * 1.5, -2.2, -2 * k - 1, 0, false);
+      for (let i = 0; i < 7; i++) g.add(mesh(G('uc', () => new THREE.SphereGeometry(1.3, 12, 9)), '#FFFFFF', (hash(i * 7) - 0.5) * 5, -1.1 - hash(i * 3) * 0.6, (i / 6 - 0.5) * 9, 0, false));
+    } else {
+      const c = mesh(new THREE.ConeGeometry(3.6, 5.5, 8), L.under, 0, -3.1, 0, 0, false);
       c.rotation.x = Math.PI; g.add(c);
     }
-    for (let xi = 0; xi < 6; xi++) {
-      for (let r = 0; r < 2; r++) {
-        const x = -2.5 + xi, z = -2 * k - r;
-        let pathIdx = -1;
-        for (let j = 0; j < SEG; j++) { const p = pathXZ(k * SEG + j); if (p.x === x && p.z === z) pathIdx = k * SEG + j; }
-        if (pathIdx >= 0) {
-          const t = this.tileAt(layer, pathIdx);
-          const m = mesh(G('tile', () => new THREE.BoxGeometry(0.9, 0.16, 0.9)), TILE_COLOR[t] ?? '#999999', x, 0.08, z);
-          m.userData = { pos: pathIdx, color: TILE_COLOR[t] ?? '#999999' };
-          g.add(m); tiles.push(m);
-          if (t === 'big') { const o = mesh(G('gem', () => new THREE.OctahedronGeometry(0.13)), '#FFD54A', x, 0.65, z, 0.9, false); g.add(o); this.spin.push(o); }
-        } else {
-          g.add(mesh(G('ground', () => new THREE.BoxGeometry(0.98, 0.1, 0.98)), L.top[(xi + r + k) % 2]!, x, 0.05, z, 0, false));
-          const h = hash(k * 131 + xi * 17 + r * 7 + (layer === 'heaven' ? 1000 : layer === 'hell' ? 2000 : 0));
-          if (layer === 'hell' && h > 0.55) { const c = mesh(G('crack', () => new THREE.BoxGeometry(0.55, 0.02, 0.07)), '#E8502A', x, 0.11, z, 0.9, false); c.rotation.y = h * 9; g.add(c); }
-          if (h < 0.42 && (xi === 0 || xi === 5 || h < 0.2)) {
-            const v = Math.floor(h * 40) % 4, d = deco(L.deco[h < 0.21 ? 0 : 1]!, v);
-            d.position.set(x, 0.1, z); d.rotation.y = v * 1.3; g.add(d);
-          }
-        }
-      }
+    // 路面（邊一圈深色、中間淺色）
+    const edge = new THREE.Mesh(roadGeo(layer, 1.18), new THREE.MeshStandardMaterial({ color: ROAD[layer][1], flatShading: true, roughness: 0.9, side: THREE.DoubleSide }));
+    edge.position.y = 0.13; edge.receiveShadow = true; g.add(edge);
+    const road = new THREE.Mesh(roadGeo(layer, 0.98), new THREE.MeshStandardMaterial({ color: ROAD[layer][0], flatShading: true, roughness: 0.9, side: THREE.DoubleSide }));
+    road.position.y = 0.145; road.receiveShadow = true; g.add(road);
+    // 小路 24 格：順著路轉方向；墊高的格子下面有柱子
+    for (let i = 0; i < RING_N; i++) {
+      const t = this.tileAt(layer, i), p = spot(layer, i), color = TILE_COLOR[t] ?? '#999999';
+      const m = mesh(G('tile', () => new THREE.BoxGeometry(0.8, 0.14, 0.8)), color, p.x, 0.2 + p.y, p.z);
+      m.rotation.y = p.rot;
+      m.userData = { pos: i, color, y: 0.2 + p.y };
+      g.add(m); this.tiles[layer].push(m);
+      if (p.y > 0.06) { const c = mesh(G('post', () => new THREE.BoxGeometry(0.6, 1, 0.6)), L.side, p.x, (0.13 + p.y) / 2, p.z); c.scale.y = p.y + 0.13; c.rotation.y = p.rot; g.add(c); }
+      if (t === 'big') { const o = mesh(G('gem', () => new THREE.OctahedronGeometry(0.13)), '#FFD54A', p.x, 0.7 + p.y, p.z, 0.9, false); o.userData = { y: 0.7 + p.y }; g.add(o); this.spin.push(o); }
     }
-    this.groups[layer].add(g);
-    this.chunks[layer].set(k, { g, tiles });
-  }
-  private ensureChunks() {
-    const want = new Set<number>();
-    const add = (pos: number) => { const k = Math.floor(pos / SEG); for (let i = k - 3; i <= k + 8; i++) if (i >= 0) want.add(i); };
-    for (const p of this.pawns) add(p.pos);
-    add(Math.max(0, Math.round(-this.tgt.z / 2) * SEG));
-    for (const l of LAYERS) {
-      for (const k of want) if (!this.chunks[l].has(k)) this.buildChunk(l, k);
-      for (const [k, c] of this.chunks[l]) if (!want.has(k)) {
-        this.groups[l].remove(c.g);
-        c.g.traverse((o) => { const i = this.spin.indexOf(o); if (i >= 0) this.spin.splice(i, 1); });
-        this.chunks[l].delete(k);
+    // 路以外的空地：房子和樹／神殿和雲／廢墟和尖塔（離路太近的不放）
+    const near = (x: number, z: number, lim: number) => PATH[layer].some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < lim * lim);
+    for (let x = -2.6; x <= 2.61; x += 0.75) for (let z = -4.6; z <= 4.61; z += 0.75) {
+      const h = hash(Math.round(x * 100) * 131 + Math.round(z * 100) * 17 + (layer === 'heaven' ? 1000 : layer === 'hell' ? 2000 : 0));
+      const jx = x + (h - 0.5) * 0.3, jz = z + (hash(Math.round(z * 100) + 7) - 0.5) * 0.3;
+      if (near(jx, jz, 0.95)) continue;
+      if (layer === 'hell' && h > 0.6) { const c = mesh(G('crack', () => new THREE.BoxGeometry(0.55, 0.02, 0.07)), '#E8502A', jx, 0.12, jz, 0.9, false); c.rotation.y = h * 9; g.add(c); }
+      if (h < 0.42) {
+        const v = Math.floor(h * 40) % 4, dd = deco(L.deco[h < 0.2 ? 0 : 1]!, v);
+        dd.position.set(jx, 0.11, jz); dd.rotation.y = v * 1.3; dd.scale.setScalar(0.85); g.add(dd);
       }
     }
   }
@@ -242,10 +322,10 @@ export class Board {
     const key = me.pos * 10 + LAYERS.indexOf(me.layer);
     if (key === this.lit) return;
     this.lit = key;
-    for (const l of LAYERS) for (const c of this.chunks[l].values()) for (const m of c.tiles) {
-      const d = (m.userData.pos as number) - me.pos, on = l === me.layer && d >= 1 && d <= 6;
+    for (const l of LAYERS) for (const m of this.tiles[l]) {
+      const d = (((m.userData.pos as number) - me.pos) % RING_N + RING_N) % RING_N, on = l === me.layer && d >= 1 && d <= 6;
       m.material = M(m.userData.color as string, on ? 0.28 : 0);
-      m.position.y = on ? 0.12 : 0.08;
+      m.position.y = (m.userData.y as number) + (on ? 0.04 : 0);
     }
   }
 
@@ -254,17 +334,22 @@ export class Board {
   /** 一格一格跳到 toPos（排隊，前一個動畫做完才開始） */
   hop(pid: number, toPos: number) {
     const p = this.pawns[pid]!;
+    p.goal = Math.max(p.goal, toPos);
     p.queue = p.queue.then(async () => {
+      if (p.goal - p.pos > 10 && p.pos < toPos) {   // 動畫落後太多（快轉時）：直接放到這一步的終點
+        p.pos = toPos; p.obj.position.copy(this.at(p.layer, p.pos, p.off));
+        if (pid === 0) this.lit = -1;
+      }
       while (p.pos < toPos) {
         const a = this.at(p.layer, p.pos, p.off), b = this.at(p.layer, p.pos + 1, p.off);
         await this.tween(this.reduce ? 1 : 200, (k) => { p.obj.position.lerpVectors(a, b, k); p.obj.position.y += Math.sin(k * Math.PI) * 0.35; });
         p.pos++;
-        if (pid === 0) { this.ensureChunks(); this.lit = -1; }
+        if (pid === 0) this.lit = -1;
       }
     });
     return p.queue;
   }
-  /** 換層：棋子往上飛或往下掉；是你的話鏡頭拉遠看三層約 2 秒 */
+  /** 換層：棋子往上飛或往下掉；是你的話鏡頭拉遠看兩層約 2 秒 */
   changeLayer(pid: number, to: Layer) {
     const p = this.pawns[pid]!;
     p.queue = p.queue.then(async () => {
@@ -272,7 +357,7 @@ export class Board {
       const a = p.obj.position.clone(), b = this.at(to, p.pos, p.off);
       if (pid === this.focus) { this.overview = 2; this.ovMid = (LAYER_Y[p.layer] + LAYER_Y[to]) / 2; this.setVisible(); }
       await this.wait(pid === this.focus ? 350 : 0);
-      await this.tween(this.reduce ? 1 : 1200, (k) => {
+      await this.tween(this.reduce || p.goal - p.pos > 10 ? 1 : 1200, (k) => {
         const f = up ? 1 - Math.pow(1 - k, 3) : k * k;
         p.obj.position.lerpVectors(a, b, f);
         p.obj.rotation.y = up ? k * Math.PI * 2 : 0;
@@ -291,6 +376,11 @@ export class Board {
     p.obj.position.copy(this.at(layer, pos, p.off));
     this.setVisible();
   }
+  /** 這個棋子的動畫先停一下（等骰子轉完） */
+  delay(pid: number, ms: number) {
+    const p = this.pawns[pid]!;
+    p.queue = p.queue.then(() => (p.goal - p.pos > 10 ? undefined : this.wait(ms)));
+  }
   /** 等這個棋子前面的動畫做完再做 fn（讓文字跟著棋子走到才出現） */
   after(pid: number, fn: () => void) {
     const p = this.pawns[pid]!;
@@ -300,31 +390,40 @@ export class Board {
     const p = this.pawns[pid]!;
     p.queue = p.queue.then(() => this.tween(900, (k) => { p.obj.rotation.z = (k * Math.PI) / 2; p.obj.position.y -= 0.002; }));
   }
-  /** 棋子頭上在畫面的位置（浮字用） */
-  screenOf(pid: number | 'elder', w: number, h: number) {
-    const obj = pid === 'elder' ? this.elder : this.pawns[pid]!.obj;
-    const layer = pid === 'elder' ? this.pawns[0]!.layer : this.pawns[pid]!.layer;
-    const v = obj.position.clone().add(new THREE.Vector3(0, pid === 'elder' ? 1.05 : 0.95, 0)).project(this.camera);
-    const vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && (this.overview > 0 || layer === this.viewLayer);
-    return { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h, vis };
+  /** 棋子頭上在畫面的位置（浮字、名牌用）。別層的人回傳他影子的位置，other＝他在哪一層 */
+  screenOf(pid: number | 'elder', w: number, h: number): { x: number; y: number; vis: boolean; other?: Layer } {
+    let pos: THREE.Vector3, other: Layer | undefined, ok: boolean;
+    if (pid === 'elder') { pos = this.elder.position.clone().add(new THREE.Vector3(-0.9, 0.2, 0)); ok = true; }
+    else {
+      const p = this.pawns[pid]!;
+      if (this.overview > 0 || p.layer === this.viewLayer) { pos = p.obj.position.clone().add(new THREE.Vector3(0, 0.95, 0)); ok = true; }
+      else { pos = p.ghost.position.clone().add(new THREE.Vector3(0, 0.95, 0)); ok = p.ghost.visible; other = p.layer; }
+    }
+    const v = pos.project(this.camera);
+    const vis = ok && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+    return { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h, vis, other };
   }
 
   /* ---------- 鏡頭 ---------- */
   private closeGoals() {
-    const p = this.pawns[this.focus]!;
-    const y = LAYER_Y[p.layer], z = p.obj.position.z;
-    this.tgtGoal.set(0, y, z - 1.8);
-    this.camGoal.set(0, y + 11.4, z + 8.6);
+    const y = LAYER_Y[this.pawns[this.focus]!.layer];
+    this.tgtGoal.set(this.tgtOffset.x, y + this.tgtOffset.y, this.tgtOffset.z);
+    this.camGoal.set(this.camOffset.x, y + this.camOffset.y, this.camOffset.z);
   }
   private setVisible() {
     this.viewLayer = this.pawns[this.focus]!.layer;
     for (const l of LAYERS) this.groups[l].visible = this.overview > 0 || l === this.viewLayer;
-    this.pawns.forEach((p) => { p.obj.visible = this.overview > 0 || p.layer === this.viewLayer; });
-    this.elder.visible = this.overview > 0 || this.pawns[0]!.layer === this.viewLayer;
+    this.pawns.forEach((p) => {
+      p.obj.visible = this.overview > 0 || p.layer === this.viewLayer;
+      p.ghost.visible = this.overview <= 0 && p.layer !== this.viewLayer;
+    });
+    this.elder.visible = true;   // 長者在每一層都看得到
     const f = this.scene.fog as THREE.Fog;
-    f.near = this.overview > 0 ? 40 : 16; f.far = this.overview > 0 ? 90 : 38;
+    f.near = this.overview > 0 ? 40 : 22; f.far = this.overview > 0 ? 90 : 46;
   }
   lookAt(pid: number) { this.focus = pid; this.setVisible(); }
+  /** 長者說話：身影亮起來 ms 毫秒 */
+  elderSpeak(ms: number) { this.elderLitUntil = performance.now() + ms; }
 
   resize(w: number, h: number) {
     if (!w || !h) return;
@@ -351,21 +450,32 @@ export class Board {
       if (this.overview <= 0) { this.overview = 0; this.setVisible(); }
     }
     // 鏡頭
-    if (this.overview > 0.5) {
-      const p = this.pawns[this.focus]!, z = p.obj.position.z;
-      this.camGoal.set(15, this.ovMid + 6, z + 11); this.tgtGoal.set(0, this.ovMid, z - 2);
-    } else this.closeGoals();
+    if (this.overview > 0.5) { this.camGoal.set(15, this.ovMid + 6, 9); this.tgtGoal.set(0, this.ovMid, 0); }
+    else this.closeGoals();
     const k = 1 - Math.pow(0.001, dt);   // 約 0.1 秒追上一成
     this.camera.position.lerp(this.camGoal, Math.min(1, k * 0.9));
     this.tgt.lerp(this.tgtGoal, Math.min(1, k * 0.9));
     this.camera.lookAt(this.tgt);
-    this.ensureChunks();
     this.lightAhead();
+    if (!this.reduce) this.tt += dt;
 
-    // 長者跟在你後面一格
-    const me = this.pawns[0]!;
-    const ep = this.at(me.layer, Math.max(0, me.pos - 1), [0.28, 0.2]);
-    this.elder.position.lerp(ep, Math.min(1, dt * 3));
+    // 別層的人：影子放在你這一圈上同一格，輕輕上下飄
+    this.pawns.forEach((p, i) => {
+      if (!p.ghost.visible) return;
+      const g = this.at(this.viewLayer, p.pos, p.off);
+      g.y += 0.05 + Math.sin(this.tt * 2 + i) * 0.06;
+      p.ghost.position.copy(g);
+    });
+
+    // 長者：待在平台遠端的角落看著大家；說話時變亮
+    const bob = this.reduce ? 0 : Math.sin(this.tt * 0.5) * 0.35;
+    const eo = this.elderOffset;
+    this.elderPos.set(eo.x, this.tgt.y + eo.y + bob, eo.z);
+    this.elder.position.lerp(this.elderPos, Math.min(1, dt * 2));
+    this.elder.lookAt(this.camera.position.x, this.elder.position.y, this.camera.position.z);
+    const lit = now < this.elderLitUntil ? 1 : 0;
+    this.elderGlow += (lit - this.elderGlow) * Math.min(1, dt * 2.5);
+    for (const m of ELDER_MATS) m.opacity = Math.min(0.95, (m.userData.base as number) * (1 + this.elderGlow * 1.3));
 
     // 背景顏色跟著鏡頭高度
     const y = this.tgt.y;
@@ -374,21 +484,21 @@ export class Board {
     else this.bg.copy(cE).lerp(new THREE.Color(LOOK.hell.bg), Math.min(1, y / LAYER_Y.hell));
     (this.scene.background as THREE.Color).copy(this.bg);
     (this.scene.fog as THREE.Fog).color.copy(this.bg);
-    this.sun.position.set(6, this.tgt.y + 12, this.tgt.z + 4);
-    this.sun.target.position.set(0, this.tgt.y, this.tgt.z);
-    this.lava.position.set(0, LAYER_Y.hell + 3, this.tgt.z);
+    this.sun.position.set(5, this.tgt.y + 12, 6);
+    this.sun.target.position.set(0, this.tgt.y, 0);
+    this.lava.position.set(0, LAYER_Y.hell + 3, 0);
 
     if (!this.reduce) {
-      this.tt += dt;
-      this.spin.forEach((o, i) => { o.rotation.y += dt * 2; o.position.y = 0.65 + Math.sin(this.tt * 2 + i) * 0.06; });
+      this.spin.forEach((o, i) => { o.rotation.y += dt * 2; o.position.y = (o.userData.y as number) + Math.sin(this.tt * 2 + i) * 0.06; });
       for (let i = 0; i < this.emberPos.length / 3; i++) {
         this.emberPos[i * 3 + 1]! += dt * (0.7 + (i % 5) * 0.2);
-        if (this.emberPos[i * 3 + 1]! > 2) { this.emberPos[i * 3 + 1] = -5; this.emberPos[i * 3 + 2] = this.tgt.z + 6 - Math.random() * 24; }
+        if (this.emberPos[i * 3 + 1]! > 2) { this.emberPos[i * 3 + 1] = -5; this.emberPos[i * 3 + 2] = (Math.random() - 0.5) * 12; }
       }
       this.embers.geometry.attributes.position!.needsUpdate = true;
       this.lava.intensity = 30 + Math.sin(this.tt * 3) * 6;
     }
-    this.arrow.visible = this.focus === 0 && me.obj.visible;
+    const me = this.pawns[0]!;
+    this.arrow.visible = me.obj.visible;
     this.arrow.position.set(me.obj.position.x, me.obj.position.y + 1.05 + (this.reduce ? 0 : Math.sin(this.tt * 4) * 0.06), me.obj.position.z);
     this.renderer.render(this.scene, this.camera);
   }

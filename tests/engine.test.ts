@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../scripts/lib/loadContent.ts';
 import {
   createGame, advance, drain, roll, choose, canChoose, sell, repay, runToEnd, results, makeClock, validate,
-  passiveMonthly, expenseMonthly, salaryMonthly, tileAt, previewOption, snapshot, cashflowMonthly, ageOf,
+  passiveMonthly, expenseMonthly, salaryMonthly, tileAt, previewOption, snapshot, cashflowMonthly, ageOf, pickCat, ringOf,
 } from '../src/engine/index.ts';
 import type { Content } from '../src/engine/index.ts';
 
@@ -112,6 +112,20 @@ describe('玩家操作', () => {
     expect(choose(s, 1)).toBe(true);
     expect(me.pending).toBe(null);
   });
+  it('機會格：先三選一類別，再翻那一類的卡', () => {
+    const s = createGame(base, { seed: 'pick' });
+    const me = s.players[0]!;
+    me.pending = { pick: ['side', 'fin', 'estate'], tile: 'opp' };
+    expect(choose(s, 0)).toBe(false);   // 還沒翻牌不能選選項
+    expect(pickCat(s, 2)).toBe(true);
+    expect((me.pending as { card?: { cat?: string } } | null)?.card?.cat).toBe('estate');
+    expect(pickCat(s, 0)).toBe(false);
+  });
+  it('機會卡都有類別，人間四類都有卡', () => {
+    const opp = base.cards.filter((c) => c.tile === 'opp');
+    expect(opp.every((c) => c.cat)).toBe(true);
+    for (const k of ['side', 'fin', 'biz', 'estate']) expect(opp.filter((c) => c.cat === k).length).toBeGreaterThanOrEqual(3);
+  });
   it('賣資產：市值 9 折，先還清綁的貸款', () => {
     const s = createGame(quiet(), { seed: 'sell', humanJobId: 'doctor' });
     const me = s.players[0]!;
@@ -157,14 +171,25 @@ describe('平衡第一輪（12/03）', () => {
     expect(p.energy).toBe(e - 1);
     expect(p.stats.noBuffer).toBe(1);
   });
-  it('人生風雨難度只換人間的逆境格比重', () => {
+  it('人生風雨難度只換人間的逆境機率', () => {
     const c = structuredClone(base);
     c.config.difficulty.levels = { ...c.config.difficulty.levels, easy: { name: '簡單', adv: 0.4, storm: 4.6 }, hard: { name: '困難', adv: 1.6, storm: 3.4 } };
     const s = createGame(c, { seed: 'diff', allAI: true, settings: { difficulty: 'hard' } });
-    const n = Array.from({ length: 4000 }, (_, i) => tileAt(s, 'earth', i)).filter((t) => t === 'adv').length;
     const e = createGame(c, { seed: 'diff', allAI: true, settings: { difficulty: 'easy' } });
-    const m = Array.from({ length: 4000 }, (_, i) => tileAt(e, 'earth', i)).filter((t) => t === 'adv').length;
-    expect(n).toBeGreaterThan(m * 2);
+    expect(ringOf(s, 'earth').advChance).toBeGreaterThan(ringOf(e, 'earth').advChance * 2);
+  });
+  it('環狀棋盤：每層 24 格、照比例分、繞圈', () => {
+    const s = createGame(base, { seed: 'ring', allAI: true });
+    for (const l of ['earth', 'heaven', 'hell'] as const) {
+      const r = ringOf(s, l);
+      expect(r.tiles.length).toBe(24);
+      expect(tileAt(s, l, 3)).toBe(tileAt(s, l, 3 + 24 * 5));
+    }
+    expect(ringOf(s, 'heaven').tiles).toContain('storm');   // 天堂的逆境藏在風雨格
+    expect(ringOf(s, 'heaven').tiles).toContain('big');
+    expect(ringOf(s, 'hell').tiles).toContain('exit');
+    expect(ringOf(s, 'earth').tiles).not.toContain('adv');
+    expect(ringOf(s, 'hell').tiles).toContain('adv');
   });
   it('長者每 5 年只報時（五年又過去了），60 歲加一句時間不多了', () => {
     const s = createGame(quiet(), { seed: 'elder', allAI: true });
@@ -198,5 +223,38 @@ describe('平衡第一輪（12/03）', () => {
     expect(pv.cashflow).toBeCloseTo(now.cashflow + 1.6 - loan, 2);
     expect(pv.energy).toBe(p.energy - 2);
     expect(pv.heaven).toBeCloseTo(1.6 / (expenseMonthly(p, ageOf(s)) + loan), 3);
+  });
+});
+
+describe('敘事有感（12/04）', () => {
+  it('在職專班：選完有場景和數字變化、記進故事；兩年後畢業的結果會回來', () => {
+    const c = quiet();
+    c.config.board.earth = { life: 1 };
+    c.cards = base.cards.filter((x) => x.id === 'L01');
+    const s = createGame(c, { seed: 'echo' });
+    const p = s.players[0]!;
+    p.cash = 100;
+    const log: ReturnType<typeof drain> = [];
+    let signed = false;
+    for (let i = 0; i < 4000 && ageOf(s) < 26; i++) {
+      advance(s, 0.5);
+      if (p.pending && 'card' in p.pending) choose(s, signed ? 1 : 0), (signed = true);
+      if (s.rollOpen) roll(s);
+      log.push(...drain(s));
+    }
+    const card = log.find((e) => e.kind === 'card' && e.pid === 0 && e.option === 0);
+    expect(card && card.kind === 'card' && card.after).toBeTruthy();
+    expect(card && card.kind === 'card' && card.delta?.cash).toBe(-30);
+    expect(p.story.map((b) => b.text)).toContain('報名在職專班');
+    const echo = log.find((e) => e.kind === 'echo' && e.pid === 0);
+    expect(echo && echo.kind === 'echo' && echo.text).toMatch(/畢業/);
+    expect(echo && echo.kind === 'echo' && echo.delta.flow).toBeGreaterThan(0);
+  });
+  it('時代事件定下景氣：金融風暴之後股市偏冷', () => {
+    const c = structuredClone(base);
+    const s = createGame(c, { seed: 'era', allAI: true });
+    s.eraPlan = c.eras.filter((e) => e.id === 'E1');
+    while (!s.erasDone.has('E1')) { advance(s, 1); drain(s); }
+    expect(s.world.equity).toBeLessThan(0);
   });
 });

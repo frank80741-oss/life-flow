@@ -44,7 +44,34 @@ function valueGain(effects: Effect[] | undefined): number {
   return v;
 }
 
+/** 機會格三選一：電腦依各類卡的張數抽（等於從全部機會卡裡隨機一張，模擬數字跟沒分類時一樣）。
+ *  試過「挑最想要的類別」：電腦會一直挑副業（便宜、看起來報酬高），倒下暴增，所以不用。 */
+export function pickCategory(offer: CardSpec[][], rng: Rng): number {
+  const idx = offer.map((_, i) => i);
+  return rng.weighted(idx, (i) => offer[i]!.length);
+}
+
 export function decide(p: Player, card: CardSpec, age: number, content: Content, pension: number, rng: Rng): number {
+  const opts = card.options ?? [];
+  let best = -1, bestU = -Infinity;
+  utilities(p, card, age, content, pension).forEach((u0, i) => {
+    if (u0 === -Infinity) return;
+    const u = u0 + rng.gauss() * 0.3;
+    if (u > bestU) { bestU = u; best = i; }
+  });
+  if (best < 0) {
+    // 全部都不行：選最便宜、精力扣最少的那個
+    const pass = opts.findIndex((o) => (o.tags ?? []).includes('pass'));
+    if (pass >= 0) return pass;
+    let cheapest = 0, c = Infinity;
+    opts.forEach((o, i) => { const k = (o.cost?.cash ?? 0) + energyHit(o) * 5; if (k < c && (o.cost?.cash ?? 0) <= p.cash) { c = k; cheapest = i; } });
+    return cheapest;
+  }
+  return best;
+}
+
+/** 每個選項有多想要（不含隨機；付不起、精力撐不住＝-Infinity） */
+function utilities(p: Player, card: CardSpec, age: number, content: Content, pension: number): number[] {
   const T = p.traits;
   const floor = T.energyFloor ?? content.config.ai.energyFloor;
   const exp = expenseMonthly(p, age);
@@ -53,13 +80,12 @@ export function decide(p: Player, card: CardSpec, age: number, content: Content,
   // 照現在的負荷，明年精力會淨增多少（5 年後的回補會變少，用比較保守的那個）
   const load = (p.employed && !p.retired ? cfg.energy.jobLoad : 0) + p.assets.reduce((t, a) => t + a.workload, 0) + activeMods(p, 'load', age);
   const yearlyNet = Math.min(regenFor(age, cfg), regenFor(age + 5, cfg)) - load;
-  let best = -1, bestU = -Infinity;
-  opts.forEach((o, i) => {
+  return opts.map((o) => {
     const tags = o.tags ?? [];
     const cashCost = o.cost?.cash ?? 0;
-    if (cashCost > p.cash) return;                         // 付不起
+    if (cashCost > p.cash) return -Infinity;                         // 付不起
     const eHit = energyHit(o);
-    if (eHit > 0 && p.energy - eHit < floor) return;        // 精力撐不住
+    if (eHit > 0 && p.energy - eHit < floor) return -Infinity;        // 精力撐不住
     let u = 0;
     const dInc = deltaIncome(p, o.effects, age, pension, cfg);
     const roi = cashCost > 0 ? (dInc * 12) / cashCost : dInc > 0 ? 0.3 : 0;
@@ -85,16 +111,6 @@ export function decide(p: Player, card: CardSpec, age: number, content: Content,
     u -= w * 0.35 * (1 - T.take);
     if (w > 0 && yearlyNet - w < 0) u -= (1.5 + (w - yearlyNet)) * (1 - T.risk * 0.5);
     if (eHit > 0) u -= (eHit / Math.max(4, p.energy)) * (1 - T.take);
-    u += rng.gauss() * 0.3;
-    if (u > bestU) { bestU = u; best = i; }
+    return u;
   });
-  if (best < 0) {
-    // 全部都不行：選最便宜、精力扣最少的那個
-    const pass = opts.findIndex((o) => (o.tags ?? []).includes('pass'));
-    if (pass >= 0) return pass;
-    let cheapest = 0, c = Infinity;
-    opts.forEach((o, i) => { const k = (o.cost?.cash ?? 0) + energyHit(o) * 5; if (k < c && (o.cost?.cash ?? 0) <= p.cash) { c = k; cheapest = i; } });
-    return cheapest;
-  }
-  return best;
 }

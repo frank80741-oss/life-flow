@@ -3,6 +3,10 @@ dist/
 .cache/
 .DS_Store
 reports/
+tmp/
+coverage/
+test-results/
+*.log
 
 # 設計定調與原型是內部參考資料，只留在本機，不放進公開的 repo
 參考/

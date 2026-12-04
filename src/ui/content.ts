@@ -1,5 +1,6 @@
 // 畫面用：Vite 直接 import content/ 的 YAML／JSON（vite.config.ts 的 yaml 外掛），跟終端機的 loadContent 同一份資料。
 import type { CardSpec, Content } from '../engine/index.ts';
+import { origDeck } from '../engine/index.ts';
 import config from '../../content/config.yaml';
 import dreams from '../../content/dreams.yaml';
 import characters from '../../content/characters.yaml';
@@ -8,8 +9,10 @@ import jobs from '../../content/jobs.json';
 
 const cardFiles = import.meta.glob<CardSpec[]>('../../content/cards/*.yaml', { eager: true, import: 'default' });
 
-export function browserContent(): Content {
-  const cards = Object.keys(cardFiles).sort().flatMap((k) => cardFiles[k] ?? []);
+/** orig：財富流原卡（開發伺服器才拿得到）；有的話全部換成原卡（休息、出口除外） */
+export function browserContent(orig?: CardSpec[]): Content {
+  const mine = Object.keys(cardFiles).sort().flatMap((k) => cardFiles[k] ?? []);
+  const cards = orig?.length ? origDeck(mine, orig) : mine;
   const ev = events as unknown as { eras: Content['eras']; elder: Content['elder'] };
   return {
     config: config as unknown as Content['config'],
