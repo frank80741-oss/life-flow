@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deckFromArgs, loadContent } from './lib/loadContent.ts';
-import { createGame, runToEnd, results, specIncome } from '../src/engine/index.ts';
+import { advance, ageOf, autoResolve, createGame, results, roll, specIncome } from '../src/engine/index.ts';
 import type { CardSpec, Config, Effect } from '../src/engine/index.ts';
 
 const argv = process.argv.slice(2);
@@ -29,10 +29,20 @@ const diff = val('--diff') ?? c.config.difficulty.default;
 
 type Row = ReturnType<typeof results>[number];
 const rows: Row[] = [];
+let eAll = 0, eFull = 0, yAll = 0, yFull = 0;
 const t0 = Date.now();
 for (let i = 0; i < N; i++) {
   const s = createGame(c, { seed: `sim-${i}`, allAI: true, star: i % 2 ? 2 : 1, settings: { difficulty: diff } });
-  runToEnd(s);
+  // 12/04 Louis：「精力太多、太容易拿到」→ 量精力滿格的時間（全部、年輕時 22–35 歲）
+  while (!s.over) {
+    advance(s, 1); autoResolve(s); if (s.rollOpen) roll(s);
+    const young = ageOf(s) < 35;
+    for (const p of s.players) if (p.alive) {
+      const full = p.energy >= s.content.config.energy.cap - 0.5;
+      eAll++; if (full) eFull++;
+      if (young) { yAll++; if (full) yFull++; }
+    }
+  }
   rows.push(...results(s));
 }
 const ms = Date.now() - t0;
@@ -87,6 +97,7 @@ const targets = [
   tgt('機會卡報酬中位數 %', r1(med(roiOpp)), 8, 12, `${r1(med(roiOpp))}%（${roiOpp.length} 個選項）`),
   tgt('大機會報酬中位數 %', r1(med(roiBig)), 15, 20, `${r1(med(roiBig))}%（${roiBig.length} 個選項）`),
   tgt('每局選卡（次）', decisions, 50, 70, String(decisions)),
+  tgt('精力滿格時間 %', pctN(eFull, eAll), 0, 10, `${pct(eFull, eAll)}（22–35 歲 ${pct(yFull, yAll)}）`),
   '',
   `參考：淨資產中位數 ${Math.round(med(rows.map((r) => r.netWorth)))} 萬｜逆境 ${avg(rows.map((r) => r.stats.adversities))} 次、小風雨 ${avg(rows.map((r) => r.stats.storms))} 次、沒預備金硬撐 ${avg(rows.map((r) => r.stats.noBuffer))} 次｜緊急信貸 ${avg(rows.map((r) => r.stats.emergencyLoans))} 次`,
 ].join('\n');

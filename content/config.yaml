@@ -11,10 +11,12 @@ time:
 energy:
   cap: 40
   deathBelow: -2              # 精力最多透支到 -2，再低就過勞倒下（12/03 Louis 定）
-  regen:                      # 每歲結算回補（C 案）🧪
-    - { from: 22, to: 29, gain: 10 }
-    - { from: 30, to: 39, gain: 7 }
-    - { from: 40, to: 49, gain: 5 }
+  regen:                      # 每歲結算回補 🧪
+    # 12/04 Louis 試玩：「精力太多、太容易拿到」→ 10/7/5/2 改 5/4/3/2。
+    # 原卡 1000 局：22–35 歲精力滿格時間 26% → 9%、圓夢率 79% → 65%、倒下 8% → 6%（電腦會自己少接）
+    - { from: 22, to: 29, gain: 5 }
+    - { from: 30, to: 39, gain: 4 }
+    - { from: 40, to: 49, gain: 3 }
     - { from: 50, to: 70, gain: 2 }
   jobLoad: 1                  # 主工作每年扣 1，退休後歸零 🧪
   restDie: 6                  # 休假擲一顆骰

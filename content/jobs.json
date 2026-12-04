@@ -6,9 +6,9 @@
    "name": "醫師",
    "sector": "醫療",
    "salary": 15.0,
-   "living": 9.0,
-   "cash": 8.0,
-   "energy": 12,
+   "living": 6.8,
+   "cash": 20.0,
+   "energy": 20,
    "assets": [
     {
      "id": "home",
@@ -50,9 +50,9 @@
    "name": "AI工程師",
    "sector": "資訊科技",
    "salary": 12.0,
-   "living": 7.5,
+   "living": 6.0,
    "cash": 12.0,
-   "energy": 14,
+   "energy": 21,
    "assets": [
     {
      "id": "fund",
@@ -80,7 +80,7 @@
    "salary": 6.0,
    "living": 3.6,
    "cash": 28.0,
-   "energy": 26,
+   "energy": 25,
    "assets": [
     {
      "id": "fund",
@@ -100,7 +100,7 @@
    "salary": 7.0,
    "living": 4.0,
    "cash": 20.0,
-   "energy": 20,
+   "energy": 23,
    "assets": [
     {
      "id": "car",
@@ -129,7 +129,7 @@
    "salary": 7.0,
    "living": 4.2,
    "cash": 30.0,
-   "energy": 18,
+   "energy": 22,
    "assets": [
     {
      "id": "fund",
@@ -155,9 +155,9 @@
    "name": "律師",
    "sector": "法律",
    "salary": 13.0,
-   "living": 8.0,
-   "cash": 6.0,
-   "energy": 22,
+   "living": 6.2,
+   "cash": 20.0,
+   "energy": 23,
    "assets": [
     {
      "id": "fund",
@@ -186,8 +186,8 @@
     {
      "id": "extra",
      "name": "個人貸款",
-     "principal": 48.0,
-     "annualPrincipal": 6.0,
+     "principal": 24.0,
+     "annualPrincipal": 4.0,
      "rate": 0.06
     }
    ],
@@ -200,7 +200,7 @@
    "salary": 6.0,
    "living": 3.0,
    "cash": 18.0,
-   "energy": 32,
+   "energy": 26,
    "assets": [
     {
      "id": "car",
@@ -228,7 +228,7 @@
    "salary": 8.0,
    "living": 4.2,
    "cash": 10.0,
-   "energy": 30,
+   "energy": 26,
    "assets": [
     {
      "id": "car",
@@ -262,9 +262,9 @@
    "name": "保險經理",
    "sector": "保險",
    "salary": 10.0,
-   "living": 6.0,
+   "living": 5.2,
    "cash": 14.0,
-   "energy": 16,
+   "energy": 22,
    "assets": [
     {
      "id": "fund",
@@ -292,7 +292,7 @@
    "salary": 6.5,
    "living": 3.5,
    "cash": 16.0,
-   "energy": 30,
+   "energy": 26,
    "assets": [
     {
      "id": "car",
@@ -321,7 +321,7 @@
    "salary": 5.5,
    "living": 3.0,
    "cash": 24.0,
-   "energy": 36,
+   "energy": 28,
    "assets": [],
    "debts": [
     {
@@ -341,7 +341,7 @@
    "salary": 7.5,
    "living": 4.0,
    "cash": 20.0,
-   "energy": 26,
+   "energy": 25,
    "assets": [
     {
      "id": "fund",
