@@ -230,3 +230,10 @@ button { font-family: inherit; }
 .cardwrap.heavy .gcard h3, .reveal.heavy .rfront h3 { font-size: 21px; }
 .reveal.heavy { width: 290px; }
 @media (prefers-reduced-motion: reduce) { .whisper { animation-duration: .01s; } #cv { transition: none; } }
+/* 怎麼玩（12/08：給第一次玩的朋友） */
+.rules { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; line-height: 1.55; color: #3A4749; }
+.legend { max-height: 70vh; overflow: auto; background: rgba(255,255,255,.97); }
+.legend h3:not(:first-child) { margin-top: 10px; }
+.legend .rules li { display: list-item; font-size: 12px; }
+.screen .how summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #2F6F5E; }
+.screen .how[open] summary { margin-bottom: 6px; }

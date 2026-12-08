@@ -171,9 +171,19 @@ const TILE_INFO: [Tile, string][] = [
   ['big', '天堂才有：金額大、報酬高'],
   ['exit', '地獄才有：踩到就回人間'],
 ];
+/** 怎麼玩（12/08：給第一次玩的朋友；只講規則，不教怎麼選） */
+const RULES = [
+  '時間一直走：22 歲到 70 歲大約 30 分鐘，不會停下來等你。',
+  '骰子亮起來時點它往前走。這一拍沒擲，大家先走，你留在原地。',
+  '踩到格子就翻一張牌：有的直接發生，有的要你選。還沒選之前，你不會往前走。',
+  '看三個數字：現金（付不出來會自動借高利信貸）、月現金流（每個月多了還是少了）、精力（做事要花，透支太多會過勞倒下）。',
+  '三層世界：被動收入蓋過支出，就飛上天堂；遇到大逆境會掉進地獄，撐過去或踩到出口就回人間。',
+  '開局選一個夢想，條件全部達到就圓夢。點下面的「財報」看進度。',
+];
+export function rulesHTML() { return `<ol class="rules">${RULES.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>`; }
 /** 格子圖例：顏色對應什麼格子（只說明格子，不教怎麼選） */
 export function legendHTML() {
-  return `<h3>格子是什麼</h3><ul>${TILE_INFO.map(([t, d]) => `<li><i style="background:${TILE_COLOR[t]}"></i><b>${TILE_LABEL[t]}</b><span>${esc(d)}</span></li>`).join('')}</ul>`;
+  return `<h3>怎麼玩</h3>${rulesHTML()}<h3>格子是什麼</h3><ul>${TILE_INFO.map(([t, d]) => `<li><i style="background:${TILE_COLOR[t]}"></i><b>${TILE_LABEL[t]}</b><span>${esc(d)}</span></li>`).join('')}</ul>`;
 }
 
 /* ---------- 抽卡：每一格都先出一張牌背，翻過來才看到發生什麼（12/04 Louis：每一步都要有存在感） ---------- */
@@ -202,6 +212,15 @@ export function pickHTML(pick: OppCat[], tile: Tile) {
     <div class="gbody"><div class="picks">${pick.map((c, i) => `<button type="button" class="pk" data-pick="${i}" style="--c:${CAT_LOOK[c].color};--d:${i * 0.09}s"><span class="ic">${CAT_LOOK[c].icon}</span><b>${OPP_CAT_NAME[c]}</b><small>${CAT_LOOK[c].desc}</small></button>`).join('')}</div></div>`;
 }
 
+/** 選項當下就發生的錢和精力（不含幾年後、機率、資產）：牌面本身的數字 */
+function direct(o: NonNullable<CardSpec['options']>[number]) {
+  let cash = 0, energy = 0;
+  for (const e of o.effects ?? []) { if ('cash' in e) cash += e.cash; if ('energy' in e) energy += e.energy; }
+  return [
+    cash ? `${cash < 0 ? '付' : '拿到'} ${money(cash)}` : '',
+    energy ? `精力 ${energy < 0 ? '−' : '+'}${Math.abs(energy)}` : '',
+  ];
+}
 export function cardHTML(s: GameState, p: Player, card: CardSpec) {
   // 12/04 Louis：卡上只寫抽到什麼卡（牌面本身的數字），不放「接了之後財報會怎樣」——30 分鐘太短，數字太多只會困惑
   const opts = card.options ?? [];
@@ -214,6 +233,8 @@ export function cardHTML(s: GameState, p: Player, card: CardSpec) {
       a?.debt ? `貸款 ${money(a.debt.principal)}` : '',
       a && a.income > 0 ? `每月 +${money(a.income)}` : '',
       o.cost?.energy ? `精力 ${o.cost.energy > 0 ? '−' : '+'}${Math.abs(o.cost.energy)}` : '',
+      // 12/08：人生卡的錢和精力寫在 effects（不是 cost）→ 牌面也要寫出來，第一次玩的人才知道要付什麼
+      ...direct(o),
     ].filter(Boolean).join('・');
   };
   return `<div class="band" style="background:${card.cat ? CAT_LOOK[card.cat].color : TILE_COLOR[card.tile] ?? '#4FB477'}"><span>${TILE_LABEL[card.tile] ?? ''}格${card.cat ? `・${CAT_LOOK[card.cat].icon} ${OPP_CAT_NAME[card.cat]}` : ''}</span><span class="clock tnum" data-clock>${clockText(s)}</span></div>

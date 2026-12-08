@@ -6,11 +6,11 @@ import type { Delta, GameEvent, GameState, Layer, Player, Tile } from '../engine
 import { browserContent } from './content.ts';
 import type { CardSpec } from '../engine/index.ts';
 import { Board, TILE_COLOR } from './board.ts';
-import { backHTML, cardHTML, deltaChips, revealHTML, clockText, esc, f1, heavenHTML, legendHTML, meHTML, minisHTML, money, pickHTML, sgMoney, sg, sheetHTML } from './hud.ts';
+import { backHTML, cardHTML, deltaChips, revealHTML, clockText, esc, f1, heavenHTML, legendHTML, meHTML, minisHTML, money, pickHTML, rulesHTML, sgMoney, sg, sheetHTML } from './hud.ts';
 import { bell, isMuted, setMuted, thud, tick, unlockAudio } from './sound.ts';
 
 const params = new URLSearchParams(location.search);
-// 12/04 Louis：卡片全部用以前 Notion 上的財富流原卡。只有開發伺服器拿得到（本機、手機區網試玩）；網址加 ?mine 改回原創卡。上線版一定是原創卡
+// 12/08 起上線牌組＝改編卡（content/cards/改編-*.yaml）。開發伺服器若有本機原卡（/__orig-cards.json，現在是 0 張）才會混進來；網址加 ?mine 只用 repo 裡的卡
 let content = browserContent();
 async function loadDeck() {
   if (!import.meta.env.DEV || params.has('mine')) return;
@@ -37,7 +37,7 @@ app.innerHTML = `
       <span class="age tnum" id="age">22 <small>歲</small></span>
       <span class="life" aria-label="人生進度 22 到 70 歲"><i id="lifeFill"></i></span>
       <button class="era" id="era" type="button">景氣</button>
-      <button class="era" id="legendBtn" type="button" aria-expanded="false">格子？</button>
+      <button class="era" id="legendBtn" type="button" aria-expanded="false">說明</button>
     </div>
     <div class="legend glass" id="legend" hidden></div>
     <div class="minis" id="minis"></div>
@@ -85,6 +85,7 @@ function startScreen() {
   el.innerHTML = `<h1>人生流</h1><p class="tag">起點不能選。但這一生，用你的名字來活。</p>
     <div class="box"><h2>你出社會的樣子</h2><div class="job">${esc(job.name)}</div><div>${esc(job.intro)}</div>
       <div class="k tnum">月薪 ${money(job.salary)}・生活費 ${money(job.living)}・現金 ${money(job.cash)}・精力 ${job.energy}</div></div>
+    <details class="box how"><summary>第一次玩？先看怎麼玩（30 秒）</summary>${rulesHTML()}</details>
     <div class="box"><h2>這一生想完成的夢想</h2><div class="dreams">${content.dreams.map((d) => `<button type="button" data-dream="${d.id}" aria-pressed="false">${'★'.repeat(d.star)} ${esc(d.name)}<small>${d.conds.map((c) => esc(c.label)).join('・')}</small></button>`).join('')}</div></div>
     <button class="start" id="go" type="button" disabled>開始這一生</button>
     <p class="tag" style="font-size:12px">22 歲到 70 歲，大約 30 分鐘。時間不會停。</p>`;
@@ -548,7 +549,6 @@ function ending(title: string, cause?: string) {
       <td>${r.alive ? `${LAYER_NAME[r.layer]}` : `${Math.floor(r.deathAge ?? 0)} 歲倒下`}<small>選了 ${r.decisions} 次卡</small></td></tr>`).join('')}
     </tbody></table></div>
     <div class="box story"><h2>你的這一生</h2>${storyHTML(s.players[0]!)}</div>
-    <p class="tag" style="font-size:12px">教練復盤、決策 vs 運氣會在之後的版本加上。</p>
     <button class="start" id="again" type="button">再活一次</button>`;
   $('again').addEventListener('click', () => location.reload());
 }
