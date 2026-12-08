@@ -549,8 +549,34 @@ function ending(title: string, cause?: string) {
       <td>${r.alive ? `${LAYER_NAME[r.layer]}` : `${Math.floor(r.deathAge ?? 0)} 歲倒下`}<small>選了 ${r.decisions} 次卡</small></td></tr>`).join('')}
     </tbody></table></div>
     <div class="box story"><h2>你的這一生</h2>${storyHTML(s.players[0]!)}</div>
+    <div class="box share"><h2>玩完了，幫忙回饋</h2><p class="tag">按下面的按鈕複製這一局，貼到 LINE 給邀請你的人，再回答 3 個問題。</p>
+      <button class="share-btn" id="share" type="button">複製這一局＋3 個問題</button><textarea id="shareTxt" readonly hidden></textarea></div>
     <button class="start" id="again" type="button">再活一次</button>`;
   $('again').addEventListener('click', () => location.reload());
+  const txt = shareText(title, rs[0]!, s.players[0]!, s.seed);
+  $('share').addEventListener('click', () => {
+    const done = () => { $('share').textContent = '複製好了，貼到 LINE 就可以'; };
+    const manual = () => { const ta = $<HTMLTextAreaElement>('shareTxt'); ta.value = txt; ta.hidden = false; ta.focus(); ta.select(); $('share').textContent = '請長按下面的文字複製'; };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done, manual); else manual();
+  });
+}
+/** 試玩回饋（12/08）：這一局的摘要＋3 題，朋友貼回 LINE */
+function shareText(title: string, r: ReturnType<typeof results>[number], p: Player, seed: string) {
+  const end = r.alive ? LAYER_NAME[r.layer] : `${Math.floor(r.deathAge ?? 0)} 歲倒下`;
+  const dream = r.dreamDoneAge !== undefined ? `${Math.floor(r.dreamDoneAge)} 歲圓夢` : `沒圓夢（${r.dreamMet}/${r.dreamTotal}）`;
+  return [
+    `【人生流試玩】${title}`,
+    `${r.job}｜夢想：${r.dream}，${dream}｜淨資產 ${f1(r.netWorth)} 萬｜${end}｜選了 ${r.decisions} 次卡`,
+    p.story.length ? `這一生：${p.story.map((b) => `${b.age} 歲${b.text}`).join('；')}` : '這一生：平平淡淡地走完了。',
+    `（局號 ${seed}）`,
+    '',
+    '① 有沒有卡住、看不懂、或畫面出錯的地方？在哪裡？',
+    '答：',
+    '② 用一句話說，你覺得這個遊戲在講什麼？',
+    '答：',
+    '③ 還想再玩一局嗎？（想／還好／不想）為什麼？',
+    '答：',
+  ].join('\n');
 }
 
 /* ---------- 主迴圈 ---------- */
