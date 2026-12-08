@@ -8,12 +8,17 @@
   text: 公司附近開了職能進修課，讀完有機會加薪。
   options:
     - label: 報名
+      after: 你每週兩個晚上去上課，筆記本寫滿了一半。
       cost:
         cash: 0.6
         energy: 2
       effects:
         - salaryPct:
             v: 0.05
+        - delay:
+            years: 2
+            text: 進修課結業了。新學的東西，你已經在工作上用了好幾次。
+            then: []
       tags:
         - career
     - label: 先不要
@@ -186,14 +191,14 @@
   tile: aware
   adapted: true
   title: 第一次公開分享
-  text: 你第一次在大家面前分享自己的經驗。
+  text: 公司讀書會請你上台講十分鐘。你講完，有三個人來要你的簡報。
   effects: []
   once: true
 - id: J24
   tile: aware
   adapted: true
   title: 收到好消息
-  text: 你做的東西收到了好評。
+  text: 你上個月交出去的企劃，客戶回信說：「這就是我們要的。」
   effects: []
 - id: J25
   tile: aware
@@ -207,7 +212,7 @@
   tile: aware
   adapted: true
   title: 作品收到肯定
-  text: 有人具體說出你的作品哪裡好。
+  text: 一位前輩把你的報告印出來，用紅筆圈了三個地方，旁邊寫：「這裡寫得好。」
   effects: []
 - id: J27
   tile: aware

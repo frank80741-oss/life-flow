@@ -13,10 +13,10 @@
   text: 常去的義大利麵館要裝修擴店，老闆問熟客要不要入股兩成。
   options:
     - label: 入股
-      cost: { cash: 40, energy: 5 }
+      cost: {cash: 40, energy: 5}
       effects:
-        - asset: { name: 義大利麵館股份, kind: business, value: 40, income: 0.35 }
-        - delay: { years: 3, text: 麵館上了美食節目，週末要排隊。年底老闆多發了一次分紅。, then: [ { cash: 8 } ] }
+        - asset: {name: 義大利麵館股份, kind: business, value: 40, income: 0.35}
+        - delay: {years: 3, text: 麵館上了美食節目，週末要排隊。年底老闆多發了一次分紅。, then: [{cash: 8}]}
       after: 開幕那天你帶朋友去捧場，主廚多送了一盤提拉米蘇。
       tags: [invest]
     - label: 繼續當客人就好
@@ -30,8 +30,8 @@
   text: 朋友在工業區租下一層樓，隔成小倉位出租給網拍賣家，想找人一起買下整層。
   options:
     - label: 一起買下整層
-      cost: { cash: 80, energy: 6 }
-      effects: [ { asset: { name: 迷你倉, kind: business, value: 200, income: 2.6, debt: { principal: 120, years: 7, rate: 0.04 } } } ]
+      cost: {cash: 80, energy: 6}
+      effects: [{asset: {name: 迷你倉, kind: business, value: 200, income: 2.6, debt: {principal: 120, years: 7, rate: 0.04}}}]
       after: 你們花了兩個週末，把一百多個鐵櫃一格一格編號。
       tags: [invest, leverage]
     - label: 不了
@@ -45,8 +45,8 @@
   text: 大學同學開了一間兒童程式補習班，招生滿了想開第二班，缺 30 萬。
   options:
     - label: 投資
-      cost: { cash: 30, energy: 5 }
-      effects: [ { asset: { name: 補習班股份, kind: business, value: 30, income: 0.28 } } ]
+      cost: {cash: 30, energy: 5}
+      effects: [{asset: {name: 補習班股份, kind: business, value: 30, income: 0.28}}, {delay: {years: 3, text: 補習班的學生參加程式比賽拿了獎，同學把獎狀拍下來傳給你。, then: []}}]
       after: 同學傳來一張照片：一群小學生圍著電腦，在教一隻小貓走迷宮。
       tags: [invest]
     - label: 祝他招生順利
@@ -60,12 +60,12 @@
   text: 前同事辭職開了一家迴轉壽司，開幕半年，想再找幾個小股東把廚房做大。
   options:
     - label: 投資
-      cost: { cash: 20, energy: 4 }
+      cost: {cash: 20, energy: 4}
       effects:
         - chance:
             p: 0.75
-            then: [ { asset: { name: 壽司店股份, kind: business, value: 20, income: 0.2 } } ]
-            else: [ { asset: { name: 壽司店股份, kind: business, value: 4, income: 0 } }, { delay: { years: 1, text: 壽司店撐不過第一個冬天，拉下了鐵門。, then: [ { energy: -1 } ] } } ]
+            then: [{asset: {name: 壽司店股份, kind: business, value: 20, income: 0.2}}]
+            else: [{asset: {name: 壽司店股份, kind: business, value: 4, income: 0}}, {delay: {years: 1, text: 壽司店撐不過第一個冬天，拉下了鐵門。, then: [{energy: -1}]}}]
       after: 前同事站在吧台後面捏壽司，比上班的時候開心多了。
       tags: [invest, risky]
     - label: 有空去吃就好
@@ -79,12 +79,12 @@
   text: 一間做排班系統的新創在找天使投資人。創辦人說，三年內要被大公司買走。
   options:
     - label: 投資
-      cost: { cash: 30, energy: 3 }
+      cost: {cash: 30, energy: 3}
       effects:
         - chance:
             p: 0.25
-            then: [ { asset: { name: 新創股份, kind: stock, value: 150, income: 0, vol: 0.5 } } ]
-            else: [ { asset: { name: 新創股份, kind: stock, value: 3, income: 0, vol: 0.5 } } ]
+            then: [{asset: {name: 新創股份, kind: stock, value: 150, income: 0, vol: 0.5}}]
+            else: [{asset: {name: 新創股份, kind: stock, value: 3, income: 0, vol: 0.5}}]
       after: 你簽完投資協議，拿到一張寫著你名字的股權證明。
       tags: [invest, risky]
     - label: 錢放在自己看得懂的地方
@@ -98,8 +98,8 @@
   text: 做 KTV 設備的朋友說，小吃店、民宿都在租點歌機，一台 8 萬，每月收租。
   options:
     - label: 買一台出租
-      cost: { cash: 8, energy: 3 }
-      effects: [ { asset: { name: 點歌機, kind: business, value: 8, income: 0.08 } } ]
+      cost: {cash: 8, energy: 3}
+      effects: [{asset: {name: 點歌機, kind: business, value: 8, income: 0.08}}]
       after: 第一台裝在一間熱炒店，老闆說晚上十點以後最搶手。
       tags: [invest]
     - label: 不了
@@ -113,10 +113,10 @@
   text: 夜市旁的夾娃娃店還有兩個空位，台主說一台 6 萬，自己補娃娃、自己收錢。
   options:
     - label: 租一台
-      cost: { cash: 6, energy: 3 }
+      cost: {cash: 6, energy: 3}
       effects:
-        - asset: { name: 夾娃娃機台, kind: business, value: 6, income: 0.06 }
-        - delay: { years: 2, text: 附近一口氣開了三家夾娃娃店，你的機台冷清了不少。, then: [ { cash: -1 } ] }
+        - asset: {name: 夾娃娃機台, kind: business, value: 6, income: 0.06}
+        - delay: {years: 2, text: 附近一口氣開了三家夾娃娃店，你的機台冷清了不少。, then: [{cash: -1}]}
       after: 你每週去補一次娃娃，順便看誰夾得最久。
       tags: [invest]
     - label: 不了
@@ -130,8 +130,8 @@
   text: 做機械的親戚說，中小工廠想自動化但買不起手臂，租給他們比賣還好賺。
   options:
     - label: 投資設備
-      cost: { cash: 100, energy: 6 }
-      effects: [ { asset: { name: 設備租賃, kind: business, value: 300, income: 3.9, debt: { principal: 200, years: 7, rate: 0.04 } } } ]
+      cost: {cash: 100, energy: 6}
+      effects: [{asset: {name: 設備租賃, kind: business, value: 300, income: 3.9, debt: {principal: 200, years: 7, rate: 0.04}}}]
       after: 第一台機械手臂裝進一間螺絲工廠，老闆看著它動了一下午。
       tags: [invest, leverage]
     - label: 不熟的行業不碰
@@ -146,8 +146,8 @@
   text: 一間開了十年的美容院要頂讓分店，設備、客人、兩位設計師都留下，要有人每天顧。
   options:
     - label: 頂下來，自己顧
-      cost: { cash: 150, energy: 12 }
-      effects: [ { asset: { name: 美容院分店, kind: business, value: 400, income: 6, workload: 2, debt: { principal: 250, years: 7, rate: 0.05 } } } ]
+      cost: {cash: 150, energy: 12}
+      effects: [{asset: {name: 美容院分店, kind: business, value: 400, income: 6, workload: 2, debt: {principal: 250, years: 7, rate: 0.05}}}]
       after: 交接那天，老客人一個一個來問：「以後是你當老闆喔？」
       tags: [invest, leverage]
     - label: 不了
@@ -162,8 +162,8 @@
   text: 省道旁的自助洗車場老闆要退休，問有沒有人接手。週末下午最忙。
   options:
     - label: 接手，自己顧
-      cost: { cash: 60, energy: 10 }
-      effects: [ { asset: { name: 自助洗車場, kind: business, value: 120, income: 1.9, workload: 1, debt: { principal: 60, years: 7, rate: 0.05 } } } ]
+      cost: {cash: 60, energy: 10}
+      effects: [{asset: {name: 自助洗車場, kind: business, value: 120, income: 1.9, workload: 1, debt: {principal: 60, years: 7, rate: 0.05}}}]
       after: 第一個週末，你在洗車場待了十個小時，回家才發現鞋子全濕了。
       tags: [invest, leverage]
     - label: 不了
@@ -177,12 +177,12 @@
   text: 調酒師朋友要開一間只有十個座位的小酒館，想找兩個合夥人。
   options:
     - label: 合夥
-      cost: { cash: 25, energy: 6 }
+      cost: {cash: 25, energy: 6}
       effects:
         - chance:
             p: 0.6
-            then: [ { asset: { name: 小酒館股份, kind: business, value: 25, income: 0.35 } } ]
-            else: [ { asset: { name: 小酒館股份, kind: business, value: 3, income: 0 } }, { delay: { years: 1, text: 小酒館的房東收回店面，酒館收了。朋友說會再找地方。, then: [ { energy: -1 } ] } } ]
+            then: [{asset: {name: 小酒館股份, kind: business, value: 25, income: 0.35}}]
+            else: [{asset: {name: 小酒館股份, kind: business, value: 3, income: 0}}, {delay: {years: 1, text: 小酒館的房東收回店面，酒館收了。朋友說會再找地方。, then: [{energy: -1}]}}]
       after: 試營運那晚，朋友調了一杯以你命名的酒。
       tags: [invest, risky]
     - label: 去喝就好
@@ -196,8 +196,8 @@
   text: 表姊加盟了一間雙語幼兒園，教室裝潢還差一筆，問家人要不要入股。
   options:
     - label: 入股
-      cost: { cash: 50, energy: 5 }
-      effects: [ { asset: { name: 幼兒園股份, kind: business, value: 50, income: 0.38 } } ]
+      cost: {cash: 50, energy: 5}
+      effects: [{asset: {name: 幼兒園股份, kind: business, value: 50, income: 0.38}}]
       after: 開學那天，表姊傳來一段影片：三十個小朋友一起唱早安歌。
       tags: [invest]
     - label: 不了
@@ -211,8 +211,8 @@
   text: 一家共享充電站公司在招機台主，一台 5 萬，放在飲料店門口，借一次收一次錢。
   options:
     - label: 買一台
-      cost: { cash: 5, energy: 2 }
-      effects: [ { asset: { name: 共享充電站, kind: business, value: 5, income: 0.04 } } ]
+      cost: {cash: 5, energy: 2}
+      effects: [{asset: {name: 共享充電站, kind: business, value: 5, income: 0.04}}, {delay: {years: 2, text: 你在捷運上看到有人拿著你們家的行動電源，一邊走一邊講電話。, then: []}}]
       after: 機台裝好的第一天，你在對面偷看了十分鐘，有人借走了一顆。
       tags: [invest]
     - label: 不了
@@ -227,8 +227,8 @@
   text: 老字號豆花在開放加盟，總部教熬糖水、配料，店要自己顧。
   options:
     - label: 加盟，自己顧
-      cost: { cash: 60, energy: 10 }
-      effects: [ { asset: { name: 豆花店, kind: business, value: 60, income: 0.8, workload: 1 } } ]
+      cost: {cash: 60, energy: 10}
+      effects: [{asset: {name: 豆花店, kind: business, value: 60, income: 0.8, workload: 1}}]
       after: 開店第一天賣出一百多碗，你的手腕痠到晚上拿不起筷子。
       tags: [invest]
     - label: 不了
@@ -242,8 +242,8 @@
   text: 高中同學當了十年黑手，要開自己的保養廠，還缺一位出資的合夥人。
   options:
     - label: 合夥
-      cost: { cash: 50, energy: 6 }
-      effects: [ { asset: { name: 保養廠股份, kind: business, value: 50, income: 0.45 } } ]
+      cost: {cash: 50, energy: 6}
+      effects: [{asset: {name: 保養廠股份, kind: business, value: 50, income: 0.45}}, {delay: {years: 2, text: 同學的保養廠請了第一位學徒，第一天就把扳手掉進引擎室。, then: []}}]
       after: 開幕那天，同學把一支扳手掛在牆上，說那是他學徒時期的第一支。
       tags: [invest]
     - label: 不了
@@ -257,8 +257,8 @@
   text: 新社區一樓的店面空了半年，管委會說住戶最想要自助洗衣。機器一次買齊，平常只要有人來收錢、清濾網。
   options:
     - label: 開店
-      cost: { cash: 35, energy: 4 }
-      effects: [ { asset: { name: 自助洗衣店, kind: business, value: 35, income: 0.28 } } ]
+      cost: {cash: 35, energy: 4}
+      effects: [{asset: {name: 自助洗衣店, kind: business, value: 35, income: 0.28}}, {delay: {years: 2, text: 洗衣店的長椅上多了一本留言簿，寫滿了住戶的塗鴉和謝謝。, then: []}}]
       after: 你在店裡放了一張長椅和幾本漫畫，晚上常有人坐著等衣服。
       tags: [invest]
     - label: 不了
@@ -272,12 +272,12 @@
   text: 兩個做社群的朋友接案接到做不完，想開一間小工作室，找你出一點錢當股東。
   options:
     - label: 入股
-      cost: { cash: 15, energy: 4 }
+      cost: {cash: 15, energy: 4}
       effects:
         - chance:
             p: 0.7
-            then: [ { asset: { name: 工作室股份, kind: business, value: 15, income: 0.17 } } ]
-            else: [ { asset: { name: 工作室股份, kind: business, value: 2, income: 0 } } ]
+            then: [{asset: {name: 工作室股份, kind: business, value: 15, income: 0.17}}]
+            else: [{asset: {name: 工作室股份, kind: business, value: 2, income: 0}}]
       after: 工作室的第一個大客戶，是一家你常去的早餐店。
       tags: [invest, risky]
     - label: 不了
@@ -291,8 +291,8 @@
   text: 攝影師朋友在老街租了一棟兩層樓，要開婚紗攝影工作室，想找人一起出資。
   options:
     - label: 投資
-      cost: { cash: 40, energy: 6 }
-      effects: [ { asset: { name: 婚紗工作室股份, kind: business, value: 40, income: 0.32 } } ]
+      cost: {cash: 40, energy: 6}
+      effects: [{asset: {name: 婚紗工作室股份, kind: business, value: 40, income: 0.32}}, {delay: {years: 3, text: 工作室拍的第一對新人，抱著寶寶回來拍全家福。, then: []}}]
       after: 工作室拍的第一對新人，把照片做成一整面牆送給他們。
       tags: [invest]
     - label: 不了
@@ -306,8 +306,8 @@
   text: 你常去的 24 小時健身房要開新分店，對會員開放認股。
   options:
     - label: 認股
-      cost: { cash: 60, energy: 5 }
-      effects: [ { asset: { name: 健身房股份, kind: business, value: 60, income: 0.45 } } ]
+      cost: {cash: 60, energy: 5}
+      effects: [{asset: {name: 健身房股份, kind: business, value: 60, income: 0.45}}, {delay: {years: 2, text: 你在健身房被教練認出來：「股東今天練背喔？」, then: []}}]
       after: 新分店開幕，教練在門口發蛋白飲，說股東可以多拿一瓶。
       tags: [invest]
     - label: 繼續當會員就好
@@ -322,8 +322,8 @@
   text: 一間只做外送的便當廚房要頂讓，沒有座位，訂單都從手機來，要有人每天備料。
   options:
     - label: 接手，自己顧
-      cost: { cash: 25, energy: 10 }
-      effects: [ { asset: { name: 外送廚房, kind: business, value: 25, income: 0.45, workload: 1 } } ]
+      cost: {cash: 25, energy: 10}
+      effects: [{asset: {name: 外送廚房, kind: business, value: 25, income: 0.45, workload: 1}}]
       after: 中午十一點半，手機的接單聲一直響，你一邊炒菜一邊數單。
       tags: [invest]
     - label: 不了
@@ -337,8 +337,8 @@
   text: 公司樓下的管理員說，大樓大廳可以放一台現磨咖啡機，你買機器、他幫忙顧。
   options:
     - label: 放一台
-      cost: { cash: 12, energy: 2 }
-      effects: [ { asset: { name: 大樓咖啡機, kind: business, value: 12, income: 0.09 } } ]
+      cost: {cash: 12, energy: 2}
+      effects: [{asset: {name: 大樓咖啡機, kind: business, value: 12, income: 0.09}}, {delay: {years: 2, text: 大樓管理員說，咖啡機前面已經變成大家早上交換八卦的地方。, then: []}}]
       after: 早上八點半，咖啡機前排了一小排人，有幾個是你的同事。
       tags: [invest]
     - label: 不了
@@ -353,8 +353,8 @@
   text: 會做美甲的朋友想開工作室，問你要不要一起出資，平常幫忙排預約、顧店。
   options:
     - label: 出資，一起顧
-      cost: { cash: 15, energy: 8 }
-      effects: [ { asset: { name: 美甲工作室, kind: business, value: 15, income: 0.25, workload: 1 } } ]
+      cost: {cash: 15, energy: 8}
+      effects: [{asset: {name: 美甲工作室, kind: business, value: 15, income: 0.25, workload: 1}}]
       after: 你學會了用預約系統，也記住了每位熟客喜歡的顏色。
       tags: [invest]
     - label: 不了
@@ -368,12 +368,12 @@
   text: 在日本念書的朋友想做零食、雜貨進口，第一批貨要先付訂金。
   options:
     - label: 投資
-      cost: { cash: 30, energy: 6 }
+      cost: {cash: 30, energy: 6}
       effects:
         - chance:
             p: 0.5
-            then: [ { asset: { name: 進口雜貨股份, kind: business, value: 30, income: 0.45 } } ]
-            else: [ { asset: { name: 進口雜貨股份, kind: business, value: 10, income: 0 } }, { delay: { years: 1, text: 進口雜貨的第二批貨卡在海關三個月，朋友決定先停下來。, then: [ { energy: -1 } ] } } ]
+            then: [{asset: {name: 進口雜貨股份, kind: business, value: 30, income: 0.45}}]
+            else: [{asset: {name: 進口雜貨股份, kind: business, value: 10, income: 0}}, {delay: {years: 1, text: 進口雜貨的第二批貨卡在海關三個月，朋友決定先停下來。, then: [{energy: -1}]}}]
       after: 第一批貨到了，你家客廳堆滿了紙箱。
       tags: [invest, risky]
     - label: 不了
@@ -387,8 +387,8 @@
   text: 在醫院當護理師的朋友要開托嬰中心，人力、證照都備好了，還缺開辦的錢。
   options:
     - label: 入股
-      cost: { cash: 40, energy: 4 }
-      effects: [ { asset: { name: 托嬰中心股份, kind: business, value: 40, income: 0.3 } } ]
+      cost: {cash: 40, energy: 4}
+      effects: [{asset: {name: 托嬰中心股份, kind: business, value: 40, income: 0.3}}, {delay: {years: 3, text: 托嬰中心的第一對雙胞胎畢業了，上了隔壁的幼兒園。, then: []}}]
       after: 托嬰中心開幕那天，第一個來報名的是一對雙胞胎。
       tags: [invest]
     - label: 不了
@@ -403,10 +403,10 @@
   text: 連鎖便利商店在招加盟主，總部選好點、教你開店。二十四小時不打烊，班要自己排。
   options:
     - label: 加盟，自己顧
-      cost: { cash: 200, energy: 14 }
+      cost: {cash: 200, energy: 14}
       effects:
-        - asset: { name: 便利商店, kind: business, value: 300, income: 3.2, workload: 2, debt: { principal: 100, years: 7, rate: 0.05 } }
-        - delay: { years: 2, text: 大夜班的店員又離職了，這個月你自己顧了九個大夜。, then: [ { energy: -2 } ] }
+        - asset: {name: 便利商店, kind: business, value: 300, income: 3.2, workload: 2, debt: {principal: 100, years: 7, rate: 0.05}}
+        - delay: {years: 2, text: 大夜班的店員又離職了，這個月你自己顧了九個大夜。, then: [{energy: -2}]}
       after: 開店第一天，你在收銀台後面站到凌晨兩點。
       tags: [invest, leverage]
     - label: 不了
@@ -420,10 +420,10 @@
   text: 朋友在海邊租了一塊地做露營區，帳篷、炊具都備好，想找股東一起做。
   options:
     - label: 投資
-      cost: { cash: 50, energy: 6 }
+      cost: {cash: 50, energy: 6}
       effects:
-        - asset: { name: 露營區股份, kind: business, value: 50, income: 0.35 }
-        - delay: { years: 2, text: 露營區的週末訂位已經排到三個月後，朋友說要再加十個營位。, then: [ { cash: 6 } ] }
+        - asset: {name: 露營區股份, kind: business, value: 50, income: 0.35}
+        - delay: {years: 2, text: 露營區的週末訂位已經排到三個月後，朋友說要再加十個營位。, then: [{cash: 6}]}
       after: 你們在營地辦了第一場營火晚會，烤棉花糖烤到半夜。
       tags: [invest]
     - label: 不了
@@ -437,8 +437,8 @@
   text: 你最愛的麻辣鍋要開第三家分店，老闆在店裡貼了招募股東的公告。
   options:
     - label: 入股
-      cost: { cash: 30, energy: 4 }
-      effects: [ { asset: { name: 火鍋店股份, kind: business, value: 30, income: 0.27 } } ]
+      cost: {cash: 30, energy: 4}
+      effects: [{asset: {name: 火鍋店股份, kind: business, value: 30, income: 0.27}}, {delay: {years: 2, text: 你帶朋友去吃火鍋，老闆認出你，偷偷多加了一盤鴨血。, then: []}}]
       after: 分店開幕，老闆送了你一張「股東專用」的鴨血吃到飽卡。
       tags: [invest]
     - label: 不了
@@ -453,8 +453,8 @@
   text: 社區口那間超市的老闆要移民，整間店連貨帶員工一起頂讓，每天要有人盯進貨。
   options:
     - label: 頂下來，自己顧
-      cost: { cash: 120, energy: 12 }
-      effects: [ { asset: { name: 社區超市, kind: business, value: 250, income: 3.3, workload: 2, debt: { principal: 130, years: 7, rate: 0.05 } } } ]
+      cost: {cash: 120, energy: 12}
+      effects: [{asset: {name: 社區超市, kind: business, value: 250, income: 3.3, workload: 2, debt: {principal: 130, years: 7, rate: 0.05}}}]
       after: 你學會了每天早上六點點貨，也記得哪位阿姨只買某個牌子的醬油。
       tags: [invest, leverage]
     - label: 不了
@@ -468,8 +468,8 @@
   text: 火車站前的商務旅館要整修，老闆找了幾個小股東，每年按住房率分紅。
   options:
     - label: 入股
-      cost: { cash: 80, energy: 5 }
-      effects: [ { asset: { name: 旅館股份, kind: business, value: 80, income: 0.5 } } ]
+      cost: {cash: 80, energy: 5}
+      effects: [{asset: {name: 旅館股份, kind: business, value: 80, income: 0.5}}]
       after: 整修好的房間，枕頭旁邊多了一張手寫的歡迎卡。
       tags: [invest]
     - label: 不了
@@ -483,8 +483,8 @@
   text: 當社工的朋友要在社區開一間日照中心，白天陪附近的阿公阿嬤做運動、吃午餐，傍晚家人再來接。
   options:
     - label: 入股
-      cost: { cash: 40, energy: 5 }
-      effects: [ { asset: { name: 日照中心股份, kind: business, value: 40, income: 0.3 } } ]
+      cost: {cash: 40, energy: 5}
+      effects: [{asset: {name: 日照中心股份, kind: business, value: 40, income: 0.3}}, {delay: {years: 2, text: 日照中心的候補名單越排越長。阿嬤們說，這裡比家裡熱鬧。, then: []}}]
       after: 開幕那天，一位阿公在中心裡下了一下午的象棋，回家前說明天還要來。
       tags: [invest]
     - label: 不了

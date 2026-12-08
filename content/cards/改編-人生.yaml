@@ -16,9 +16,13 @@
             v: -0.15
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 婚禮上，對方用主持節目的口吻介紹你出場，全場笑成一片。
       story: 和一位廣播主持人結婚
     - label: 還沒準備好
       tags:
@@ -43,9 +47,13 @@
             v: -0.3
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 喜餅是對方自己烤的，每一盒都多放了一顆你最愛的菠蘿。
       story: 和一位麵包師傅結婚
     - label: 還沒準備好
       tags:
@@ -70,9 +78,13 @@
             v: -0.2
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 對方剛下大夜班就來試婚紗，在鏡子前打了一個大哈欠，你們笑了好久。
       story: 和一位護理師結婚
     - label: 還沒準備好
       tags:
@@ -97,9 +109,13 @@
             v: -0.2
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 蜜月行程是對方排的，連哪個登機門離咖啡店最近都知道。
       story: 和一位空服員結婚
     - label: 還沒準備好
       tags:
@@ -124,9 +140,13 @@
             v: -1
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 對方把婚禮預算做成一張表，最後一欄寫著：「剩下的錢，拿去吃好一點的。」
       story: 和一位會計師結婚
     - label: 還沒準備好
       tags:
@@ -139,8 +159,8 @@
 - id: Y06
   tile: life
   adapted: true
-  title: 剛退伍的鄰居問你要不要結婚
-  text: 朋友介紹你認識一位剛退伍的鄰居，交往一陣子了。對方問你：「我們結婚好不好？」
+  title: 物理治療師問你要不要結婚
+  text: 朋友介紹你認識一位物理治療師，交往一陣子了。對方問你：「我們結婚好不好？」
   options:
     - label: 結婚
       cost:
@@ -151,10 +171,14 @@
             v: -0.45
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
-      story: 和一位剛退伍的鄰居結婚
+      after: 婚禮前一晚，對方幫你按了按緊繃的肩膀：「明天要站一整天喔。」
+      story: 和一位物理治療師結婚
     - label: 還沒準備好
       tags:
         - pass
@@ -178,9 +202,13 @@
             v: -0.45
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 婚禮的回禮，是一包對方自己烘的咖啡豆，袋子上貼著你們兩個的名字。
       story: 和一位咖啡店店長結婚
     - label: 還沒準備好
       tags:
@@ -205,9 +233,13 @@
             v: -0.3
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 對方以前教過的學生組了樂團，在婚禮上唱了一首走音的情歌。
       story: 和一位國中老師結婚
     - label: 還沒準備好
       tags:
@@ -232,9 +264,13 @@
             v: -0.55
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 婚後第一個週末，對方把你們兩個的存摺攤在桌上：「我們一起規劃。」
       story: 和一位銀行理專結婚
     - label: 還沒準備好
       tags:
@@ -259,9 +295,13 @@
             v: -0.4
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 喜帖是對方畫的，畫裡的你們牽著一隻還沒養的狗。
       story: 和一位插畫家結婚
     - label: 還沒準備好
       tags:
@@ -286,9 +326,13 @@
             v: -1
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 對方的同事穿著制服排成兩排，舉起水帶替你們搭了一道拱門。
       story: 和一位消防員結婚
     - label: 還沒準備好
       tags:
@@ -313,9 +357,13 @@
             v: -0.9
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 對方寫了一個小網站放你們的照片，賓客掃一下桌上的條碼就看得到。
       story: 和一位軟體工程師結婚
     - label: 還沒準備好
       tags:
@@ -340,9 +388,13 @@
             v: -0.6
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 新家的每一面牆，對方都先問過你想要什麼顏色。
       story: 和一位室內設計師結婚
     - label: 還沒準備好
       tags:
@@ -367,9 +419,13 @@
             v: -0.6
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 喜宴的最後一道甜點，是你們第一次約會時吃的那一道。
       story: 和一位餐廳主廚結婚
     - label: 還沒準備好
       tags:
@@ -394,9 +450,13 @@
             v: -0.3
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 你們去戶政事務所登記，承辦人笑著幫你們拍了第一張合照。
       story: 和一位公務員結婚
     - label: 還沒準備好
       tags:
@@ -421,9 +481,13 @@
             v: -0.7
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 對方把你們認識的經過寫成一篇小短文，印在喜帖的背面。
       story: 和一位記者結婚
     - label: 還沒準備好
       tags:
@@ -448,9 +512,13 @@
             v: -0.7
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 婚禮當天早上，對方先幫你把頭髮整理好，才去弄自己的。
       story: 和一位美髮師結婚
     - label: 還沒準備好
       tags:
@@ -475,9 +543,13 @@
             v: -0.5
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 蜜月的行李裡，對方塞了一整包暈車藥、腸胃藥，和一張寫著「愛你」的便條。
       story: 和一位藥師結婚
     - label: 還沒準備好
       tags:
@@ -502,9 +574,13 @@
             v: 0
         - energy: 3
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 婚禮前三個月，對方每天早上拉你去河堤跑步。
       story: 和一位健身教練結婚
     - label: 還沒準備好
       tags:
@@ -529,9 +605,13 @@
             v: -0.7
         - energy: 2
         - flag: married
+        - delay:
+            years: 10
+            text: 結婚十週年。你們回到當年請客的餐廳，點了同一桌菜。
+            then: []
       tags:
         - fun
-      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      after: 婚禮上來了好多對方幫過的家庭，一個小朋友送了你們一張手畫的卡片。
       story: 和一位社工結婚
     - label: 還沒準備好
       tags:
@@ -545,7 +625,7 @@
   tile: life
   adapted: true
   title: 生小孩
-  text: 你們聊到要不要有孩子。
+  text: 週末晚上，你們窩在沙發上，聊到要不要有一個孩子。
   options:
     - label: 生一個
       cost:
@@ -563,6 +643,7 @@
       tags:
         - fun
       after: 凌晨三點，你抱著哭個不停的孩子在客廳來回走。
+      story: 孩子出生
     - label: 先不要
       tags:
         - pass

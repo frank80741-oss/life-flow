@@ -22,6 +22,7 @@ energy:
   restDie: 6                  # 休假擲一顆骰
 
 money:
+  livingGrowth: 0.006   # 12/08：每年生活費 +0.6%（物價、生活水準），把「進過天堂」從 73% 壓回 50–70
   emergencyLoanRate: 0.10     # 現金不夠付，自動借的信貸年利率
   emergencyLoanYears: 5
   sellRatio: 0.9              # 隨時可賣，市值打 9 折

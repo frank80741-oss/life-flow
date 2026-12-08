@@ -703,7 +703,10 @@ function settle(s: GameState, A: number) {
       const b = snap(s, p);
       applyEffects(s, p, d.then, d.cause);
       const delta = diff(s, p, b);
-      if (d.text || moved(delta)) emit(s, { kind: 'echo', age: A, pid: p.id, cause: d.cause, text: d.text, delta });
+      // 同一句回響一生只講一次（同一張卡抽到兩次時，第二次只結算數字）
+      const said = !!d.text && s.log.some((e) => e.kind === 'echo' && e.pid === p.id && e.text === d.text);
+      const text = said ? undefined : d.text;
+      if (text || moved(delta)) emit(s, { kind: 'echo', age: A, pid: p.id, cause: d.cause, text, delta });
     }
     if (A >= cfg.retire.age && !p.retired) {
       p.retired = true;

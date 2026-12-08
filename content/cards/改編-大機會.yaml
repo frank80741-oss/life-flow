@@ -118,6 +118,10 @@
         energy: -12
       effects:
         - flag: g05-done
+        - delay:
+            years: 2
+            text: 你還保持著早睡早起的習慣，鬧鐘已經很久沒響過了。
+            then: []
       after: 第一週你一直想看手機，第三週開始，你會在日出前自己醒來。
       tags:
         - fun
@@ -216,6 +220,10 @@
         energy: -15
       effects:
         - flag: g09-done
+        - delay:
+            years: 4
+            text: 你翻到當年朝聖路上的照片，想起那時候腳底的水泡，笑了出來。
+            then: []
       after: 走到第三十天，你在終點的廣場坐了一整個下午。
       tags:
         - fun
@@ -293,6 +301,10 @@
         energy: -10
       effects:
         - flag: g12-done
+        - delay:
+            years: 3
+            text: 你收到一張明信片，是那位阿公的孫女寄來的：阿公說他還記得你。
+            then: []
       after: 最後一天，一位阿公拉著你的手說：「明年還要來喔。」
       tags:
         - fun
@@ -382,6 +394,10 @@
         energy: -10
       effects:
         - flag: g16-done
+        - delay:
+            years: 3
+            text: 公園裡多了幾個年輕人跟著打太極，老師要你帶他們暖身。
+            then: []
       after: 一年後的某個早上，你發現自己的肩膀不痠了。
       tags:
         - fun

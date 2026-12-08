@@ -8,8 +8,8 @@
   text: 讀兩年，週末和晚上上課。主管說讀完有機會調薪。
   options:
     - label: 報名（學費 30 萬）
-      cost: { cash: 30, energy: 4 }
-      effects: [ { load: { v: 1, years: 2 } }, { delay: { years: 2, text: 兩年的週末都在上課，終於畢業了。主管兌現承諾，幫你調了薪水。, then: [ { salaryPct: { v: 0.1 } } ] } } ]
+      cost: {cash: 30, energy: 4}
+      effects: [{load: {v: 1, years: 2}}, {delay: {years: 2, text: 兩年的週末都在上課，終於畢業了。主管兌現承諾，幫你調了薪水。, then: [{salaryPct: {v: 0.1}}]}}]
       after: 第一堂課下課已經十點，你在捷運上睡著了。
       story: 報名在職專班
       tags: [career]
@@ -23,8 +23,8 @@
   title: 主管問你要不要升遷
   text: 薪水多 15%，但要帶人，責任和加班都會變多。
   options:
-    - label: 接下來
-      effects: [ { salaryPct: { v: 0.15 } }, { load: { v: 1 } } ]
+    - label: 接下升遷
+      effects: [{salaryPct: {v: 0.15}}, {load: {v: 1}}]
       after: 你搬到靠窗的位子，桌上多了一疊要簽的單子。
       story: 升上主管
       tags: [career]
@@ -38,12 +38,13 @@
   text: 你們最近常一起吃午餐。他說：「展快結束了，要不要一起去？」
   options:
     - label: 赴約
-      cost: { cash: 1 }
-      effects: [ { energy: 2 } ]
+      cost: {cash: 1}
+      effects: [{energy: 2}, {delay: {years: 3, text: 那位一起看展的同事，後來成了你週末最常約的人。, then: []}}]
       after: 看完展你們在河堤走了一段，好久沒有這麼輕鬆。
       tags: [fun]
     - label: 週末想加班趕進度
-      effects: [ { cash: 2 }, { energy: -1 } ]
+      after: 你在辦公室把進度趕完了。晚上滑手機，看到他上傳了展覽的照片。
+      effects: [{cash: 2}, {energy: -1}, {delay: {years: 2, text: 那次之後，他再也沒有約過你。你們在茶水間遇到，只點個頭。, then: []}}]
       tags: [career]
 
 - id: L04
@@ -54,7 +55,7 @@
   text: 新公司薪水多兩成，但要重新建立人脈，前一年會很累。
   options:
     - label: 跳槽
-      effects: [ { salaryPct: { v: 0.2 } }, { energy: -4 }, { load: { v: 1, years: 1 } }, { flag: newJob }, { delay: { years: 1, text: 在新公司撐過第一年，同事開始找你商量事情了。, then: [ { energy: 1 } ] } } ]
+      effects: [{salaryPct: {v: 0.2}}, {energy: -4}, {load: {v: 1, years: 1}}, {flag: newJob}, {delay: {years: 1, text: 在新公司撐過第一年，同事開始找你商量事情了。, then: [{energy: 1}]}}]
       after: 新公司的第一週，你連廁所在哪都要問人。
       story: 跳槽到新公司
       tags: [career]
@@ -69,10 +70,10 @@
   text: 三房兩廳，離家人近。自備兩成，房貸 30 年，從此不用付房租。
   options:
     - label: 買下來（自備 300 萬）
-      cost: { cash: 300, energy: 2 }
+      cost: {cash: 300, energy: 2}
       effects:
-        - asset: { name: 自住三房, kind: home, value: 1500, income: 0, debt: { principal: 1200, years: 30, rate: 0.021 } }
-        - living: { v: -1.2 }
+        - asset: {name: 自住三房, kind: home, value: 1500, income: 0, debt: {principal: 1200, years: 30, rate: 0.021}}
+        - living: {v: -1.2}
       after: 交屋那天，你在空蕩蕩的客廳坐了很久。
       tags: [leverage, safe]
     - label: 繼續租
@@ -81,17 +82,17 @@
 - id: L06
   tile: life
   ages: [40, 62]
-  weight: heavy   # 人生大事：畫面變暗、停頓、震動
+  weight: heavy # 人生大事：畫面變暗、停頓、震動
   title: 爸媽住院了
   text: 醫生說要觀察一陣子。你要自己顧，還是請看護？
   options:
     - label: 請假自己照顧
-      effects: [ { energy: -5 }, { cash: -5 } ]
+      effects: [{energy: -5}, {cash: -5}, {delay: {years: 2, text: 爸媽身體好多了，現在每個禮拜都打電話來問你吃飽沒。, then: []}}]
       after: 你在病床邊的摺疊椅睡了兩個禮拜。出院那天，爸媽說：「辛苦你了。」
       story: 請假照顧住院的爸媽
       tags: [care]
     - label: 請看護
-      effects: [ { cash: -40 }, { energy: -1 } ]
+      effects: [{cash: -40}, {energy: -1}, {delay: {years: 2, text: 爸媽出院後還常提起那位看護，說她比你還會唸人。, then: []}}]
       after: 看護很細心。你下班就去醫院，陪他們吃晚餐。
       tags: [safe]
 
@@ -101,7 +102,7 @@
   text: 朋友說他去了以後睡得比較好。每個月要多一筆會費。
   options:
     - label: 加入（每月 2,000 元）
-      effects: [ { living: { v: 0.2 } }, { load: { v: -1 } }, { delay: { years: 1, text: 練了一年，爬樓梯不會喘了，晚上也睡得比較沉。, then: [ { energy: 1 } ] } } ]
+      effects: [{living: {v: 0.2}}, {load: {v: -1}}, {delay: {years: 1, text: 練了一年，爬樓梯不會喘了，晚上也睡得比較沉。, then: [{energy: 1}]}}]
       after: 第一天練完腿，隔天下樓梯得扶著牆。
       tags: [safe]
     - label: 改天再說
@@ -115,27 +116,29 @@
   text: 業務說換新車可以零頭款，分五年付。
   options:
     - label: 換新車（貸 80 萬）
-      effects: [ { asset: { name: 新車, kind: car, value: 80, income: 0, debt: { principal: 80, years: 5, rate: 0.035 } } } ]
+      effects: [{asset: {name: 新車, kind: car, value: 80, income: 0, debt: {principal: 80, years: 5, rate: 0.035}}}]
       after: 新車的味道還在。每個月的車貸，從下個月開始扣。
       story: 換了一台新車
       tags: [fun, leverage]
     - label: 修一修繼續開
-      effects: [ { cash: -3 } ]
+      after: 師傅換了兩個零件，拍拍引擎蓋說：「還可以再撐幾年。」
+      effects: [{cash: -3}, {delay: {years: 3, text: 老車又撐了三年，里程表跳過了二十萬公里。, then: []}}]
       tags: [safe]
 
 - id: L09
   tile: life
-  ages: [22, 40]   # 12/04：故事時間線出現「62 歲當伴郎伴娘」
+  ages: [22, 40] # 12/04：故事時間線出現「62 歲當伴郎伴娘」
   title: 好朋友要結婚，請你當伴郎伴娘
   text: 要準備紅包、禮服，還要幫忙一整天。
   options:
     - label: 好啊，全力幫忙
-      effects: [ { cash: -2 }, { energy: -1 }, { flag: goodFriend } ]
+      effects: [{cash: -2}, {energy: -1}, {flag: goodFriend}, {delay: {years: 2, text: 朋友的孩子滿月，他打電話來：「要不要當孩子的乾爹乾媽？」, then: []}}]
       after: 婚禮上他致詞時提到你，說你是他最信任的朋友。
       story: 當了好朋友的伴郎伴娘
       tags: [fun]
     - label: 包紅包就好
-      effects: [ { cash: -1 } ]
+      after: 你包了紅包坐在賓客席，看著台上的朋友笑得很開心。
+      effects: [{cash: -1}, {delay: {years: 3, text: 你們後來比較少聯絡了，偶爾在社群上按個讚。, then: []}}]
       tags: [safe]
 
 # ---------- 休息／年終 ----------
@@ -149,10 +152,12 @@
   text: 可以請幾天假充電，也可以接著衝、拿一筆獎金。
   options:
     - label: 休假（擲骰加精力）
-      effects: [ { restRoll: true } ]
+      after: 你關掉工作群組的通知，睡到自然醒，下午去河堤騎了一圈腳踏車。
+      effects: [{restRoll: true}]
       tags: [rest]
     - label: 衝刺拿獎金（+1.5 個月薪水、精力 −2）
-      effects: [ { bonus: true } ]
+      after: 你又接了一個案子。獎金入帳那天，你累到連晚餐都懶得點。
+      effects: [{bonus: true}]
       tags: [bonus]
 
 - id: R02
@@ -162,10 +167,12 @@
   text: 熬了好幾個晚上，系統終於上線。主管說這陣子辛苦了，你可以先休幾天，也可以趁勢再拚一波。
   options:
     - label: 休假（擲骰加精力）
-      effects: [ { restRoll: true } ]
+      after: 你把筆電留在辦公室，跟家人去山上住了兩晚，手機一格訊號都沒有。
+      effects: [{restRoll: true}]
       tags: [rest]
     - label: 再拚一波拿獎金（+1.5 個月薪水、精力 −2）
-      effects: [ { bonus: true } ]
+      after: 你繼續留在公司修問題，凌晨的辦公室只剩冷氣的聲音。
+      effects: [{bonus: true}]
       tags: [bonus]
 
 - id: R03
@@ -175,10 +182,12 @@
   text: 最忙的一季總算過去，辦公室安靜下來。
   options:
     - label: 排幾天假出去走走（擲骰加精力）
-      effects: [ { restRoll: true } ]
+      after: 你搭火車去了沒去過的海邊小鎮，在防波堤上看了一下午的浪。
+      effects: [{restRoll: true}]
       tags: [rest]
     - label: 接下額外的工作拿獎金（+1.5 個月薪水、精力 −2）
-      effects: [ { bonus: true } ]
+      after: 你把同事做不完的報表接過來，週末的咖啡一杯接一杯。
+      effects: [{bonus: true}]
       tags: [bonus]
 
 - id: R04
@@ -188,10 +197,12 @@
   text: 年度考核結果出來了，主管問你下一季想怎麼安排。
   options:
     - label: 先充電（擲骰加精力）
-      effects: [ { restRoll: true } ]
+      after: 你在行事曆上空出一整週，什麼都不排，只是好好吃飯、好好睡覺。
+      effects: [{restRoll: true}]
       tags: [rest]
     - label: 主動多扛一點拿獎金（+1.5 個月薪水、精力 −2）
-      effects: [ { bonus: true } ]
+      after: 你主動接下新專案，主管在會議上點了你的名字。
+      effects: [{bonus: true}]
       tags: [bonus]
 
 - id: R05
@@ -201,10 +212,12 @@
   text: 這個月幾乎天天加班。同事都在排假了。
   options:
     - label: 跟著排假（擲骰加精力）
-      effects: [ { restRoll: true } ]
+      after: 你終於排到假，第一天什麼都沒做，在沙發上睡了一整個下午。
+      effects: [{restRoll: true}]
       tags: [rest]
     - label: 撐下去拿加班費（+1.5 個月薪水、精力 −2）
-      effects: [ { bonus: true } ]
+      after: 加班費入帳了。你看著數字，揉了揉一直在跳的眼皮。
+      effects: [{bonus: true}]
       tags: [bonus]
 
 - id: R06
@@ -214,8 +227,10 @@
   text: 手邊的事都忙完了，可以好好休息，也可以接點零工。
   options:
     - label: 好好休息（擲骰加精力）
-      effects: [ { restRoll: true } ]
+      after: 你把房間整理乾淨，去市場買菜，煮了一頓像樣的晚餐。
+      effects: [{restRoll: true}]
       tags: [rest]
     - label: 接點零工（+1.5 個月收入、精力 −2）
-      effects: [ { bonus: true } ]
+      after: 你接了幾天展場搭建的零工，收工時天都黑了。
+      effects: [{bonus: true}]
       tags: [bonus]

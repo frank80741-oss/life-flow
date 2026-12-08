@@ -225,7 +225,7 @@
   tile: mkt
   adapted: true
   title: 持股出了狀況
-  text: 你手上的股票有一家財報出了問題，連著好幾天跌停。
+  text: 產業龍頭爆出財報造假，整個股市跟著恐慌，你手上的股票也連跌了好幾天。
   needs:
     - has:stock
   effects:

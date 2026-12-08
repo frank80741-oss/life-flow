@@ -256,6 +256,28 @@ describe('敘事有感（12/04）', () => {
     expect(echo && echo.kind === 'echo' && echo.text).toMatch(/畢業/);
     expect(echo && echo.kind === 'echo' && echo.delta.flow).toBeGreaterThan(0);
   });
+  it('同一張卡選了好幾次：同一句回響一生只出現一次（12/08）', () => {
+    const c = quiet();
+    c.config.board.earth = { life: 1 };
+    c.cards = base.cards.filter((x) => x.id === 'L03');
+    const s = createGame(c, { seed: 'echo2' });
+    s.players[0]!.cash = 100;
+    const log: ReturnType<typeof drain> = [];
+    for (let i = 0; i < 8000 && ageOf(s) < 45; i++) {
+      advance(s, 0.5);
+      if (s.players[0]!.pending && 'card' in s.players[0]!.pending) choose(s, 0);
+      if (s.rollOpen) roll(s);
+      log.push(...drain(s));
+    }
+    const picks = log.filter((e) => e.kind === 'card' && e.pid === 0 && e.cardId === 'L03').length;
+    const echoes = log.filter((e) => e.kind === 'echo' && e.pid === 0 && e.text?.includes('看展'));
+    expect(picks).toBeGreaterThan(1);
+    expect(echoes.length).toBe(1);
+  });
+  it('上線牌組：每個「要做的」選項都有選完的場景（12/08）', () => {
+    const miss = base.cards.flatMap((k) => (k.options ?? []).filter((o) => !(o.tags ?? []).includes('pass') && !o.after).map((o) => `${k.id}:${o.label}`));
+    expect(miss).toEqual([]);
+  });
   it('時代事件定下景氣：金融風暴之後股市偏冷', () => {
     const c = structuredClone(base);
     const s = createGame(c, { seed: 'era', allAI: true });

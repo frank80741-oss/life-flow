@@ -74,8 +74,10 @@ const r1 = (v: number) => Math.round(v * 1000) / 10;
 /* ---------- 目標對照（12/03 Louis 定） ---------- */
 const done = rows.filter((r) => r.dreamDoneAge !== undefined);
 const dead = rows.filter((r) => !r.alive);
+// 12/08：職業差只看「你」（id 0，職業隨機抽、個性一樣）。電腦對手的職業跟個性綁在一起（小雨＝穩健、多半是教師／行員／警察），
+// 全部一起算會把「個性差」當成「職業差」
 const byJob = new Map<string, Row[]>();
-for (const r of rows) byJob.set(r.job, [...(byJob.get(r.job) ?? []), r]);
+for (const r of rows.filter((x) => x.id === 0)) byJob.set(r.job, [...(byJob.get(r.job) ?? []), r]);
 const jobRates = [...byJob.values()].map((g) => pctN(g.filter((r) => r.dreamDoneAge !== undefined).length, g.length));
 const decisions = avg(rows.map((r) => r.decisions));
 const tgt = (name: string, v: number, lo: number, hi: number, show: string) =>
@@ -93,7 +95,7 @@ const targets = [
   tgt('一生掉進地獄（次）', avg(rows.map((r) => r.stats.falls)), 1, 3, String(avg(rows.map((r) => r.stats.falls)))),
   tgt('倒下 %', pctN(dead.length, rows.length), 5, 10, pct(dead.length, rows.length)),
   tgt('倒下中自己硬接造成 %', pctN(nSelf, dead.length), 67, 100, dead.length ? pct(nSelf, dead.length) : '—'),
-  tgt('職業圓夢率差（百分點）', gap, -Infinity, 20, `${gap}（${Math.min(...jobRates)}–${Math.max(...jobRates)}%）`),
+  tgt('職業圓夢率差（只看你，百分點）', gap, -Infinity, 20, `${gap}（${Math.min(...jobRates)}–${Math.max(...jobRates)}%）`),
   tgt('機會卡報酬中位數 %', r1(med(roiOpp)), 8, 12, `${r1(med(roiOpp))}%（${roiOpp.length} 個選項）`),
   tgt('大機會報酬中位數 %', r1(med(roiBig)), 15, 20, `${r1(med(roiBig))}%（${roiBig.length} 個選項）`),
   tgt('每局選卡（次）', decisions, 50, 70, String(decisions)),
