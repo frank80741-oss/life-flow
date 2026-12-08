@@ -66,6 +66,42 @@ export const TILE_COLOR: Partial<Record<Tile, string>> = {
   opp: '#4FB477', mkt: '#4A90D9', aware: '#9B7BD4', life: '#E57AA0', rest: '#F2C14E',
   adv: '#B0413E', storm: '#8FA6B2', big: '#FFC21A', exit: '#7FD9C4',
 };
+/** 格子上的圖示（牌背、說明也用同一組） */
+export const TILE_ICON: Partial<Record<Tile, string>> = { opp: '💡', big: '💎', life: '🌱', rest: '☕', mkt: '📊', aware: '🪞', storm: '🌧️', adv: '⚡', radv: '⚡', hadv: '🔥', exit: '🚪' };
+/* 12/08 基礎美術：格子上畫圖示、前面 1–6 格標步數（Louis：看不出顏色代表什麼，對下一步沒有期待） */
+const texCache = new Map<string, THREE.Texture>();
+function canvasTex(key: string, draw: (x: CanvasRenderingContext2D, n: number) => void, n = 128) {
+  let tx = texCache.get(key);
+  if (!tx) {
+    const c = document.createElement('canvas'); c.width = c.height = n;
+    draw(c.getContext('2d')!, n);
+    tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+    texCache.set(key, tx);
+  }
+  return tx;
+}
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const glyphMats = new Map<string, THREE.MeshBasicMaterial>();
+function glyphMat(ch: string) {
+  let m = glyphMats.get(ch);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: canvasTex(`g${ch}`, (x, n) => {
+      x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = n * 0.05; x.shadowOffsetY = n * 0.03;
+      x.font = `${n * 0.68}px ${EMOJI_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, n / 2, n * 0.54);
+    }) });
+    glyphMats.set(ch, m);
+  }
+  return m;
+}
+function stepSprite(k: number) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true, map: canvasTex(`s${k}`, (x, n) => {
+    x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(n / 2, n / 2, n * 0.44, 0, Math.PI * 2); x.fill();
+    x.lineWidth = n * 0.07; x.strokeStyle = '#FF5E5E'; x.stroke();
+    x.fillStyle = '#1E2A2D'; x.font = `800 ${n * 0.56}px system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(k), n / 2, n * 0.54);
+  }, 64) }));
+  s.scale.setScalar(0.3); s.renderOrder = 10; s.visible = false;
+  return s;
+}
 const LOOK: Record<Layer, { top: [string, string]; side: string; under: string; deco: [string, string]; bg: string }> = {
   heaven: { top: ['#FFFDF7', '#F4ECDB'], side: '#EFCB6B', under: 'cloud', deco: ['temple', 'cloud'], bg: '#FFEFC6' },
   earth: { top: ['#A3D592', '#93C984'], side: '#B98B5E', under: '#8E6A4A', deco: ['house', 'tree'], bg: '#BFE3F3' },
@@ -130,11 +166,22 @@ function deco(kind: string, v: number): THREE.Group {
   return g;
 }
 
-function pawnObj(color: string, hair: string): THREE.Group {
-  const g = new THREE.Group();
-  g.add(mesh(G('pbody', () => new THREE.CylinderGeometry(0.14, 0.2, 0.42, 12)), color, 0, 0.21, 0));
-  g.add(mesh(G('phead', () => new THREE.SphereGeometry(0.15, 12, 10)), '#F6D2B0', 0, 0.56, 0));
-  g.add(mesh(G('phair', () => new THREE.SphereGeometry(0.157, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)), hair, 0, 0.58, 0));
+/** 棋子（12/08 基礎美術）：Q 版小人——大頭、眼睛、腮紅、手腳；每個人髮型不一樣 */
+function pawnObj(color: string, hair: string, style = 0): THREE.Group {
+  const g = new THREE.Group(), skin = '#F6D2B0';
+  for (const sx of [-1, 1]) {
+    g.add(mesh(G('pfoot', () => new THREE.SphereGeometry(0.055, 8, 6)), '#3B3340', sx * 0.07, 0.04, 0.02));
+    g.add(mesh(G('parm', () => new THREE.SphereGeometry(0.052, 8, 6)), skin, sx * 0.17, 0.2, 0.02));
+    g.add(mesh(G('peye', () => new THREE.SphereGeometry(0.024, 8, 6)), '#1E1A1C', sx * 0.06, 0.5, 0.158, 0, false));
+    g.add(mesh(G('pcheek', () => new THREE.SphereGeometry(0.026, 8, 6)), '#F4A3A3', sx * 0.105, 0.455, 0.138, 0, false));
+  }
+  g.add(mesh(G('pbody2', () => new THREE.CylinderGeometry(0.11, 0.17, 0.3, 12)), color, 0, 0.2, 0));
+  g.add(mesh(G('phead2', () => new THREE.SphereGeometry(0.175, 14, 12)), skin, 0, 0.5, 0));
+  const cap = mesh(G('phair2', () => new THREE.SphereGeometry(0.183, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55)), hair, 0, 0.51, -0.012);
+  cap.rotation.x = -0.32; g.add(cap);
+  if (style === 1) g.add(mesh(G('pbun', () => new THREE.SphereGeometry(0.075, 10, 8)), hair, 0, 0.7, -0.08));
+  if (style === 2) { const t = mesh(G('ptail', () => new THREE.ConeGeometry(0.06, 0.2, 8)), hair, 0, 0.47, -0.19); t.rotation.x = 2.6; g.add(t); }
+  if (style === 3) { const b = mesh(G('pbrim', () => new THREE.CylinderGeometry(0.2, 0.2, 0.025, 14)), color, 0, 0.64, 0.03); b.rotation.x = 0.18; g.add(b); g.add(mesh(G('ptop', () => new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)), color, 0, 0.62, 0)); }
   return g;
 }
 /** 長者：不站在路上，是一個半透明的巨大身影，藏在世界旁邊、從高處看著所有人（Louis 12/03）。
@@ -209,6 +256,7 @@ export class Board {
   private bg = new THREE.Color();
   private tt = 0;
   private lit = -1;
+  private steps: THREE.Sprite[] = [];
   /** 鏡頭在看誰那一層（0＝你）；換層過場時拉遠看兩層 */
   focus = 0;
   private overview = 0;   // >0：拉遠看兩層的剩餘秒數
@@ -239,13 +287,15 @@ export class Board {
 
     players.forEach((p, i) => {
       const color = i === 0 ? '#FF5E5E' : p.color;
-      const obj = pawnObj(color, HAIR[i % HAIR.length]!);
+      const obj = pawnObj(color, HAIR[i % HAIR.length]!, i % 4);
+      obj.scale.setScalar(1.3);   // 12/08：Q 版小人放大一點，看得到臉
       const ghost = ghostPawn(color);
       this.scene.add(obj, ghost);
       const off = OFFSETS[i % OFFSETS.length]!;
       this.pawns.push({ obj, ghost, pos: 0, goal: 0, layer: 'earth', queue: Promise.resolve(), off });
       obj.position.copy(this.at('earth', 0, off));
     });
+    for (let k = 1; k <= 6; k++) { const sp = stepSprite(k); this.steps.push(sp); this.scene.add(sp); }
     this.elder = elderObj();
     this.elder.scale.setScalar(0.5);
     this.scene.add(this.elder);
@@ -300,6 +350,12 @@ export class Board {
       m.rotation.y = p.rot;
       m.userData = { pos: i, color, y: 0.2 + p.y };
       g.add(m); this.tiles[layer].push(m);
+      const ic = TILE_ICON[t];
+      if (ic) {
+        const gl = new THREE.Mesh(G('glyph', () => new THREE.PlaneGeometry(0.7, 0.7)), glyphMat(ic));
+        gl.position.y = 0.073; gl.rotation.set(-Math.PI / 2, -p.rot, 0, 'YXZ');   // 圖示不跟著格子轉，永遠正對鏡頭
+        m.add(gl);
+      }
       if (p.y > 0.06) { const c = mesh(G('post', () => new THREE.BoxGeometry(0.6, 1, 0.6)), L.side, p.x, (0.13 + p.y) / 2, p.z); c.scale.y = p.y + 0.13; c.rotation.y = p.rot; g.add(c); }
       if (t === 'big') { const o = mesh(G('gem', () => new THREE.OctahedronGeometry(0.13)), '#FFD54A', p.x, 0.7 + p.y, p.z, 0.9, false); o.userData = { y: 0.7 + p.y }; g.add(o); this.spin.push(o); }
     }
@@ -326,6 +382,7 @@ export class Board {
       const d = (((m.userData.pos as number) - me.pos) % RING_N + RING_N) % RING_N, on = l === me.layer && d >= 1 && d <= 6;
       m.material = M(m.userData.color as string, on ? 0.28 : 0);
       m.position.y = (m.userData.y as number) + (on ? 0.04 : 0);
+      if (on) { const sp = this.steps[d - 1]!; sp.position.set(m.position.x + 0.3, LAYER_Y[l] + m.position.y + 0.3, m.position.z + 0.28); sp.visible = true; }
     }
   }
 

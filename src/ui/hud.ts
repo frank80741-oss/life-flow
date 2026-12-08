@@ -5,7 +5,7 @@ import {
 } from '../engine/index.ts';
 import type { CardSpec, Delta, GameState, OppCat, Player, Tile } from '../engine/index.ts';
 import { OPP_CAT_NAME } from '../engine/index.ts';
-import { TILE_COLOR } from './board.ts';
+import { TILE_COLOR, TILE_ICON } from './board.ts';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 export const f1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '').replace(/^-0$/, '0');
@@ -172,23 +172,43 @@ const TILE_INFO: [Tile, string][] = [
   ['exit', '地獄才有：踩到就回人間'],
 ];
 /** 怎麼玩（12/08：給第一次玩的朋友；只講規則，不教怎麼選） */
-const RULES = [
-  '時間一直走：22 歲到 70 歲大約 30 分鐘，不會停下來等你。',
+const RULES = (end: number) => [
+  end >= 70 ? '時間一直走：22 歲到 70 歲大約 30 分鐘，不會停下來等你。' : `時間一直走：試玩版從 22 歲玩到 ${end} 歲，大約 10 分鐘，不會停下來等你。`,
   '骰子亮起來時點它往前走。這一拍沒擲，大家先走，你留在原地。',
   '踩到格子就翻一張牌：有的直接發生，有的要你選。還沒選之前，你不會往前走。',
   '看三個數字：現金（付不出來會自動借高利信貸）、月現金流（每個月多了還是少了）、精力（做事要花，透支太多會過勞倒下）。',
   '三層世界：被動收入蓋過支出，就飛上天堂；遇到大逆境會掉進地獄，撐過去或踩到出口就回人間。',
   '開局選一個夢想，條件全部達到就圓夢。點下面的「財報」看進度。',
 ];
-export function rulesHTML() { return `<ol class="rules">${RULES.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>`; }
+export function rulesHTML(end = 70) { return `<ol class="rules">${RULES(end).map((r) => `<li>${esc(r)}</li>`).join('')}</ol>`; }
 /** 格子圖例：顏色對應什麼格子（只說明格子，不教怎麼選） */
-export function legendHTML() {
-  return `<h3>怎麼玩</h3>${rulesHTML()}<h3>格子是什麼</h3><ul>${TILE_INFO.map(([t, d]) => `<li><i style="background:${TILE_COLOR[t]}"></i><b>${TILE_LABEL[t]}</b><span>${esc(d)}</span></li>`).join('')}</ul>`;
+export function legendHTML(end = 70) {
+  return `<h3>怎麼玩</h3>${rulesHTML(end)}<h3>格子是什麼</h3><ul>${TILE_INFO.map(([t, d]) => `<li><i style="background:${TILE_COLOR[t]}">${TILE_ICON[t] ?? ''}</i><b>${TILE_LABEL[t]}</b><span>${esc(d)}</span></li>`).join('')}</ul>`;
 }
 
 /* ---------- 抽卡：每一格都先出一張牌背，翻過來才看到發生什麼（12/04 Louis：每一步都要有存在感） ---------- */
-const TILE_ICON: Partial<Record<Tile, string>> = { opp: '💡', big: '💎', life: '🌱', rest: '☕', mkt: '📊', aware: '🪞', storm: '🌧️', adv: '⚡', radv: '⚡', hadv: '🔥', exit: '🚪' };
 const tileColor = (t?: Tile) => (t ? TILE_COLOR[t === 'radv' || t === 'hadv' ? 'adv' : t] : undefined) ?? '#7A8889';
+/** 牌面插圖（12/08 基礎美術）：照標題挑一個圖，挑不到就用格子／類別的圖示。先後有差：前面的先比對 */
+const ART: [RegExp, string][] = [
+  [/好幾週沒休息|連續加班/, '😵'], [/離婚|分手|吵架/, '💔'], [/伴郎|婚禮|婚紗/, '💐'], [/結婚|紀念日|另一半/, '💍'],
+  [/住院|重病|大病|肺炎|醫生|醫院|義診|牙醫|長照|日照中心|傷病/, '🏥'], [/生小孩|孩子|幼兒|托嬰|安親|零用錢/, '🧒'],
+  [/受傷|身體跟不上/, '🩹'], [/車禍|車子|洗車|汽車|計程車|車業/, '🚗'], [/詐騙|冒充|偷刷/, '🎭'], [/錢包|證件/, '👛'],
+  [/國稅局|報稅|查帳|查核|罰單/, '🧾'], [/失火/, '🔥'], [/裁員|降職|減薪/, '📦'],
+  [/倒了|下跌|變少|變冷|物價|漲房租|出了狀況/, '📉'], [/上漲|變多|變熱|降息|好消息/, '📈'],
+  [/朋友推薦|股份|私募|基金|黃金|定存|連動債|借貸|金控/, '💹'],
+  [/健身|運動|太極/, '🏃'], [/進修|學習|專班|補習|家教|日語|語言/, '📚'],
+  [/升遷|主管|考核|獵頭|簡報|任務|專案|案子|工作/, '💼'],
+  [/房|公寓|透天|宿舍|店面|旅社|都更|大樓/, '🏠'], [/咖啡|早午餐|豆花|麵館|壽司|火鍋|便當|滷味|小酒館|麵包/, '🍜'],
+  [/旅|度假|露營|溫泉|峇里島|朝聖|離島|導覽/, '✈️'],
+  [/看展|作品|插畫|設計|logo|剪片|修圖|攝影|電影|有聲書|直播|電子報|主持|分享/, '🎨'],
+  [/休息|喘口氣|告一段落|忙完|上線/, '☕'],
+  [/正念|專注|感受|煩惱|對自己好|一件事|優先順序|拆解|目標|想做的事|第一步|承諾|說清楚|慶祝/, '🧘'],
+  [/朋友|合拍|一起玩|聊/, '🫶'],
+];
+function artHTML(title: string, color: string, fallback: string) {
+  const ic = ART.find(([re]) => re.test(title))?.[1] ?? fallback;
+  return `<div class="art" style="--c:${color}" aria-hidden="true"><span>${ic}</span></div>`;
+}
 /** 牌背：格子的顏色和圖案 */
 export function backHTML(t?: Tile) {
   return `<div class="cback" style="--c:${tileColor(t)}"><span class="ic">${t ? TILE_ICON[t] ?? '🂠' : '🂠'}</span><b>${t ? TILE_LABEL[t] ?? '' : ''}</b><small>人生流</small></div>`;
@@ -197,6 +217,7 @@ export function backHTML(t?: Tile) {
 export function revealHTML(t: Tile | undefined, title: string, text: string, label?: string, delta?: Delta, band?: string) {
   const chips = [...(label ?? '').split('，').map((x) => x.trim()).filter(Boolean), ...deltaChips(delta)];
   return `<div class="band" style="background:${tileColor(t)}"><span>${band ? esc(band) : `${t ? TILE_ICON[t] ?? '' : ''} ${t ? TILE_LABEL[t] ?? '' : ''}`}</span></div>
+    ${artHTML(title, tileColor(t), (t && TILE_ICON[t]) || '✨')}
     <div class="gbody"><h3>${esc(title)}</h3><p>${esc(text)}</p>${chips.length ? `<div class="chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}<small class="tap">點一下收起來</small></div>`;
 }
 
@@ -238,6 +259,7 @@ export function cardHTML(s: GameState, p: Player, card: CardSpec) {
     ].filter(Boolean).join('・');
   };
   return `<div class="band" style="background:${card.cat ? CAT_LOOK[card.cat].color : TILE_COLOR[card.tile] ?? '#4FB477'}"><span>${TILE_LABEL[card.tile] ?? ''}格${card.cat ? `・${CAT_LOOK[card.cat].icon} ${OPP_CAT_NAME[card.cat]}` : ''}</span><span class="clock tnum" data-clock>${clockText(s)}</span></div>
+    ${artHTML(card.title, card.cat ? CAT_LOOK[card.cat].color : TILE_COLOR[card.tile] ?? '#4FB477', card.cat ? CAT_LOOK[card.cat].icon : TILE_ICON[card.tile] ?? '✨')}
     <div class="gbody"><h3>${esc(card.title)}</h3><p>${esc(card.text)}</p>
       <div class="acts">${opts.map((o, i) => {
         const c = canChoose(s, i);

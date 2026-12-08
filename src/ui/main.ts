@@ -11,13 +11,17 @@ import { bell, isMuted, setMuted, thud, tick, unlockAudio } from './sound.ts';
 
 const params = new URLSearchParams(location.search);
 // 12/08 起上線牌組＝改編卡（content/cards/改編-*.yaml）。開發伺服器若有本機原卡（/__orig-cards.json，現在是 0 張）才會混進來；網址加 ?mine 只用 repo 裡的卡
-let content = browserContent();
+// 12/08 Louis 定：試玩版用同樣速度只玩 10 分鐘（22→38 歲）；網址加 ?full 玩完整 70 歲
+const FULL = params.has('full');
+const END_AGE = FULL ? 70 : 38;
+const withEnd = (c: ReturnType<typeof browserContent>) => ({ ...c, config: { ...c.config, time: { ...c.config.time, endAge: END_AGE } } });
+let content = withEnd(browserContent());
 async function loadDeck() {
   if (!import.meta.env.DEV || params.has('mine')) return;
   try {
     const r = await fetch('/__orig-cards.json', { cache: 'no-store' });
     const orig = r.ok ? ((await r.json()) as CardSpec[]) : [];
-    if (orig.length) content = browserContent(orig);
+    if (orig.length) content = withEnd(browserContent(orig));
   } catch { /* 拿不到就用原創卡 */ }
 }
 const FAST = Math.max(0.1, Number(params.get('fast') ?? 1) || 1);
@@ -35,7 +39,7 @@ app.innerHTML = `
   <div class="top" id="top" hidden>
     <div class="agebar glass">
       <span class="age tnum" id="age">22 <small>歲</small></span>
-      <span class="life" aria-label="人生進度 22 到 70 歲"><i id="lifeFill"></i></span>
+      <span class="life" aria-label="人生進度 22 到 ${END_AGE} 歲"><i id="lifeFill"></i></span>
       <button class="era" id="era" type="button">景氣</button>
       <button class="era" id="legendBtn" type="button" aria-expanded="false">說明</button>
     </div>
@@ -46,7 +50,7 @@ app.innerHTML = `
   <div class="bottom" id="bottom" hidden>
     <div class="rollrow">
       <div class="toast" id="toast" role="status"></div>
-      <button class="roll" id="roll" type="button" aria-label="擲骰子"><span class="dice" id="dice"><span class="cube" id="cube">${[1, 2, 3, 4, 5, 6].map((n) => `<span class="face f${n}">${PIPS[n]!.map((on) => `<i${on ? ' class="on"' : ''}></i>`).join('')}</span>`).join('')}</span></span><span class="beat"><i></i></span></button>
+      <button class="roll" id="roll" type="button" aria-label="擲骰子"><span class="dice" id="dice"><span class="cube" id="cube">${[1, 2, 3, 4, 5, 6].map((n) => `<span class="face f${n}">${PIPS[n]!.map((on) => `<i${on ? ' class="on"' : ''}></i>`).join('')}</span>`).join('')}</span></span><span class="beat"><i></i></span><b class="dnum" id="dnum" aria-live="polite"></b></button>
     </div>
     <button class="me glass" id="me" type="button" aria-label="打開我的財報"></button>
   </div>
@@ -85,10 +89,10 @@ function startScreen() {
   el.innerHTML = `<h1>人生流</h1><p class="tag">起點不能選。但這一生，用你的名字來活。</p>
     <div class="box"><h2>你出社會的樣子</h2><div class="job">${esc(job.name)}</div><div>${esc(job.intro)}</div>
       <div class="k tnum">月薪 ${money(job.salary)}・生活費 ${money(job.living)}・現金 ${money(job.cash)}・精力 ${job.energy}</div></div>
-    <details class="box how"><summary>第一次玩？先看怎麼玩（30 秒）</summary>${rulesHTML()}</details>
+    <details class="box how"><summary>第一次玩？先看怎麼玩（30 秒）</summary>${rulesHTML(END_AGE)}</details>
     <div class="box"><h2>這一生想完成的夢想</h2><div class="dreams">${content.dreams.map((d) => `<button type="button" data-dream="${d.id}" aria-pressed="false">${'★'.repeat(d.star)} ${esc(d.name)}<small>${d.conds.map((c) => esc(c.label)).join('・')}</small></button>`).join('')}</div></div>
     <button class="start" id="go" type="button" disabled>開始這一生</button>
-    <p class="tag" style="font-size:12px">22 歲到 70 歲，大約 30 分鐘。時間不會停。</p>`;
+    <p class="tag" style="font-size:12px">${FULL ? '22 歲到 70 歲，大約 30 分鐘。' : '試玩版：22 歲玩到 38 歲，大約 10 分鐘。'}時間不會停。</p>`;
   el.querySelectorAll<HTMLButtonElement>('[data-dream]').forEach((b) => b.addEventListener('click', () => {
     dreamId = b.dataset.dream!;
     el.querySelectorAll('[data-dream]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -175,14 +179,20 @@ function deltaHTML(now: number) {
 /* ---------- 骰子：就放在右下角，點它就原地滾一滾、停在點數上；棋子等骰子停了才走 ---------- */
 const DICE_MS = 850;
 const FACE_ROT: Record<number, [number, number]> = { 1: [0, 0], 2: [90, 0], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 6: [0, 180] };
-let spinX = -18, spinY = 24;   // 平常斜斜的，看得出是一顆骰子
+let spinX = 0, spinY = 0;   // 停下來的那一面（正對你）；平常再斜一點，看得出是一顆骰子
+let diceTilt = 0;
 function rollDice(n: number) {
-  const el = $('dice'), cube = $('cube');
+  const el = $('dice'), cube = $('cube'), num = $('dnum');
   const [fx, fy] = FACE_ROT[n]!;
-  spinX = Math.ceil(spinX / 360) * 360 + 720 + fx - 18;   // 每次多轉兩圈，停在那一面（留一點斜角）
-  spinY = Math.ceil(spinY / 360) * 360 + 360 + fy + 24;
+  // 12/08 Louis：看不懂骰到幾點 → 停的時候正對你（只看得到一面），旁邊再跳出大大的數字
+  spinX = Math.ceil(spinX / 360) * 360 + 720 + fx;
+  spinY = Math.ceil(spinY / 360) * 360 + 360 + fy;
   cube.style.transform = `rotateX(${spinX}deg) rotateY(${spinY}deg)`;
   el.classList.remove('toss'); void el.offsetWidth; el.classList.add('toss');
+  num.classList.remove('on'); num.textContent = '';
+  clearTimeout(diceTilt);
+  window.setTimeout(() => { num.textContent = `${n}`; num.setAttribute('aria-label', `骰到 ${n}，走 ${n} 步`); void num.offsetWidth; num.classList.add('on'); }, DICE_MS - 150);
+  diceTilt = window.setTimeout(() => { cube.style.transform = `rotateX(${spinX - 18}deg) rotateY(${spinY + 24}deg)`; }, DICE_MS + 1700);
 }
 const lastTile = new Map<number, Tile>();
 /** 不用選的牌：從牌堆抽一張、翻過來，停幾秒（點一下或擲骰就收起來）。時間照走，不擋你 */
@@ -281,6 +291,7 @@ function overtakes() {
   }
 }
 
+let lastNag = -1e9;
 /* ---------- 事件 → 動畫 ---------- */
 function onEvent(e: GameEvent) {
   const g = s!, b = board!;
@@ -288,8 +299,11 @@ function onEvent(e: GameEvent) {
   switch (e.kind) {
     case 'roll': {
       const mine = e.rolls.find((r) => r.pid === 0);
-      if (e.missed || !mine) toast('這一拍你沒擲，大家先往前走了。', 2200);
-      else { tick(); rollDice(mine.n); for (const r of e.rolls) b.delay(r.pid, DICE_MS); }
+      if (e.missed) {
+        // 12/08 Louis：原本每拍都跳、太吵。只在真的忘了擲（沒有牌在看）時講，30 秒內最多一次
+        const now = performance.now();
+        if (!g.players[0]!.pending && $('card').hidden && now - lastNag > 30000) { lastNag = now; toast('你忘記擲骰子了哦！', 2200); }
+      } else if (mine) { tick(); rollDice(mine.n); for (const r of e.rolls) b.delay(r.pid, DICE_MS); }
       for (const r of e.rolls) { disp[r.pid] = (disp[r.pid] ?? 0) + r.n; b.hop(r.pid, disp[r.pid]!); }
       break;
     }
@@ -391,7 +405,7 @@ function onEvent(e: GameEvent) {
       if (e.pid === 0) toast(`賣掉${esc(e.name)}，拿到 ${money(e.cash)}`, 2800);
       break;
     case 'end':
-      ending('70 歲，這一生走完了。');
+      ending(FULL ? '70 歲，這一生走完了。' : `10 分鐘到了，你 ${END_AGE} 歲。`, FULL ? undefined : '試玩版先玩到這裡，完整版會一路活到 70 歲。');
       break;
     default:
   }
@@ -405,7 +419,7 @@ function hud(force = false) {
   lastHud = now;
   const age = ageOf(g);
   $('age').innerHTML = `${Math.floor(age)} <small>歲</small>`;
-  $('lifeFill').style.width = `${((age - 22) / 48) * 100}%`;
+  $('lifeFill').style.width = `${((age - 22) / (END_AGE - 22)) * 100}%`;
   const mh = minisHTML(g, peek, deltaHTML(now));
   if ($('minis').innerHTML !== mh) $('minis').innerHTML = mh;
   $('heaven').innerHTML = heavenHTML(g, me);
@@ -453,7 +467,7 @@ $('panes').addEventListener('pointerdown', (ev) => {
 $('roll').addEventListener('click', () => { hideReveal(); if (s && roll(s)) rollUI(); });
 $('legendBtn').addEventListener('click', () => {
   const el = $('legend'), open = el.hidden;
-  el.innerHTML = legendHTML();
+  el.innerHTML = legendHTML(END_AGE);
   el.hidden = !open;
   $('legendBtn').setAttribute('aria-expanded', String(open));
 });
@@ -528,9 +542,16 @@ $('gcard').addEventListener('pointerdown', (ev) => {
 
 /* ---------- 結局（M7 簡單版） ---------- */
 /** 這一生的故事：一條時間線（12/04 敘事有感；Louis 試玩後用三句話講出這一生） */
-function storyHTML(p: Player) {
-  if (!p.story.length) return '<p class="tag">平平淡淡地走完了。</p>';
-  return `<ol class="tl">${p.story.map((b) => `<li><span class="tnum">${b.age}</span>${esc(b.text)}</li>`).join('')}</ol>`;
+function storyOf(g: GameState, p: Player) {
+  const beats = p.story.map((b) => ({ age: b.age, text: b.text }));
+  // 12/08：以前的決定回來了（回響）也寫進來
+  for (const e of g.log) if (e.kind === 'echo' && e.pid === p.id && e.text) beats.push({ age: Math.floor(e.age), text: e.text });
+  return beats.sort((a, b) => a.age - b.age);
+}
+function storyHTML(g: GameState, p: Player) {
+  const beats = storyOf(g, p);
+  if (!beats.length) return '<p class="tag">日子平平淡淡地過去了。</p>';
+  return `<ol class="tl">${beats.map((b) => `<li><span class="tnum">${b.age}</span>${esc(b.text)}</li>`).join('')}</ol>`;
 }
 let ended = false;
 function ending(title: string, cause?: string) {
@@ -548,12 +569,12 @@ function ending(title: string, cause?: string) {
       <td class="tnum">${f1(r.netWorth)} 萬</td>
       <td>${r.alive ? `${LAYER_NAME[r.layer]}` : `${Math.floor(r.deathAge ?? 0)} 歲倒下`}<small>選了 ${r.decisions} 次卡</small></td></tr>`).join('')}
     </tbody></table></div>
-    <div class="box story"><h2>你的這一生</h2>${storyHTML(s.players[0]!)}</div>
+    <div class="box story"><h2>這些年發生的事</h2>${storyHTML(s, s.players[0]!)}</div>
     <div class="box share"><h2>玩完了，幫忙回饋</h2><p class="tag">按下面的按鈕複製這一局，貼到 LINE 給邀請你的人，再回答 3 個問題。</p>
       <button class="share-btn" id="share" type="button">複製這一局＋3 個問題</button><textarea id="shareTxt" readonly hidden></textarea></div>
     <button class="start" id="again" type="button">再活一次</button>`;
   $('again').addEventListener('click', () => location.reload());
-  const txt = shareText(title, rs[0]!, s.players[0]!, s.seed);
+  const txt = shareText(title, rs[0]!, storyOf(s, s.players[0]!), s.seed);
   $('share').addEventListener('click', () => {
     const done = () => { $('share').textContent = '複製好了，貼到 LINE 就可以'; };
     const manual = () => { const ta = $<HTMLTextAreaElement>('shareTxt'); ta.value = txt; ta.hidden = false; ta.focus(); ta.select(); $('share').textContent = '請長按下面的文字複製'; };
@@ -561,13 +582,13 @@ function ending(title: string, cause?: string) {
   });
 }
 /** 試玩回饋（12/08）：這一局的摘要＋3 題，朋友貼回 LINE */
-function shareText(title: string, r: ReturnType<typeof results>[number], p: Player, seed: string) {
+function shareText(title: string, r: ReturnType<typeof results>[number], beats: { age: number; text: string }[], seed: string) {
   const end = r.alive ? LAYER_NAME[r.layer] : `${Math.floor(r.deathAge ?? 0)} 歲倒下`;
   const dream = r.dreamDoneAge !== undefined ? `${Math.floor(r.dreamDoneAge)} 歲圓夢` : `沒圓夢（${r.dreamMet}/${r.dreamTotal}）`;
   return [
     `【人生流試玩】${title}`,
     `${r.job}｜夢想：${r.dream}，${dream}｜淨資產 ${f1(r.netWorth)} 萬｜${end}｜選了 ${r.decisions} 次卡`,
-    p.story.length ? `這一生：${p.story.map((b) => `${b.age} 歲${b.text}`).join('；')}` : '這一生：平平淡淡地走完了。',
+    beats.length ? `這些年：${beats.map((b) => `${b.age} 歲 ${b.text}`).join('／')}` : '這些年：日子平平淡淡地過去了。',
     `（局號 ${seed}）`,
     '',
     '① 有沒有卡住、看不懂、或畫面出錯的地方？在哪裡？',
