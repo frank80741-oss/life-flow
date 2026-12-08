@@ -198,6 +198,7 @@
   effects: [ { living: { v: 0.2 } } ]
 
 # ---------- 覺察（一個生活片段＋一句人生提醒；不提示怎麼選，12/03 Louis 定） ----------
+# 12/08 Louis 定：覺察大多不送精力，只留真的在休息的幾張（早睡、不再怪自己、回家吃飯、跟老朋友聊），一律 +1
 - id: W01
   tile: aware
   needs: ["!flag:budgeted"]
@@ -210,7 +211,7 @@
   needs: ["!flag:payYourself"]
   title: 讀完一本理財書
   text: 書上說：「先付錢給自己。」你把這句話抄在手機備忘錄。
-  effects: [ { energy: 1 }, { flag: payYourself } ]
+  effects: [ { flag: payYourself } ]
 
 - id: W03
   tile: aware
@@ -229,7 +230,6 @@
   tile: aware
   title: 慶祝一件小事
   text: 拖了很久的事終於做完。你買了一塊蛋糕，跟自己說辛苦了。
-  effects: [ { energy: 1 } ]
 
 - id: W06
   tile: aware

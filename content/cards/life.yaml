@@ -100,7 +100,7 @@
   title: 朋友揪你一起上健身房
   text: 朋友說他去了以後睡得比較好。每個月要多一筆會費。
   options:
-    - label: 加入（每月 0.2 萬）
+    - label: 加入（每月 2,000 元）
       effects: [ { living: { v: 0.2 } }, { load: { v: -1 } }, { delay: { years: 1, text: 練了一年，爬樓梯不會喘了，晚上也睡得比較沉。, then: [ { energy: 1 } ] } } ]
       after: 第一天練完腿，隔天下樓梯得扶著牆。
       tags: [safe]

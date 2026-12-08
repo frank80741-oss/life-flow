@@ -343,7 +343,7 @@ function applyEffects(s: GameState, p: Player, effects: Effect[] | undefined, la
       // 12/04 Louis：「漲 10% 很好，所以我的股票是漲多少？」→ 一項一項寫出你手上的東西變多少錢
       const hit = p.assets.filter((a) => e.market.kinds.includes(a.kind));
       const pc = (v: number) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
-      const wan = (v: number) => `${v >= 0 ? '+' : '−'}${Math.round(Math.abs(v) * 10) / 10} 萬`;
+      const wan = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v) < 1 ? `${Math.round(Math.abs(v) * 10000).toLocaleString('en-US')} 元` : `${Math.round(Math.abs(v) * 10) / 10} 萬`}`;
       const lines: string[] = [];
       for (const a of hit) {
         const v0 = a.value, i0 = a.income;
@@ -364,7 +364,7 @@ function applyEffects(s: GameState, p: Player, effects: Effect[] | undefined, la
       setEnergy(s, p, p.energy + d); p.stats.rests++; notes.push(`擲到 ${d}，精力 +${d}`);
     } else if ('bonus' in e) {
       const b = r2(salaryMonthly(p, age, s.settings.pension) * cfg.money.bonusMonths);
-      addCash(p, b, '獎金'); setEnergy(s, p, p.energy + cfg.money.bonusEnergy); p.stats.bonuses++; notes.push(`獎金 +${b} 萬`);
+      addCash(p, b, '獎金'); setEnergy(s, p, p.energy + cfg.money.bonusEnergy); p.stats.bonuses++; notes.push(`獎金 +${b < 1 ? `${Math.round(b * 10000).toLocaleString('en-US')} 元` : `${Math.round(b * 10) / 10} 萬`}`);
     } else if ('delay' in e) p.delayed.push({ age: age + e.delay.years, then: e.delay.then, cause: label, text: e.delay.text });
     else if ('chance' in e) {
       const hit = s.rng.chance(e.chance.p);

@@ -10,6 +10,9 @@ import { TILE_COLOR } from './board.ts';
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 export const f1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '').replace(/^-0$/, '0');
 export const sg = (v: number) => (v >= 0 ? '+' : '−') + f1(Math.abs(v));
+/** 金額（單位萬）：未滿 1 萬寫「6,000 元」，1 萬以上寫「2.5 萬」（12/08 Louis：「付 0.6 萬」改「付 6000 元」） */
+export const money = (v: number) => (Math.abs(v) < 1 ? `${Math.round(Math.abs(v) * 10000).toLocaleString('en-US')} 元` : `${f1(Math.abs(v))} 萬`);
+export const sgMoney = (v: number) => (v >= 0 ? '+' : '−') + money(v);
 export const pct = (v: number) => `${Math.round(v * 100)}%`;
 const avChar = (p: Player) => (p.isHuman ? '你' : p.name.slice(-1));
 const color = (p: Player) => (p.isHuman ? '#FF5E5E' : p.color);
@@ -29,8 +32,8 @@ export function lifeTags(p: Player, age: number): string[] {
 export function deltaChips(d?: Delta): string[] {
   if (!d) return [];
   const out: string[] = [];
-  if (Math.abs(d.cash) >= 0.05) out.push(`現金 ${sg(d.cash)} 萬`);
-  if (Math.abs(d.flow) >= 0.05) out.push(`每月 ${sg(d.flow)} 萬`);
+  if (Math.abs(d.cash) >= 0.05) out.push(`現金 ${sgMoney(d.cash)}`);
+  if (Math.abs(d.flow) >= 0.05) out.push(`每月 ${sgMoney(d.flow)}`);
   if (Math.abs(d.energy) >= 0.05) out.push(`精力 ${sg(d.energy)}`);
   return out;
 }
@@ -104,10 +107,10 @@ export function sheetHTML(s: GameState, p: Player, tab: string, more: Set<string
         const got = sellValue(p, a, s.content.config);
         const can = p.alive && p.cash + got >= 0;
         return { n: a.name, s: assetIncome(a) > 0 ? `每月 +${f1(assetIncome(a))}` : '', v: f1(a.value),
-          extra: can && more.has('bs') ? `<br><button type="button" class="sellbtn" data-sell="${a.uid}">賣掉，拿到 ${f1(got)} 萬</button>` : '' };
+          extra: can && more.has('bs') ? `<br><button type="button" class="sellbtn" data-sell="${a.uid}">賣掉，拿到 ${money(got)}</button>` : '' };
       })])}</tbody></table>
     ${moreBtn('bs', more)}${more.has('bs') ? `<table class="ledger"><thead><tr><th>負債（萬）</th><th></th></tr></thead><tbody>${rows([
-      ...p.debts.map((d) => ({ n: d.name, s: `每月付 ${f1(debtYearly(d) / 12)} 萬`, v: f1(d.principal) })),
+      ...p.debts.map((d) => ({ n: d.name, s: `每月付 ${money(debtYearly(d) / 12)}`, v: f1(d.principal) })),
       { n: '負債合計', v: f1(D), cls: 'tot' }])}</tbody></table>
     <p class="note">房子、基金、股份是市值，沒賣掉就不是現金。賣掉照市值九折，綁在上面的貸款先還清。</p>` : ''}`;
   }
@@ -205,9 +208,11 @@ export function cardHTML(s: GameState, p: Player, card: CardSpec) {
   const face = (o: (typeof opts)[number]) => {
     const a = o.effects?.flatMap((e) => ('asset' in e ? [e.asset] : 'chance' in e ? e.chance.then.flatMap((x) => ('asset' in x ? [x.asset] : [])) : []))[0];
     return [
-      o.cost?.cash ? `付 ${f1(o.cost.cash)} 萬` : '',
-      a?.debt ? `貸款 ${f1(a.debt.principal)} 萬` : '',
-      a && a.income > 0 ? `每月 +${f1(a.income)} 萬` : '',
+      // 12/08 Louis：房地產、金融要寫價格 → 有貸款（總價和自付不同）就寫總價；沒貸款的投資，付的就是價格
+      a?.debt && a.value > 0 ? `總價 ${money(a.value)}` : '',
+      o.cost?.cash ? `${a?.debt ? '自備' : a && a.value > 0 ? '買進' : '付'} ${money(o.cost.cash)}` : '',
+      a?.debt ? `貸款 ${money(a.debt.principal)}` : '',
+      a && a.income > 0 ? `每月 +${money(a.income)}` : '',
       o.cost?.energy ? `精力 ${o.cost.energy > 0 ? '−' : '+'}${Math.abs(o.cost.energy)}` : '',
     ].filter(Boolean).join('・');
   };

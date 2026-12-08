@@ -6,7 +6,7 @@ import type { Delta, GameEvent, GameState, Layer, Player, Tile } from '../engine
 import { browserContent } from './content.ts';
 import type { CardSpec } from '../engine/index.ts';
 import { Board, TILE_COLOR } from './board.ts';
-import { backHTML, cardHTML, deltaChips, revealHTML, clockText, esc, f1, heavenHTML, legendHTML, meHTML, minisHTML, pickHTML, sg, sheetHTML } from './hud.ts';
+import { backHTML, cardHTML, deltaChips, revealHTML, clockText, esc, f1, heavenHTML, legendHTML, meHTML, minisHTML, money, pickHTML, sgMoney, sg, sheetHTML } from './hud.ts';
 import { bell, isMuted, setMuted, thud, tick, unlockAudio } from './sound.ts';
 
 const params = new URLSearchParams(location.search);
@@ -84,7 +84,7 @@ function startScreen() {
   el.hidden = false;
   el.innerHTML = `<h1>人生流</h1><p class="tag">起點不能選。但這一生，用你的名字來活。</p>
     <div class="box"><h2>你出社會的樣子</h2><div class="job">${esc(job.name)}</div><div>${esc(job.intro)}</div>
-      <div class="k tnum">月薪 ${f1(job.salary)} 萬・生活費 ${f1(job.living)} 萬・現金 ${f1(job.cash)} 萬・精力 ${job.energy}</div></div>
+      <div class="k tnum">月薪 ${money(job.salary)}・生活費 ${money(job.living)}・現金 ${money(job.cash)}・精力 ${job.energy}</div></div>
     <div class="box"><h2>這一生想完成的夢想</h2><div class="dreams">${content.dreams.map((d) => `<button type="button" data-dream="${d.id}" aria-pressed="false">${'★'.repeat(d.star)} ${esc(d.name)}<small>${d.conds.map((c) => esc(c.label)).join('・')}</small></button>`).join('')}</div></div>
     <button class="start" id="go" type="button" disabled>開始這一生</button>
     <p class="tag" style="font-size:12px">22 歲到 70 歲，大約 30 分鐘。時間不會停。</p>`;
@@ -357,14 +357,14 @@ function onEvent(e: GameEvent) {
       if (e.pid === 0) {
         const r = e.record;
         b.after(0, () => {
-          float(0, `${e.age} 歲｜這一年存下 ${sg(r.saved)} 萬`, true);
+          float(0, `${e.age} 歲｜這一年存下 ${sgMoney(r.saved)}`, true);
           toast(`${e.age} 歲結算｜薪水 ${sg(r.salary)}　被動 ${sg(r.passive + r.active)}　生活 ${sg(-r.living)}　還款 ${sg(-r.debtPay)} ＝ 存下 <b>${sg(r.saved)} 萬</b>｜精力 ${sg(e.energyDelta)}`, 5200);
         });
-      } else delta(e.pid, `${sg(e.record.saved)}萬`);
+      } else delta(e.pid, sgMoney(e.record.saved));
       settled = true;
       break;
     case 'loan':
-      if (e.pid === 0) toast(`現金不夠付，自動借了 ${f1(e.amount)} 萬緊急信貸（年利率 ${Math.round(g.content.config.money.emergencyLoanRate * 100)}%）`, 4200);
+      if (e.pid === 0) toast(`現金不夠付，自動借了 ${money(e.amount)}緊急信貸（年利率 ${Math.round(g.content.config.money.emergencyLoanRate * 100)}%）`, 4200);
       break;
     case 'era':
       banner(e.title, e.text);
@@ -387,7 +387,7 @@ function onEvent(e: GameEvent) {
       else b.after(0, () => ending(`${Math.floor(e.age)} 歲，你過勞倒下了。`, e.cause));
       break;
     case 'sell':
-      if (e.pid === 0) toast(`賣掉${esc(e.name)}，拿到 ${f1(e.cash)} 萬`, 2800);
+      if (e.pid === 0) toast(`賣掉${esc(e.name)}，拿到 ${money(e.cash)}`, 2800);
       break;
     case 'end':
       ending('70 歲，這一生走完了。');
