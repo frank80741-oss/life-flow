@@ -341,7 +341,7 @@ function applyEffects(s: GameState, p: Player, effects: Effect[] | undefined, la
     else if ('load' in e) p.mods.push({ kind: 'load', v: e.load.v, untilAge: e.load.years ? age + e.load.years : undefined });
     else if ('market' in e) {
       // 12/04 Louis：「漲 10% 很好，所以我的股票是漲多少？」→ 一項一項寫出你手上的東西變多少錢
-      const hit = p.assets.filter((a) => e.market.kinds.includes(a.kind));
+      const hit = p.assets.filter((a) => e.market.kinds.includes(a.kind) && (!e.market.name || a.name === e.market.name));
       const pc = (v: number) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
       const wan = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v) < 1 ? `${Math.round(Math.abs(v) * 10000).toLocaleString('en-US')} 元` : `${Math.round(Math.abs(v) * 10) / 10} 萬`}`;
       const lines: string[] = [];

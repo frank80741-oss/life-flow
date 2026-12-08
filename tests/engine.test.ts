@@ -4,16 +4,22 @@ import {
   createGame, advance, drain, roll, choose, canChoose, sell, repay, runToEnd, results, makeClock, validate,
   passiveMonthly, expenseMonthly, salaryMonthly, tileAt, previewOption, snapshot, cashflowMonthly, ageOf, pickCat, ringOf,
 } from '../src/engine/index.ts';
-import type { Content } from '../src/engine/index.ts';
+import type { CardSpec, Content } from '../src/engine/index.ts';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
 
 const base = loadContent();
+/** 測試用的固定卡（O04、S03、F02⋯⋯）：12/08 起上線牌組換成改編卡，舊原創初稿不在牌組裡，但測引擎還是用它們 */
+const cardsDir = join(import.meta.dirname, '..', 'content', 'cards');
+const raw: CardSpec[] = readdirSync(cardsDir).filter((f) => f.endsWith('.yaml')).flatMap((f) => parse(readFileSync(join(cardsDir, f), 'utf8')) ?? []);
 /** 只會踩到「早睡一週」的世界：沒有隨機收支，方便算帳 */
 function quiet(): Content {
   const c = structuredClone(base);
   c.config.board.earth = { aware: 1 };
   c.config.board.heaven = { aware: 1 };
   c.config.board.hell = { aware: 1 };
-  c.cards = c.cards.filter((x) => x.id === 'W03');
+  c.cards = raw.filter((x) => x.id === 'W03');
   c.config.eras.enabled = false;
   c.config.difficulty.levels = { normal: { name: '中等', adv: 0, storm: 0 } };
   for (const k of Object.keys(c.config.market) as (keyof typeof c.config.market)[]) c.config.market[k] = { drift: 0, vol: 0 };
@@ -105,7 +111,7 @@ describe('玩家操作', () => {
   it('現金不夠的選項不能選', () => {
     const s = createGame(base, { seed: 'card' });
     const me = s.players[0]!;
-    me.pending = { card: base.cards.find((c) => c.id === 'O04')! };
+    me.pending = { card: raw.find((c) => c.id === 'O04')! };
     me.cash = 10;
     expect(canChoose(s, 0).ok).toBe(false);
     expect(choose(s, 0)).toBe(false);
@@ -160,7 +166,7 @@ describe('平衡第一輪（12/03）', () => {
     const c = quiet();
     c.config.board.earth = {};
     c.config.difficulty.levels = { normal: { name: '中等', adv: 0, storm: 1 } };
-    c.cards = base.cards.filter((x) => x.id === 'S03');   // 冷氣壞了：1 個月支出
+    c.cards = raw.filter((x) => x.id === 'S03');   // 冷氣壞了：1 個月支出
     const s = createGame(c, { seed: 'storm', allAI: true });
     const p = s.players[0]!;
     p.cash = 0;
@@ -201,7 +207,7 @@ describe('平衡第一輪（12/03）', () => {
   it('天堂也有逆境：抽有錢人的問題卡，掉進地獄；離婚財產對半分', () => {
     const c = quiet();
     c.config.board.heaven = { adv: 1 };
-    c.cards = base.cards.filter((x) => x.id === 'F02');
+    c.cards = raw.filter((x) => x.id === 'F02');
     const s = createGame(c, { seed: 'rich', allAI: true, settings: { youngAdversityHalf: false } });
     const p = s.players[0]!;
     p.layer = 'heaven'; p.cash = 1000;
@@ -215,7 +221,7 @@ describe('平衡第一輪（12/03）', () => {
     const s = createGame(quiet(), { seed: 'pv', allAI: true });
     const p = s.players[0]!;
     p.cash = 500;
-    const card = base.cards.find((x) => x.id === 'O04')!;
+    const card = raw.find((x) => x.id === 'O04')!;
     const now = snapshot(s, p), pv = previewOption(s, p, card.options![0]!);
     const loan = (480 / 30 + 480 * 0.022) / 12;
     expect(now.cashflow).toBeCloseTo(cashflowMonthly(p, ageOf(s), s.settings.pension), 2);

@@ -1,0 +1,239 @@
+# 覺察（12/08 改編版：文字重寫、數字改成人生流尺度；逆境的錢用「幾個月支出」）
+# adapted: true＝改編卡
+
+- id: J01
+  tile: aware
+  adapted: true
+  title: 下班後進修
+  text: 公司附近開了職能進修課，讀完有機會加薪。
+  options:
+    - label: 報名
+      cost:
+        cash: 0.6
+        energy: 2
+      effects:
+        - salaryPct:
+            v: 0.05
+      tags:
+        - career
+    - label: 先不要
+      tags:
+        - pass
+  needs:
+    - employed
+- id: J02
+  tile: aware
+  adapted: true
+  title: 學會拆解問題
+  text: 你開始學習把卡住的事拆成小塊，先找出一件今天就能處理的。
+  effects: []
+  once: true
+- id: J03
+  tile: aware
+  adapted: true
+  title: 練習正念
+  text: 你開始學習正念，每天睡前留五分鐘，只是安靜地呼吸。
+  effects: []
+  once: true
+- id: J04
+  tile: aware
+  adapted: true
+  title: 在逆境裡喘口氣
+  text: 事情一時還解決不了。你先去巷口吃了一碗熱湯麵，吃完覺得還撐得下去。
+  effects:
+    - energy: 1
+  needs:
+    - layer:hell
+- id: J05
+  tile: aware
+  adapted: true
+  title: 練習對自己好一點
+  text: 事情沒照計畫走。你開始練習不責怪自己：先寫下能補救的，再讓自己休息。
+  effects:
+    - energy: 1
+  once: true
+  needs:
+    - layer:hell
+- id: J06
+  tile: aware
+  adapted: true
+  title: 練習把煩惱寫下來
+  text: 你開始練習把煩惱寫在紙上。寫完才發現，能走的路比想像中多。
+  effects: []
+  once: true
+- id: J07
+  tile: aware
+  adapted: true
+  title: 新工作的第一個任務
+  text: 新工作的第一個專案順利交出去，主管在群組裡標了你的名字。
+  effects: []
+  once: true
+  needs:
+    - flag:newJob
+- id: J08
+  tile: aware
+  adapted: true
+  title: 找出真正想做的事
+  text: 你開始每週回顧一次自己的生活，慢慢看出最想投入的是什麼。
+  effects: []
+  once: true
+- id: J09
+  tile: aware
+  adapted: true
+  title: 享受休息日
+  text: 難得的休假，你做了自己喜歡的事。
+  effects:
+    - energy: 1
+- id: J10
+  tile: aware
+  adapted: true
+  title: 結婚紀念日
+  text: 結婚紀念日，另一半替你準備了小驚喜，說：「辛苦了。」
+  effects:
+    - energy: 1
+  cooldown: 10
+  needs:
+    - flag:married
+- id: J11
+  tile: aware
+  adapted: true
+  title: 練習一次只做一件事
+  text: 你開始練習一次只做一件事：吃飯就好好吃飯，走路就好好走路。
+  effects: []
+  once: true
+- id: J12
+  tile: aware
+  adapted: true
+  title: 學會排優先順序
+  text: 你開始在週日晚上排好這一週，先做最重要的那一件。
+  effects: []
+  once: true
+- id: J13
+  tile: aware
+  adapted: true
+  title: 踏出第一步
+  text: 放在待辦清單最下面好幾個月的那件事，你今天打開檔案，寫了第一行。
+  effects: []
+  once: true
+- id: J14
+  tile: aware
+  adapted: true
+  title: 練習說出感受
+  text: 你開始學習在不愉快之後問自己：我真正在意的是什麼？
+  effects: []
+  once: true
+- id: J15
+  tile: aware
+  adapted: true
+  title: 每週留一段學習時間
+  text: 你開始在行事曆上固定留一段時間，只用來學新東西。
+  effects: []
+  once: true
+- id: J16
+  tile: aware
+  adapted: true
+  title: 練習把話說清楚
+  text: 你開始學習直接說出自己的需要，對方反而更好配合。
+  effects: []
+  once: true
+- id: J17
+  tile: aware
+  adapted: true
+  title: 跟另一半聊聊
+  text: 你們關掉電視，在陽台聊了一個晚上，才發現好久沒這樣說話了。
+  effects:
+    - energy: 1
+  cooldown: 10
+  needs:
+    - flag:married
+- id: J18
+  tile: aware
+  adapted: true
+  title: 慶祝小事
+  text: 拖了半年的事終於完成，你約了朋友去吃一頓好的。
+  effects: []
+- id: J19
+  tile: aware
+  adapted: true
+  title: 學會定小目標
+  text: 你開始把大計畫拆成三個月內做得到的小目標。
+  effects: []
+  once: true
+- id: J20
+  tile: aware
+  adapted: true
+  title: 完成承諾
+  text: 答應朋友要幫忙看的企劃書，你熬夜看完，寫好意見寄回去。
+  effects: []
+- id: J21
+  tile: aware
+  adapted: true
+  title: 教孩子用零用錢
+  text: 孩子上小學了，你開始每週給零用錢，陪他一起記帳。
+  effects:
+    - living:
+        v: 0.1
+  needs:
+    - flag:childSchool
+- id: J22
+  tile: aware
+  adapted: true
+  title: 練習專注
+  text: 你開始學習專注在一件事情上，練習從關掉手機開始。
+  effects: []
+  once: true
+- id: J23
+  tile: aware
+  adapted: true
+  title: 第一次公開分享
+  text: 你第一次在大家面前分享自己的經驗。
+  effects: []
+  once: true
+- id: J24
+  tile: aware
+  adapted: true
+  title: 收到好消息
+  text: 你做的東西收到了好評。
+  effects: []
+- id: J25
+  tile: aware
+  adapted: true
+  title: 解開工作卡關
+  text: 卡了好幾天的問題，終於想到解法。
+  effects: []
+  needs:
+    - employed
+- id: J26
+  tile: aware
+  adapted: true
+  title: 作品收到肯定
+  text: 有人具體說出你的作品哪裡好。
+  effects: []
+- id: J27
+  tile: aware
+  adapted: true
+  title: 找到合拍的人
+  text: 你在一場講座認識了一個做事方式很合得來的人，交換了聯絡方式。
+  effects: []
+- id: J28
+  tile: aware
+  adapted: true
+  title: 和朋友一起玩
+  text: 和朋友玩了一整晚，很開心。
+  effects:
+    - energy: 1
+- id: J29
+  tile: aware
+  adapted: true
+  title: 工作變順了
+  text: 你把每天重複的工作簡化，省下不少時間。
+  effects: []
+  needs:
+    - employed
+- id: J30
+  tile: aware
+  adapted: true
+  title: 和朋友聊完放鬆
+  text: 跟大學室友講了兩個小時電話，掛掉之後覺得肩膀鬆了。
+  effects:
+    - energy: 1

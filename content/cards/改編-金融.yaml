@@ -1,0 +1,611 @@
+# 機會格・金融（12/08 改編版：結構照財富流原卡，名字、數字、文字全部重寫；台灣真實尺度，萬元、收入每月）
+# adapted: true＝改編卡（開發版換成原卡時也留下來）
+
+- id: N01
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦北辰半導體
+  text: 朋友說「北辰半導體」（晶片代工）前景不錯，問你要不要買一點。過去十年股價在 680–3,000 元之間，現在 2,500 元。
+  options:
+    - label: 買 40 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 北辰半導體
+            kind: stock
+            value: 10
+            income: 0
+            vol: 0.35
+      after: 你下了單，買進北辰半導體。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 120 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 北辰半導體
+            kind: stock
+            value: 30
+            income: 0
+            vol: 0.35
+      after: 你下了單，買進北辰半導體。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N02
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦遠揚航運
+  text: 朋友說「遠揚航運」（貨櫃航運）前景不錯，問你要不要買一點。過去十年股價在 18–230 元之間，現在 45 元。
+  options:
+    - label: 買 2,222 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 遠揚航運
+            kind: stock
+            value: 10
+            income: 0
+            vol: 0.5
+      after: 你下了單，買進遠揚航運。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 6,666 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 遠揚航運
+            kind: stock
+            value: 30
+            income: 0
+            vol: 0.5
+      after: 你下了單，買進遠揚航運。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N03
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦統和食品
+  text: 朋友說「統和食品」（食品和超商）前景不錯，問你要不要買一點。過去十年股價在 55–90 元之間，現在 78 元。每年配息大約 3.5%。
+  options:
+    - label: 買 1,282 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 統和食品
+            kind: stock
+            value: 10
+            income: 0.029
+            vol: 0.12
+      after: 你下了單，買進統和食品。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 3,846 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 統和食品
+            kind: stock
+            value: 30
+            income: 0.088
+            vol: 0.12
+      after: 你下了單，買進統和食品。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N04
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦中聯電信
+  text: 朋友說「中聯電信」（電信）前景不錯，問你要不要買一點。過去十年股價在 95–130 元之間，現在 122 元。每年配息大約 4%。
+  options:
+    - label: 買 819 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 中聯電信
+            kind: stock
+            value: 10
+            income: 0.033
+            vol: 0.08
+      after: 你下了單，買進中聯電信。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 2,459 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 中聯電信
+            kind: stock
+            value: 30
+            income: 0.1
+            vol: 0.08
+      after: 你下了單，買進中聯電信。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N05
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦瑞昇生技
+  text: 朋友說「瑞昇生技」（新藥研發）前景不錯，問你要不要買一點。過去十年股價在 12–160 元之間，現在 38 元。
+  options:
+    - label: 買 2,631 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 瑞昇生技
+            kind: stock
+            value: 10
+            income: 0
+            vol: 0.6
+      after: 你下了單，買進瑞昇生技。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 7,894 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 瑞昇生技
+            kind: stock
+            value: 30
+            income: 0
+            vol: 0.6
+      after: 你下了單，買進瑞昇生技。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N06
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦宏碩電腦
+  text: 朋友說「宏碩電腦」（筆電組裝）前景不錯，問你要不要買一點。過去十年股價在 25–70 元之間，現在 62 元。每年配息大約 3%。
+  options:
+    - label: 買 1,612 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 宏碩電腦
+            kind: stock
+            value: 10
+            income: 0.025
+            vol: 0.25
+      after: 你下了單，買進宏碩電腦。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 4,838 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 宏碩電腦
+            kind: stock
+            value: 30
+            income: 0.075
+            vol: 0.25
+      after: 你下了單，買進宏碩電腦。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N07
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦永祥鋼鐵
+  text: 朋友說「永祥鋼鐵」（鋼鐵）前景不錯，問你要不要買一點。過去十年股價在 18–52 元之間，現在 24 元。每年配息大約 2%。
+  options:
+    - label: 買 4,166 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 永祥鋼鐵
+            kind: stock
+            value: 10
+            income: 0.017
+            vol: 0.3
+      after: 你下了單，買進永祥鋼鐵。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 12,500 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 永祥鋼鐵
+            kind: stock
+            value: 30
+            income: 0.05
+            vol: 0.3
+      after: 你下了單，買進永祥鋼鐵。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N08
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦群光光學
+  text: 朋友說「群光光學」（手機鏡頭）前景不錯，問你要不要買一點。過去十年股價在 1,200–6,000 元之間，現在 2,100 元。
+  options:
+    - label: 買 47 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 群光光學
+            kind: stock
+            value: 10
+            income: 0
+            vol: 0.4
+      after: 你下了單，買進群光光學。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 142 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 群光光學
+            kind: stock
+            value: 30
+            income: 0
+            vol: 0.4
+      after: 你下了單，買進群光光學。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N09
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦華信金控
+  text: 朋友說「華信金控」（銀行和保險）前景不錯，問你要不要買一點。過去十年股價在 14–28 元之間，現在 26 元。每年配息大約 5%。
+  options:
+    - label: 買 3,846 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 華信金控
+            kind: stock
+            value: 10
+            income: 0.042
+            vol: 0.15
+      after: 你下了單，買進華信金控。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 11,538 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 華信金控
+            kind: stock
+            value: 30
+            income: 0.125
+            vol: 0.15
+      after: 你下了單，買進華信金控。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N10
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦日照綠能
+  text: 朋友說「日照綠能」（太陽能）前景不錯，問你要不要買一點。過去十年股價在 8–95 元之間，現在 31 元。
+  options:
+    - label: 買 3,225 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 日照綠能
+            kind: stock
+            value: 10
+            income: 0
+            vol: 0.5
+      after: 你下了單，買進日照綠能。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 9,677 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 日照綠能
+            kind: stock
+            value: 30
+            income: 0
+            vol: 0.5
+      after: 你下了單，買進日照綠能。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N11
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦和隆車業
+  text: 朋友說「和隆車業」（汽車代理）前景不錯，問你要不要買一點。過去十年股價在 180–900 元之間，現在 610 元。每年配息大約 3%。
+  options:
+    - label: 買 163 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 和隆車業
+            kind: stock
+            value: 10
+            income: 0.025
+            vol: 0.2
+      after: 你下了單，買進和隆車業。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 491 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 和隆車業
+            kind: stock
+            value: 30
+            income: 0.075
+            vol: 0.2
+      after: 你下了單，買進和隆車業。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N12
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 朋友推薦星點遊戲
+  text: 朋友說「星點遊戲」（手遊開發）前景不錯，問你要不要買一點。過去十年股價在 40–480 元之間，現在 95 元。
+  options:
+    - label: 買 1,052 股（10 萬）
+      cost:
+        cash: 10
+        energy: 2
+      effects:
+        - asset:
+            name: 星點遊戲
+            kind: stock
+            value: 10
+            income: 0
+            vol: 0.55
+      after: 你下了單，買進星點遊戲。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 買 3,157 股（30 萬）
+      cost:
+        cash: 30
+        energy: 2
+      effects:
+        - asset:
+            name: 星點遊戲
+            kind: stock
+            value: 30
+            income: 0
+            vol: 0.55
+      after: 你下了單，買進星點遊戲。之後每天早上打開手機，第一件事是看它的股價。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N13
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 黃金存摺
+  text: 銀行櫃台在推黃金存摺，行員說最近金價一直在漲，很多人每個月存一點。
+  options:
+    - label: 買 10 萬
+      cost:
+        cash: 10
+      effects:
+        - asset:
+            name: 黃金存摺
+            kind: bond
+            value: 10
+            income: 0
+            drift: 0.04
+            vol: 0.15
+      after: 你的存摺上多了一行：黃金 3.2 公克。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N14
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 網路借貸平台
+  text: 一個網路借貸平台的廣告說：把錢借給小店老闆，年報酬八趴，每個月配息。
+  options:
+    - label: 投 10 萬
+      cost:
+        cash: 10
+      effects:
+        - asset:
+            name: 借貸平台
+            kind: bond
+            value: 10
+            income: 0.07
+        - flag: p2p
+      after: 第一個月，帳戶進來了七百元利息。
+      tags:
+        - invest
+        - risky
+    - label: 不投
+      tags:
+        - pass
+- id: N15
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 理專推薦的連動債
+  text: 理專說這檔連動債保本保息，每年配四趴，五年後還本。
+  options:
+    - label: 買 30 萬
+      cost:
+        cash: 30
+      effects:
+        - asset:
+            name: 連動債
+            kind: bond
+            value: 30
+            income: 0.1
+            vol: 0.1
+      after: 你在一疊文件上簽了十幾個名，理專說這樣就好了。
+      tags:
+        - invest
+    - label: 再想想
+      tags:
+        - pass
+- id: N16
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 全球科技基金
+  text: 理專推薦一檔全球科技基金，說過去十年平均一年漲一成，可以單筆買。
+  options:
+    - label: 買 10 萬
+      cost:
+        cash: 10
+      effects:
+        - asset:
+            name: 全球科技基金
+            kind: fund
+            value: 10
+            income: 0
+            drift: 0.06
+            vol: 0.2
+      after: 你下載了銀行的 App，每天看一次淨值。
+      tags:
+        - invest
+    - label: 買 30 萬
+      cost:
+        cash: 30
+      effects:
+        - asset:
+            name: 全球科技基金
+            kind: fund
+            value: 30
+            income: 0
+            drift: 0.06
+            vol: 0.2
+      after: 你下載了銀行的 App，每天看一次淨值。
+      tags:
+        - invest
+    - label: 不買
+      tags:
+        - pass
+- id: N17
+  tile: opp
+  cat: fin
+  adapted: true
+  title: 美元定存
+  text: 銀行推出美元定存優惠，一年期年利率四趴，但要先把台幣換成美元。
+  options:
+    - label: 存 30 萬
+      cost:
+        cash: 30
+      effects:
+        - asset:
+            name: 美元定存
+            kind: bond
+            value: 30
+            income: 0.1
+            vol: 0.05
+      after: 你換了一萬美元，存摺上的數字突然變得很小。
+      tags:
+        - invest
+    - label: 不換
+      tags:
+        - pass
+- id: N18
+  tile: opp
+  cat: fin
+  adapted: true
+  needs:
+    - "!flag:insured"
+  title: 重大傷病險
+  text: 國中同學現在當保險業務員，約你喝咖啡，建議你買一張重大傷病險，每個月繳保費。
+  options:
+    - label: 投保
+      effects:
+        - flag: insured
+        - living:
+            v: 0.1
+      after: 你在同學的平板上簽名，他說：「希望你永遠用不到。」
+      tags:
+        - safe
+    - label: 先不用
+      tags:
+        - pass

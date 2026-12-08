@@ -1,0 +1,578 @@
+# 機會格・房地產（12/08 改編版：結構照財富流原卡，名字、數字、文字全部重寫；台灣真實尺度，萬元、收入每月）
+# adapted: true＝改編卡（開發版換成原卡時也留下來）
+
+- id: E01
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 台南老公寓兩房
+  text: 巷子裡一間三十年的老公寓兩房，屋主退休要搬回鄉下。附近有公園和傳統市場。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 204
+        energy: 4
+      effects:
+        - asset:
+            name: 台南老公寓兩房
+            kind: property
+            value: 680
+            income: 3.287
+            debt:
+              principal: 476
+              years: 30
+              rate: 0.022
+        - delay:
+            years: 4
+            text: 台南老公寓的房客住滿四年，搬走前把房子打掃得比剛租時還乾淨。
+            then:
+              - energy: 1
+      after: 交屋那天，你在陽台撿到上一任屋主忘了帶走的一盆蘭花。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E02
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 高雄電梯大樓三房
+  text: 高雄新蓋好的電梯大樓，三房兩廳，有中庭和游泳池。仲介說這一區還會再漲。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 320
+        energy: 5
+      effects:
+        - asset:
+            name: 高雄電梯大樓三房
+            kind: property
+            value: 1280
+            income: 4.48
+            drift: 0.035
+            debt:
+              principal: 960
+              years: 30
+              rate: 0.022
+      after: 你站在十八樓的陽台，看得到整片港口的燈。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E03
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 學區旁的一房套房
+  text: 國立大學後門的一房套房，每年開學前就租出去，房客幾乎都是研究生。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 156
+        energy: 4
+      effects:
+        - asset:
+            name: 學區旁的一房套房
+            kind: property
+            value: 520
+            income: 2.73
+            debt:
+              principal: 364
+              years: 30
+              rate: 0.022
+      after: 第一位房客是念化學的研究生，搬進來那天帶了一整箱書。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E04
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 觀光區的日租套房
+  text: 老街附近一間兩房，可以做合法日租。旅客多，但每一組退房都要有人打掃、換床單。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 234
+        energy: 8
+      effects:
+        - asset:
+            name: 觀光區的日租套房
+            kind: property
+            value: 780
+            income: 6.695
+            workload: 1
+            debt:
+              principal: 546
+              years: 30
+              rate: 0.022
+      after: 你學會了十分鐘鋪好一張床，也收到第一則五星評價。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E05
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 透天厝改八間雅房
+  text: 一棟四層透天，屋主已經隔成八間雅房出租。房客多，水電、修繕要有人處理。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 480
+        energy: 10
+      effects:
+        - asset:
+            name: 透天厝改八間雅房
+            kind: property
+            value: 1600
+            income: 10.4
+            workload: 1
+            debt:
+              principal: 1120
+              years: 30
+              rate: 0.022
+        - delay:
+            years: 2
+            text: 透天厝有一間雅房的房客半夜打給你：熱水器壞了。
+            then:
+              - cash: -2
+              - energy: -1
+      after: 八位房客的名字你記了一個禮拜才記熟。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E06
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 竹北的三房新成屋
+  text: 科學園區旁的新成屋，三房平車。工程師搶著住，房價這幾年一直往上走。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 360
+        energy: 5
+      effects:
+        - asset:
+            name: 竹北的三房新成屋
+            kind: property
+            value: 1800
+            income: 5.25
+            drift: 0.045
+            debt:
+              principal: 1440
+              years: 30
+              rate: 0.022
+      after: 交屋驗屋那天，隔壁鄰居也是來買來出租的。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E07
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 老社區的三房
+  text: 老社區裡的三房兩廳，屋況普通，但離捷運和市場都近，適合一家人租。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 294
+        energy: 4
+      effects:
+        - asset:
+            name: 老社區的三房
+            kind: property
+            value: 980
+            income: 4.328
+            debt:
+              principal: 686
+              years: 30
+              rate: 0.022
+      after: 來看房的一家四口，小女兒一進門就跑去看陽台的魚缸。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E08
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 醫院旁的一房
+  text: 大醫院對面的一房，房客多半是輪班的護理師，最在意安不安靜。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 168
+        energy: 4
+      effects:
+        - asset:
+            name: 醫院旁的一房
+            kind: property
+            value: 560
+            income: 2.847
+            debt:
+              principal: 392
+              years: 30
+              rate: 0.022
+      after: 你把窗戶換成氣密窗，房客說終於可以白天睡覺了。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E09
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 科大旁的一房
+  text: 科技大學旁的一房，便宜、好租，但每年都要換一次房客。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 144
+        energy: 4
+      effects:
+        - asset:
+            name: 科大旁的一房
+            kind: property
+            value: 480
+            income: 2.6
+            debt:
+              principal: 336
+              years: 30
+              rate: 0.022
+      after: 你在門上貼了一張紙：垃圾車晚上七點十分來。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E10
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 包租給社會住宅
+  text: 政府的社宅包租代管在找房子：租金穩定、有稅務優惠，房客由代管公司處理。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 330
+        energy: 3
+      effects:
+        - asset:
+            name: 包租給社會住宅
+            kind: property
+            value: 1100
+            income: 4.675
+            debt:
+              principal: 770
+              years: 30
+              rate: 0.022
+      after: 簽完約，代管公司說：之後有事打給我們就好。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E11
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 溫泉區整層日租
+  text: 溫泉區的一整層四房，裝潢成日租，假日一房難求，平日比較冷清。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 450
+        energy: 8
+      effects:
+        - asset:
+            name: 溫泉區整層日租
+            kind: property
+            value: 1500
+            income: 11.625
+            workload: 1
+            debt:
+              principal: 1050
+              years: 30
+              rate: 0.022
+      after: 第一組客人是三代同堂，阿嬤說浴室的窗景很像她年輕時去過的日本。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E12
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 工業區旁的兩房
+  text: 工業區旁邊的兩房，附近工廠的外派工程師常常在找短期租屋。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 186
+        energy: 4
+      effects:
+        - asset:
+            name: 工業區旁的兩房
+            kind: property
+            value: 620
+            income: 3.152
+            debt:
+              principal: 434
+              years: 30
+              rate: 0.022
+      after: 房客是從越南來支援的工程師，搬走前送了你一包咖啡豆。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E13
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 菜市場旁的兩房
+  text: 菜市場樓上的兩房，早上有點吵，但出門買菜、吃早餐都方便。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 195
+        energy: 4
+      effects:
+        - asset:
+            name: 菜市場旁的兩房
+            kind: property
+            value: 650
+            income: 3.142
+            debt:
+              principal: 455
+              years: 30
+              rate: 0.022
+      after: 早上六點，樓下賣菜的阿姨已經在喊價。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E14
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 都更區的老房子
+  text: 一間在都更範圍裡的老平房，屋況很差、租金很低，價格也不高。鄰居說都更談了十年還沒談成。
+  options:
+    - label: 買下來
+      cost:
+        cash: 350
+        energy: 4
+      effects:
+        - asset:
+            name: 都更區老房子
+            kind: property
+            value: 350
+            income: 0.7
+        - flag: oldHouse
+      after: 你去看房那天，隔壁阿伯說：「等都更喔？我等二十年了。」
+      tags:
+        - invest
+    - label: 先不要
+      tags:
+        - pass
+- id: E15
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 四房整層租給家庭
+  text: 一整層四房，適合大家庭。房客一住就是好幾年，很少換人。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 360
+        energy: 5
+      effects:
+        - asset:
+            name: 四房整層租給家庭
+            kind: property
+            value: 1200
+            income: 5.3
+            debt:
+              principal: 840
+              years: 30
+              rate: 0.022
+      after: 房客一家五口搬進來，第一個週末就在陽台種滿了香草。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E16
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 重劃區的兩房新成屋
+  text: 新重劃區的兩房，周邊還在蓋，房價每年往上調。現在租金還不高。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 180
+        energy: 4
+      effects:
+        - asset:
+            name: 重劃區的兩房新成屋
+            kind: property
+            value: 900
+            income: 2.7
+            drift: 0.045
+            debt:
+              principal: 720
+              years: 30
+              rate: 0.022
+      after: 交屋那天，對面的空地正在打地基。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E17
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 整棟學生宿舍
+  text: 大學城旁邊一整棟學生宿舍，四十間房，連管理員一起賣。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 1560
+        energy: 14
+      effects:
+        - asset:
+            name: 整棟學生宿舍
+            kind: property
+            value: 5200
+            income: 31.633
+            workload: 1
+            debt:
+              principal: 3640
+              years: 30
+              rate: 0.022
+      after: 開學那週，一樓大廳堆滿了行李箱和電風扇。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E18
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 老旅社改成套房
+  text: 火車站後面的老旅社要賣，已經改成十二間小套房出租。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 840
+        energy: 12
+      effects:
+        - asset:
+            name: 老旅社改成套房
+            kind: property
+            value: 2800
+            income: 17.5
+            workload: 1
+            debt:
+              principal: 1960
+              years: 30
+              rate: 0.022
+      after: 你在每間房門口換了新的電子鎖，舊鑰匙裝滿了一整個鐵盒。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E19
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 車站前的一房
+  text: 火車站前的一房，通勤族很愛，房客常常是剛出社會的年輕人。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 162
+        energy: 4
+      effects:
+        - asset:
+            name: 車站前的一房
+            kind: property
+            value: 540
+            income: 2.7
+            debt:
+              principal: 378
+              years: 30
+              rate: 0.022
+      after: 第一位房客是剛考上公務員的年輕人，說每天可以多睡二十分鐘。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass
+- id: E20
+  tile: opp
+  cat: estate
+  adapted: true
+  title: 一樓小店面
+  text: 住宅區一樓的小店面，現在租給一間早餐店，租約還有三年。
+  options:
+    - label: 買下來出租
+      cost:
+        cash: 330
+        energy: 4
+      effects:
+        - asset:
+            name: 一樓小店面
+            kind: property
+            value: 1100
+            income: 5.317
+            debt:
+              principal: 770
+              years: 30
+              rate: 0.022
+      after: 早餐店老闆說，以後房東來吃蛋餅都加一顆蛋。
+      tags:
+        - invest
+        - leverage
+    - label: 先不要
+      tags:
+        - pass

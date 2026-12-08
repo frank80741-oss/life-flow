@@ -1,0 +1,514 @@
+# 機會格・副業（12/08 改編版：結構照財富流原卡，名字、數字、文字全部重寫；台灣真實尺度，萬元、收入每月）
+# adapted: true＝改編卡（開發版換成原卡時也留下來）
+
+- id: P01
+  tile: opp
+  cat: side
+  adapted: true
+  title: 幫公司做簡報
+  text: 別的部門主管看過你做的簡報，私下問你能不能幫他們接案。
+  options:
+    - label: 接下來
+      cost:
+        energy: 6
+      effects:
+        - asset:
+            name: 幫公司做簡報
+            kind: side
+            value: 0
+            income: 0.4
+            workload: 1
+            active: true
+      after: 你做到半夜兩點，交出去的簡報被主管拿去跟老闆報告。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P02
+  tile: opp
+  cat: side
+  adapted: true
+  title: 週末日語導覽
+  text: 你日文不錯，旅行社問你週末能不能帶日本客人走老街。
+  options:
+    - label: 報名導覽員課程，接下來
+      cost:
+        cash: 0.5
+        energy: 8
+      effects:
+        - asset:
+            name: 週末日語導覽
+            kind: side
+            value: 0.5
+            income: 0.5
+            workload: 1
+            active: true
+        - delay:
+            years: 3
+            text: 帶團第三年，有位日本客人寄來一封手寫信，說今年還要再來。
+            then:
+              - energy: 1
+      after: 第一團是六位退休老師，在廟口吃了三碗肉圓。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P03
+  tile: opp
+  cat: side
+  adapted: true
+  title: 有聲書錄音
+  text: 有聲書平台在找念稿的人，一本書錄完有固定稿費。要先買一支好麥克風。
+  options:
+    - label: 接下來
+      cost:
+        cash: 2
+        energy: 4
+      effects:
+        - asset:
+            name: 有聲書錄音
+            kind: side
+            value: 2
+            income: 0.3
+            workload: 1
+            active: true
+      after: 你把衣櫃清空當錄音室，錄到一半樓下的狗開始叫。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P04
+  tile: opp
+  cat: side
+  adapted: true
+  title: 寫電子報
+  text: 你把工作上學到的東西寫成電子報，有讀者問能不能付費訂閱。
+  options:
+    - label: 接下來
+      cost:
+        energy: 6
+      effects:
+        - asset:
+            name: 寫電子報
+            kind: side
+            value: 0
+            income: 0.3
+            workload: 1
+            active: true
+        - delay:
+            years: 2
+            text: 電子報訂閱破千，有品牌來問能不能合作。
+            then:
+              - cash: 3
+      after: 第一期付費電子報寄出去，有十二個人打開。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P05
+  tile: opp
+  cat: side
+  adapted: true
+  title: 到府整理收納
+  text: 朋友看過你家的衣櫃，問你週末能不能幫她整理。之後一傳十、十傳百。
+  options:
+    - label: 接下來
+      cost:
+        cash: 0.3
+        energy: 6
+      effects:
+        - asset:
+            name: 到府整理收納
+            kind: side
+            value: 0.3
+            income: 0.35
+            workload: 1
+            active: true
+      after: 你幫一位媽媽整理完兒童房，她站在門口說：「原來地板是這個顏色。」
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P06
+  tile: opp
+  cat: side
+  adapted: true
+  title: 假日市集賣滷味
+  text: 你家的滷味是阿嬤傳下來的。假日市集有一個攤位空出來。
+  options:
+    - label: 接下來
+      cost:
+        cash: 3
+        energy: 8
+      effects:
+        - asset:
+            name: 假日市集賣滷味
+            kind: side
+            value: 3
+            income: 0.5
+            workload: 1
+            active: true
+      after: 第一天兩點就賣完了，你蹲在攤位後面把鍋子刷乾淨。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P07
+  tile: opp
+  cat: side
+  adapted: true
+  title: 接 logo 設計案
+  text: 開店的朋友問你能不能幫他設計招牌，之後他的朋友也來找你。
+  options:
+    - label: 接下來
+      cost:
+        energy: 6
+      effects:
+        - asset:
+            name: 接 logo 設計案
+            kind: side
+            value: 0
+            income: 0.4
+            workload: 1
+            active: true
+      after: 你設計的 logo 被印在第一個紙杯上，朋友拍照傳給你。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P08
+  tile: opp
+  cat: side
+  adapted: true
+  title: 幫朋友的團購跑單
+  text: 朋友在做生鮮團購，問你要不要在公司幫忙揪團，每單抽成。
+  options:
+    - label: 接下來
+      cost:
+        cash: 0.3
+        energy: 6
+      effects:
+        - asset:
+            name: 幫朋友的團購跑單
+            kind: side
+            value: 0.3
+            income: 0.3
+            workload: 1
+            active: true
+      after: 午休時間，你在茶水間發了一整疊訂購單。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P09
+  tile: opp
+  cat: side
+  adapted: true
+  title: 補習班招生顧問
+  text: 補習班老闆說，你介紹一個學生就給一筆介紹費。
+  options:
+    - label: 接下來
+      cost:
+        energy: 5
+      effects:
+        - asset:
+            name: 補習班招生顧問
+            kind: side
+            value: 0
+            income: 0.25
+            workload: 1
+            active: true
+      after: 你在社區群組貼了招生資訊，晚上有三位家長私訊你。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P10
+  tile: opp
+  cat: side
+  adapted: true
+  title: 二手精品代購
+  text: 你常逛二手精品店，朋友開始託你幫忙挑包包、手錶。
+  options:
+    - label: 接下來
+      cost:
+        cash: 1
+        energy: 6
+      effects:
+        - asset:
+            name: 二手精品代購
+            kind: side
+            value: 1
+            income: 0.35
+            workload: 1
+            active: true
+      after: 你第一次幫人驗真假，對著燈看了半小時的車線。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P11
+  tile: opp
+  cat: side
+  adapted: true
+  title: 下班跑外送
+  text: 外送平台在招人，下班後騎兩三個小時，跑一單算一單。
+  options:
+    - label: 接下來
+      cost:
+        energy: 10
+      effects:
+        - asset:
+            name: 下班跑外送
+            kind: side
+            value: 0
+            income: 0.6
+            workload: 1
+            active: true
+        - delay:
+            years: 2
+            text: 下大雨那天，你在路口滑倒，休息了兩個禮拜才敢再騎。
+            then:
+              - energy: -2
+      after: 第一天跑了十二單，回到家腳還在發抖。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P12
+  tile: opp
+  cat: side
+  adapted: true
+  title: 週末婚禮跟拍
+  text: 攝影社的學長問你要不要一起接婚禮跟拍。要先買一顆好鏡頭。
+  options:
+    - label: 接下來
+      cost:
+        cash: 5
+        energy: 8
+      effects:
+        - asset:
+            name: 週末婚禮跟拍
+            kind: side
+            value: 5
+            income: 0.6
+            workload: 1
+            active: true
+      after: 你拍到新娘爸爸偷偷擦眼淚，新人說那是整本相簿最喜歡的一張。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P13
+  tile: opp
+  cat: side
+  adapted: true
+  title: 尾牙、婚禮主持
+  text: 同事婚禮你當了一次主持人，之後好幾個人來問你的檔期。
+  options:
+    - label: 接下來
+      cost:
+        energy: 8
+      effects:
+        - asset:
+            name: 尾牙、婚禮主持
+            kind: side
+            value: 0
+            income: 0.5
+            workload: 1
+            active: true
+      after: 那場婚禮的新郎緊張到忘詞，你接了一句，全場大笑。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P14
+  tile: opp
+  cat: side
+  adapted: true
+  title: 網拍商品修圖
+  text: 網拍賣家在找人修商品照，一張照片算一次錢。
+  options:
+    - label: 接下來
+      cost:
+        energy: 5
+      effects:
+        - asset:
+            name: 網拍商品修圖
+            kind: side
+            value: 0
+            income: 0.3
+            workload: 1
+            active: true
+      after: 你修了三百張襪子的照片，晚上做夢都是襪子。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P15
+  tile: opp
+  cat: side
+  adapted: true
+  title: 技術文件翻譯
+  text: 翻譯社在找懂你這一行的譯者，專業文件稿費比較高。
+  options:
+    - label: 接下來
+      cost:
+        energy: 8
+      effects:
+        - asset:
+            name: 技術文件翻譯
+            kind: side
+            value: 0
+            income: 0.5
+            workload: 1
+            active: true
+      after: 你查了一整晚的專有名詞，終於把四十頁交出去。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P16
+  tile: opp
+  cat: side
+  adapted: true
+  needs:
+    - has:car
+  title: 週末開多元計程車
+  text: 你有車，朋友說週末開多元計程車，一天跑下來不無小補。
+  options:
+    - label: 接下來
+      cost:
+        energy: 10
+      effects:
+        - asset:
+            name: 週末開多元計程車
+            kind: side
+            value: 0
+            income: 0.6
+            workload: 1
+            active: true
+      after: 你載到一位要去醫院生產的孕婦，一路開得比平常還穩。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P17
+  tile: opp
+  cat: side
+  adapted: true
+  title: 晚上直播賣衣服
+  text: 開服飾店的朋友想找人晚上直播賣衣服，底薪加抽成。
+  options:
+    - label: 接下來
+      cost:
+        cash: 1
+        energy: 6
+      effects:
+        - asset:
+            name: 晚上直播賣衣服
+            kind: side
+            value: 1
+            income: 0.35
+            workload: 1
+            active: true
+      after: 第一場直播只有九個人在看，其中三個是你家人。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P18
+  tile: opp
+  cat: side
+  adapted: true
+  title: 線上家教
+  text: 家教平台在找老師，一週幾個晚上，在家就能上課。
+  options:
+    - label: 接下來
+      cost:
+        energy: 6
+      effects:
+        - asset:
+            name: 線上家教
+            kind: side
+            value: 0
+            income: 0.45
+            workload: 1
+            active: true
+      after: 你的第一個學生是國三生，上完課跟你說他終於聽懂二次函數。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P19
+  tile: opp
+  cat: side
+  adapted: true
+  title: 幫小店設定 AI 客服
+  text: 你會用 AI 工具，巷口幾間小店問你能不能幫他們設定自動回訊息。
+  options:
+    - label: 接下來
+      cost:
+        cash: 0.5
+        energy: 8
+      effects:
+        - asset:
+            name: 幫小店設定 AI 客服
+            kind: side
+            value: 0.5
+            income: 0.7
+            workload: 1
+            active: true
+      after: 早餐店的 LINE 開始自動回覆菜單，老闆娘說終於可以專心煎蛋。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass
+- id: P20
+  tile: opp
+  cat: side
+  adapted: true
+  title: 幫 YouTuber 剪片
+  text: 一位剛起步的 YouTuber 在找剪輯師，一支片算一次錢。
+  options:
+    - label: 接下來
+      cost:
+        energy: 6
+      effects:
+        - asset:
+            name: 幫 YouTuber 剪片
+            kind: side
+            value: 0
+            income: 0.35
+            workload: 1
+            active: true
+        - delay:
+            years: 2
+            text: 你剪片的那個頻道突然爆紅，YouTuber 包了一個大紅包給你。
+            then:
+              - cash: 2
+      after: 你剪的第一支片上架，留言區有人說剪得很順。
+      tags:
+        - invest
+    - label: 下班想休息
+      tags:
+        - pass

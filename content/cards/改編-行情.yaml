@@ -1,0 +1,270 @@
+# 行情（12/08 改編版：文字重寫、數字改成人生流尺度；逆境的錢用「幾個月支出」）
+# adapted: true＝改編卡
+
+- id: K01
+  tile: mkt
+  adapted: true
+  title: 股市上漲
+  text: 股市這陣子一路走高。
+  effects:
+    - market:
+        kinds:
+          - stock
+        pct: 0.25
+- id: K02
+  tile: mkt
+  adapted: true
+  title: 股市上漲
+  text: 股市這陣子一路走高。
+  effects:
+    - market:
+        kinds:
+          - stock
+        pct: 0.1
+- id: K03
+  tile: mkt
+  adapted: true
+  title: 房價下跌
+  text: 房價這陣子往下修。
+  effects:
+    - market:
+        kinds:
+          - property
+          - home
+        pct: -0.1
+- id: K04
+  tile: mkt
+  adapted: true
+  title: 租屋市場變熱
+  text: 租屋市場變熱，房租可以調高一點。
+  effects:
+    - market:
+        kinds:
+          - property
+        pct: 0
+        income: 0.03
+- id: K05
+  tile: mkt
+  adapted: true
+  title: 銀行降息
+  text: 銀行降息，房貸利息變少了。
+  effects:
+    - debtRate: -0.005
+- id: K06
+  tile: mkt
+  adapted: true
+  title: 借貸平台倒了
+  text: 你投資的網路借貸平台突然關站，負責人聯絡不上，錢拿不回來。
+  effects:
+    - market:
+        kinds:
+          - bond
+        pct: -1
+        income: -1
+        name: 借貸平台
+  needs:
+    - flag:p2p
+  weight: heavy
+- id: K07
+  tile: mkt
+  adapted: true
+  title: 房價上漲
+  text: 房價這陣子往上漲。
+  effects:
+    - market:
+        kinds:
+          - property
+          - home
+        pct: 0.02
+- id: K08
+  tile: mkt
+  adapted: true
+  title: 房價下跌
+  text: 房價這陣子往下修。
+  effects:
+    - market:
+        kinds:
+          - property
+          - home
+        pct: -0.04
+- id: K09
+  tile: mkt
+  adapted: true
+  title: 借貸平台配息變多
+  text: 你投資的借貸平台說借款人還款很準時，這個月起配息調高。
+  effects:
+    - market:
+        kinds:
+          - bond
+        pct: 0
+        income: 0.2
+        name: 借貸平台
+  needs:
+    - flag:p2p
+- id: K10
+  tile: mkt
+  adapted: true
+  title: 房價下跌
+  text: 房價這陣子往下修。
+  effects:
+    - market:
+        kinds:
+          - property
+          - home
+        pct: -0.02
+- id: K11
+  tile: mkt
+  adapted: true
+  title: 股市下跌
+  text: 股市這陣子一路下跌。
+  effects:
+    - market:
+        kinds:
+          - stock
+        pct: -0.05
+- id: K12
+  tile: mkt
+  adapted: true
+  title: 房價上漲
+  text: 房價這陣子往上漲。
+  effects:
+    - market:
+        kinds:
+          - property
+          - home
+        pct: 0.05
+- id: K13
+  tile: mkt
+  adapted: true
+  title: 股市下跌
+  text: 股市這陣子一路下跌。
+  effects:
+    - market:
+        kinds:
+          - stock
+        pct: -0.15
+- id: K14
+  tile: mkt
+  adapted: true
+  title: 股市下跌
+  text: 股市這陣子一路下跌。
+  effects:
+    - market:
+        kinds:
+          - stock
+        pct: -0.3
+- id: K15
+  tile: mkt
+  adapted: true
+  title: 股市上漲
+  text: 股市這陣子一路走高。
+  effects:
+    - market:
+        kinds:
+          - stock
+        pct: 0.15
+- id: K16
+  tile: mkt
+  adapted: true
+  title: 房價上漲
+  text: 房價這陣子往上漲。
+  effects:
+    - market:
+        kinds:
+          - property
+          - home
+        pct: 0.14
+- id: K17
+  tile: mkt
+  adapted: true
+  title: 房價下跌
+  text: 房價這陣子往下修。
+  effects:
+    - market:
+        kinds:
+          - property
+          - home
+        pct: -0.17
+- id: K18
+  tile: mkt
+  adapted: true
+  title: 基金配息變少
+  text: 你買的基金配息變少了。
+  effects:
+    - market:
+        kinds:
+          - fund
+        pct: 0
+        income: -0.1
+  needs:
+    - has:fund
+- id: K19
+  tile: mkt
+  adapted: true
+  title: 房價上漲
+  text: 房價這陣子往上漲。
+  effects:
+    - market:
+        kinds:
+          - property
+          - home
+        pct: 0.15
+- id: K20
+  tile: mkt
+  adapted: true
+  title: 老房子要都更了
+  text: 都更區那間老房子終於談成了，建商先發下一筆拆遷補償金。
+  needs:
+    - has:property
+    - flag:oldHouse
+  effects:
+    - cash: 200
+  once: true
+  weight: mid
+- id: K21
+  tile: mkt
+  adapted: true
+  title: 持股出了狀況
+  text: 你手上的股票有一家財報出了問題，連著好幾天跌停。
+  needs:
+    - has:stock
+  effects:
+    - market:
+        kinds:
+          - stock
+        pct: -0.2
+- id: K22
+  tile: mkt
+  adapted: true
+  title: 房價上漲
+  text: 房價這陣子往上漲。
+  effects:
+    - market:
+        kinds:
+          - property
+          - home
+        pct: 0.11
+- id: K23
+  tile: mkt
+  adapted: true
+  title: 租屋市場變冷
+  text: 租屋市場變冷，房租得降一點。
+  effects:
+    - market:
+        kinds:
+          - property
+        pct: 0
+        income: -0.02
+- id: K24
+  tile: mkt
+  adapted: true
+  title: 基金配息變多
+  text: 你買的基金配息變多了。
+  effects:
+    - market:
+        kinds:
+          - fund
+        pct: 0
+        income: 0.1
+  needs:
+    - has:fund

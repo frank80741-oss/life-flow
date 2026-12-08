@@ -210,7 +210,7 @@ export function cardHTML(s: GameState, p: Player, card: CardSpec) {
     return [
       // 12/08 Louis：房地產、金融要寫價格 → 有貸款（總價和自付不同）就寫總價；沒貸款的投資，付的就是價格
       a?.debt && a.value > 0 ? `總價 ${money(a.value)}` : '',
-      o.cost?.cash ? `${a?.debt ? '自備' : a && a.value > 0 ? '買進' : '付'} ${money(o.cost.cash)}` : '',
+      o.cost?.cash ? `${a?.debt ? '自備' : a && a.value > 0 && a.kind !== 'side' ? '買進' : '付'} ${money(o.cost.cash)}` : '',
       a?.debt ? `貸款 ${money(a.debt.principal)}` : '',
       a && a.income > 0 ? `每月 +${money(a.income)}` : '',
       o.cost?.energy ? `精力 ${o.cost.energy > 0 ? '−' : '+'}${Math.abs(o.cost.energy)}` : '',

@@ -30,7 +30,7 @@ export type Effect =
   | { living: { v: number; years?: number } }
   | { load: { v: number; years?: number } }
   /** 市值變 1＋pct 倍；income 有寫的話，每月收入也變 1＋income 倍（行情卡：租金、配息變化） */
-  | { market: { kinds: AssetKind[]; pct: number; income?: number } }
+  | { market: { kinds: AssetKind[]; pct: number; income?: number; /** 只動這個名字的資產（例：借貸平台倒了不該連定存一起歸零） */ name?: string } }
   /** 銀行貸款利率加減（行情卡：升息、降息），不會低於 0 */
   | { debtRate: number }
   | { unemployed: true }
@@ -68,6 +68,10 @@ export interface CardSpec {
   weight?: Weight;
   options?: OptionSpec[];
   effects?: Effect[];
+  /** 逆境的輕重（12/04）：light 小事只在人間風雨格；heavy 大事放逆境、天堂逆境、地獄逆境。沒寫四種都放 */
+  sev?: 'light' | 'heavy';
+  /** 12/08 改編卡（財富流原卡改名字、數字、文字）：開發版換成原卡時也留下來，取代對應的原卡 */
+  adapted?: boolean;
 }
 
 export interface JobSpec {

@@ -1,0 +1,584 @@
+# 大機會格（天堂）（12/08 改編版：結構照財富流原卡，名字、數字、文字全部重寫；台灣真實尺度，萬元、收入每月）
+# adapted: true＝改編卡（開發版換成原卡時也留下來）
+
+- id: G01
+  tile: big
+  cat: biz
+  adapted: true
+  title: 收購連鎖安親班
+  text: 一家有五間分校的安親班，創辦人要退休，想找人接手經營團隊。
+  options:
+    - label: 投入
+      cost:
+        cash: 300
+        energy: 15
+      effects:
+        - asset:
+            name: 連鎖安親班
+            kind: business
+            value: 300
+            income: 4.5
+      after: 交接那天，五位分校主任一起來跟你吃了頓飯。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G02
+  tile: big
+  cat: biz
+  adapted: true
+  title: 投資長照機構
+  text: 一間評鑑優等的長照機構要擴建新院區，找大股東。
+  options:
+    - label: 投入
+      cost:
+        cash: 1000
+        energy: 20
+      effects:
+        - asset:
+            name: 長照機構
+            kind: business
+            value: 1000
+            income: 14
+      after: 新院區動土那天，住民阿嬤坐著輪椅來看，說要住有窗戶的那間。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G03
+  tile: big
+  cat: biz
+  adapted: true
+  title: 智慧農業新創
+  text: 一間用感測器幫農夫管田的新創在募 A 輪，找你領投。
+  options:
+    - label: 投入
+      cost:
+        cash: 300
+        energy: 8
+      effects:
+        - chance:
+            p: 0.4
+            then:
+              - asset:
+                  name: 智慧農業股份
+                  kind: stock
+                  value: 1200
+                  income: 0
+                  vol: 0.5
+            else:
+              - asset:
+                  name: 智慧農業股份
+                  kind: stock
+                  value: 30
+                  income: 0
+                  vol: 0.5
+      after: 你跟創辦人去田裡看感測器，鞋子陷進泥巴裡拔不出來。
+      tags:
+        - invest
+        - risky
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G04
+  tile: big
+  cat: biz
+  adapted: true
+  title: 語言學習平台
+  text: 一個線上語言學習平台的會員破十萬，要找策略投資人擴張到東南亞。
+  options:
+    - label: 投入
+      cost:
+        cash: 500
+        energy: 12
+      effects:
+        - asset:
+            name: 語言學習平台
+            kind: business
+            value: 500
+            income: 7.9
+      after: 你在平台上學了第一堂泰文課。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G05
+  tile: big
+  cat: biz
+  adapted: true
+  title: 峇里島靜修一個月
+  text: 朋友邀你去峇里島的瑜伽靜修中心住一個月，沒有網路、早睡早起。
+  options:
+    - label: 去
+      cost:
+        cash: 30
+        energy: -12
+      effects:
+        - flag: g05-done
+      after: 第一週你一直想看手機，第三週開始，你會在日出前自己醒來。
+      tags:
+        - fun
+    - label: 下次吧
+      tags:
+        - pass
+- id: G06
+  tile: big
+  cat: biz
+  adapted: true
+  title: 農用無人機公司
+  text: 一間幫農地噴藥的無人機公司，訂單排到明年，要找資金買新機隊。
+  options:
+    - label: 投入
+      cost:
+        cash: 500
+        energy: 12
+      effects:
+        - asset:
+            name: 農用無人機公司
+            kind: business
+            value: 500
+            income: 7
+      after: 你看著十架無人機同時起飛，在稻田上排成一直線。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G07
+  tile: big
+  cat: biz
+  adapted: true
+  title: 投資一部電影
+  text: 一位導演朋友的新電影還差一筆製作費，找你當出品人。
+  options:
+    - label: 投入
+      cost:
+        cash: 800
+        energy: 15
+      effects:
+        - chance:
+            p: 0.35
+            then:
+              - asset:
+                  name: 電影投資
+                  kind: business
+                  value: 800
+                  income: 20
+            else:
+              - asset:
+                  name: 電影投資
+                  kind: business
+                  value: 100
+                  income: 0
+      after: 首映那晚，片尾字幕跑過你的名字。
+      tags:
+        - invest
+        - risky
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G08
+  tile: big
+  cat: biz
+  adapted: true
+  title: 屋頂太陽能電廠
+  text: 一間能源公司在找人投資工廠屋頂的太陽能板，電賣給台電，合約二十年。
+  options:
+    - label: 投入
+      cost:
+        cash: 200
+        energy: 5
+      effects:
+        - asset:
+            name: 屋頂太陽能電廠
+            kind: business
+            value: 200
+            income: 2.4
+      after: 你站在工廠屋頂，整片太陽能板反射著中午的光。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G09
+  tile: big
+  cat: biz
+  adapted: true
+  title: 走完一條朝聖之路
+  text: 你一直想走的那條八百公里朝聖之路，今年終於排得出時間。
+  options:
+    - label: 去
+      cost:
+        cash: 60
+        energy: -15
+      effects:
+        - flag: g09-done
+      after: 走到第三十天，你在終點的廣場坐了一整個下午。
+      tags:
+        - fun
+    - label: 下次吧
+      tags:
+        - pass
+- id: G10
+  tile: big
+  cat: biz
+  adapted: true
+  title: 生技公司私募
+  text: 一間在做新藥臨床試驗的生技公司要私募，三期試驗過了就會大漲。
+  options:
+    - label: 投入
+      cost:
+        cash: 3000
+        energy: 12
+      effects:
+        - chance:
+            p: 0.3
+            then:
+              - asset:
+                  name: 生技股份
+                  kind: stock
+                  value: 12000
+                  income: 0
+                  vol: 0.5
+            else:
+              - asset:
+                  name: 生技股份
+                  kind: stock
+                  value: 300
+                  income: 0
+                  vol: 0.5
+      after: 你讀了三遍試驗報告，還是只看懂一半。
+      tags:
+        - invest
+        - risky
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G11
+  tile: big
+  cat: biz
+  adapted: true
+  title: 合資開牙醫診所
+  text: 兩位牙醫師要開一間有植牙設備的診所，找你出資、他們看診。
+  options:
+    - label: 投入
+      cost:
+        cash: 500
+        energy: 15
+      effects:
+        - asset:
+            name: 牙醫診所
+            kind: business
+            value: 500
+            income: 7.5
+      after: 診所開幕那天，第一位病人是你自己，順便洗了牙。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G12
+  tile: big
+  cat: biz
+  adapted: true
+  title: 偏鄉義診兩週
+  text: 一個醫療團要去偏鄉義診，需要人幫忙整理物資、陪長輩排隊。
+  options:
+    - label: 去
+      cost:
+        cash: 20
+        energy: -10
+      effects:
+        - flag: g12-done
+      after: 最後一天，一位阿公拉著你的手說：「明年還要來喔。」
+      tags:
+        - fun
+    - label: 下次吧
+      tags:
+        - pass
+- id: G13
+  tile: big
+  cat: biz
+  adapted: true
+  title: 企業內訓公司
+  text: 一間做企業內訓的公司要找合夥人，你得出錢，也要上台教幾堂課。
+  options:
+    - label: 投入
+      cost:
+        cash: 300
+        energy: 20
+      effects:
+        - asset:
+            name: 企業內訓公司
+            kind: business
+            value: 300
+            income: 4.8
+            workload: 1
+      after: 你第一次對兩百位主管上課，講完背後的襯衫全濕了。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G14
+  tile: big
+  cat: biz
+  adapted: true
+  title: 本土服飾品牌
+  text: 一個做台灣布料的服飾品牌要開旗艦店，在找股東。
+  options:
+    - label: 投入
+      cost:
+        cash: 500
+        energy: 12
+      effects:
+        - asset:
+            name: 本土服飾品牌
+            kind: business
+            value: 500
+            income: 6.5
+      after: 旗艦店開幕，你穿著他們送的襯衫去剪綵。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G15
+  tile: big
+  cat: biz
+  adapted: true
+  title: 溫泉飯店股份
+  text: 山上的老溫泉飯店要整修重新開幕，老闆找幾位大股東。
+  options:
+    - label: 投入
+      cost:
+        cash: 1000
+        energy: 15
+      effects:
+        - asset:
+            name: 溫泉飯店股份
+            kind: business
+            value: 1000
+            income: 15.5
+      after: 整修完的第一晚，你泡在露天池裡看了一晚的星星。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G16
+  tile: big
+  cat: biz
+  adapted: true
+  title: 跟老師學一年太極
+  text: 公園裡打太極的老師說，每天早上六點，來一年就知道了。
+  options:
+    - label: 去
+      cost:
+        cash: 10
+        energy: -10
+      effects:
+        - flag: g16-done
+      after: 一年後的某個早上，你發現自己的肩膀不痠了。
+      tags:
+        - fun
+    - label: 下次吧
+      tags:
+        - pass
+- id: G17
+  tile: big
+  cat: biz
+  adapted: true
+  title: 文創選物品牌
+  text: 一間做台灣設計小物的選物店要開到機場，找資金擴點。
+  options:
+    - label: 投入
+      cost:
+        cash: 500
+        energy: 12
+      effects:
+        - asset:
+            name: 文創選物品牌
+            kind: business
+            value: 500
+            income: 6
+      after: 你在機場看到外國旅客拿起一個你們家的杯子。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G18
+  tile: big
+  cat: biz
+  adapted: true
+  title: 寵物用品電商
+  text: 一間寵物用品電商的回購率很高，想募一筆錢做自己的品牌飼料。
+  options:
+    - label: 投入
+      cost:
+        cash: 300
+        energy: 10
+      effects:
+        - chance:
+            p: 0.6
+            then:
+              - asset:
+                  name: 寵物電商股份
+                  kind: business
+                  value: 300
+                  income: 6
+            else:
+              - asset:
+                  name: 寵物電商股份
+                  kind: business
+                  value: 60
+                  income: 0
+      after: 辦公室裡有三隻狗、兩隻貓，負責試吃新飼料。
+      tags:
+        - invest
+        - risky
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G19
+  tile: big
+  cat: biz
+  adapted: true
+  title: 收購保險經紀公司
+  text: 一間有三百位業務員的保險經紀公司要賣，客戶名單和團隊一起過來。
+  options:
+    - label: 投入
+      cost:
+        cash: 10000
+        energy: 25
+      effects:
+        - asset:
+            name: 保險經紀公司
+            kind: business
+            value: 10000
+            income: 140
+      after: 簽約那天，三百位業務員在大禮堂鼓掌，你才發現自己要上台講話。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G20
+  tile: big
+  cat: biz
+  adapted: true
+  title: 離島度假村
+  text: 離島上一間度假村要轉手，旺季一房難求，冬天幾乎沒人。
+  options:
+    - label: 投入
+      cost:
+        cash: 1000
+        energy: 15
+      effects:
+        - asset:
+            name: 離島度假村
+            kind: business
+            value: 1000
+            income: 17
+      after: 你搭小飛機去看度假村，海的顏色跟照片一模一樣。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G21
+  tile: big
+  cat: biz
+  adapted: true
+  title: 跨境電商
+  text: 一間把台灣零食賣到日本的跨境電商，在找投資人擴大倉庫。
+  options:
+    - label: 投入
+      cost:
+        cash: 300
+        energy: 10
+      effects:
+        - asset:
+            name: 跨境電商
+            kind: business
+            value: 300
+            income: 5
+      after: 你在倉庫看著一箱箱鳳梨酥貼上日文標籤。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G22
+  tile: big
+  cat: biz
+  adapted: true
+  title: 精品旅行社
+  text: 一間做小團精品旅遊的旅行社，老闆要退休，找人接手。
+  options:
+    - label: 投入
+      cost:
+        cash: 500
+        energy: 15
+      effects:
+        - asset:
+            name: 精品旅行社
+            kind: business
+            value: 500
+            income: 7.5
+      after: 你跟著他們的團去了一趟北海道，團員都是回頭客。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G23
+  tile: big
+  cat: biz
+  adapted: true
+  title: 地方新聞媒體
+  text: 一個經營十年的地方新聞網站要轉型做影音，找股東。
+  options:
+    - label: 投入
+      cost:
+        cash: 300
+        energy: 10
+      effects:
+        - asset:
+            name: 地方新聞媒體
+            kind: business
+            value: 300
+            income: 3.8
+      after: 你在他們的攝影棚錄了一段訪談，緊張到講錯自己的名字。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass
+- id: G24
+  tile: big
+  cat: biz
+  adapted: true
+  title: 連鎖早午餐品牌
+  text: 一個有八家店的早午餐品牌要進百貨公司，找投資人。
+  options:
+    - label: 投入
+      cost:
+        cash: 300
+        energy: 10
+      effects:
+        - asset:
+            name: 連鎖早午餐品牌
+            kind: business
+            value: 300
+            income: 5.2
+      after: 百貨公司的新店開幕，排隊的人繞了一整圈。
+      tags:
+        - invest
+    - label: 這次不參與
+      tags:
+        - pass

@@ -1,0 +1,350 @@
+# 逆境（sev: light 小事＝人間風雨格；heavy 大事＝逆境、天堂逆境、地獄逆境）（12/08 改編版：文字重寫、數字改成人生流尺度；逆境的錢用「幾個月支出」）
+# adapted: true＝改編卡
+
+- id: V01
+  tile: adv
+  adapted: true
+  title: 同期升主管了
+  text: 跟你同一年進公司的同事升主管了。
+  effects:
+    - energy: -1
+  sev: light
+  needs:
+    - employed
+- id: V02
+  tile: adv
+  adapted: true
+  title: 好幾週沒休息
+  text: 連續好幾週沒好好休息，身體開始抗議。
+  effects:
+    - energy: -2
+  sev: light
+- id: V03
+  tile: adv
+  adapted: true
+  title: 家裡吵架
+  text: 家人為了家務誰做吵了一架。
+  effects:
+    - energy: -1
+  sev: light
+- id: V04
+  tile: adv
+  adapted: true
+  title: 家裡和工作撞期
+  text: 家裡的事和工作的事排在同一天，兩邊都得顧。
+  effects:
+    - energy: -1
+  sev: light
+  needs:
+    - employed
+- id: V05
+  tile: adv
+  adapted: true
+  title: 運動受傷
+  text: 打球時扭到腳踝，接下來兩個禮拜都得拄拐杖。
+  effects:
+    - cashMonths: -0.2
+    - energy: -1
+  sev: light
+- id: V06
+  tile: adv
+  adapted: true
+  title: 冒充朋友借錢
+  text: 有人盜用朋友的帳號跟你借錢，轉過去才發現被騙。
+  effects:
+    - cashMonths: -0.5
+    - energy: -1
+  sev: light
+  once: true
+- id: V07
+  tile: adv
+  adapted: true
+  title: 報稅漏了一筆
+  text: 報稅漏報一筆收入，被通知補件、補稅。
+  effects:
+    - cashMonths: -0.3
+    - energy: -1
+  sev: light
+- id: V08
+  tile: adv
+  adapted: true
+  title: 家人重病
+  text: 家人生了重病，醫藥費一下子花掉不少。
+  effects:
+    - cashMonths: -2
+    - energy: 0
+  sev: heavy
+  ages:
+    - 32
+    - 70
+- id: V09
+  tile: adv
+  adapted: true
+  title: 聽明牌賠錢
+  text: 聽朋友報明牌買了一檔不熟的股票，很快就賠了。
+  effects:
+    - cashMonths: -0.5
+    - energy: -1
+  sev: light
+  once: true
+- id: V10
+  tile: adv
+  adapted: true
+  title: 合約糾紛
+  text: 跟客戶的合約出了糾紛，來回協調了好幾週。
+  effects:
+    - cashMonths: -1
+    - energy: -1
+  sev: heavy
+  needs:
+    - employed
+- id: V11
+  tile: adv
+  adapted: true
+  title: 車子被撞
+  text: 開車出門被追撞，車子送修。
+  effects:
+    - cashMonths: -0.3
+    - energy: -1
+  sev: light
+  needs:
+    - has:car
+- id: V12
+  tile: adv
+  adapted: true
+  title: 孩子在學校打架
+  text: 老師打電話來，說孩子跟同學起了衝突，請你到學校一趟。
+  effects:
+    - cashMonths: -0.1
+    - energy: -2
+  sev: light
+  needs:
+    - flag:childSchool
+  weight: mid
+- id: V13
+  tile: adv
+  adapted: true
+  title: 身體跟不上了
+  text: 忙了好一陣子，某天早上起不來，只好把行程全部延後。
+  effects:
+    - cashMonths: -0.5
+    - energy: -1
+  sev: heavy
+- id: V14
+  tile: adv
+  adapted: true
+  title: 家人住院
+  text: 媽媽半夜被送進急診，你請了一週假在醫院陪她。
+  effects:
+    - cashMonths: -1
+    - energy: -2
+  sev: heavy
+  ages:
+    - 30
+    - 70
+- id: V15
+  tile: adv
+  adapted: true
+  title: 錢包不見了
+  text: 下班回家才發現錢包掉在公車上，信用卡、悠遊卡全部要重辦。
+  effects:
+    - cashMonths: -0.1
+    - energy: -2
+  sev: light
+- id: V16
+  tile: adv
+  adapted: true
+  title: 交友詐騙
+  text: 網路上認識的對象說急需用錢，匯過去之後就聯絡不上了。
+  effects:
+    - cashMonths: -2
+    - energy: -2
+  sev: heavy
+  once: true
+  needs:
+    - "!flag:married"
+- id: V17
+  tile: adv
+  adapted: true
+  title: 出租的房子失火
+  text: 你出租的房子發生火災，得花錢修繕。
+  effects:
+    - cashMonths: -1.5
+    - energy: -1
+  sev: heavy
+  needs:
+    - has:property
+- id: V18
+  tile: adv
+  adapted: true
+  title: 證件不見了
+  text: 身分證不見了，只好請假去補辦。
+  effects:
+    - cashMonths: -0.05
+    - energy: -2
+  sev: light
+- id: V19
+  tile: adv
+  adapted: true
+  title: 孩子偷刷遊戲
+  text: 帳單上多了一筆孩子在手機遊戲裡刷的錢。
+  effects:
+    - cashMonths: -0.3
+    - energy: -2
+  sev: light
+  needs:
+    - flag:childSchool
+- id: V20
+  tile: adv
+  adapted: true
+  title: 孩子住院
+  text: 孩子發燒住院，你請假在醫院陪了幾天。
+  effects:
+    - cashMonths: -0.5
+    - energy: -1
+  sev: heavy
+  needs:
+    - flag:child
+- id: V21
+  tile: adv
+  adapted: true
+  title: 公司被查帳
+  text: 你投資的公司被國稅局查帳，帳目有爭議。
+  effects:
+    - cashMonths: -1
+    - energy: -1
+  sev: heavy
+  needs:
+    - has:business
+- id: V22
+  tile: adv
+  adapted: true
+  title: 肺炎住院
+  text: 你得了肺炎住院，工作和生活都停了一陣子。
+  effects:
+    - cashMonths: -1
+    - energy: -1
+  sev: heavy
+- id: V23
+  tile: adv
+  adapted: true
+  title: 國稅局查核
+  text: 你收到國稅局的查核通知，補繳了罰款，整理資料也花了不少心力。
+  effects:
+    - cashMonths: -1
+    - energy: -2
+  sev: heavy
+- id: V24
+  tile: adv
+  adapted: true
+  title: 被降職
+  text: 公司調整組織，你被降職，薪水少了一點，責任也輕了。
+  effects:
+    - salaryPct:
+        v: -0.1
+    - energy: 1
+  sev: heavy
+  needs:
+    - employed
+- id: V25
+  tile: adv
+  adapted: true
+  title: 公司減薪
+  text: 公司生意不好，宣布全員減薪。
+  effects:
+    - salaryPct:
+        v: -0.05
+  sev: heavy
+  needs:
+    - employed
+- id: V26
+  tile: adv
+  adapted: true
+  title: 被裁員
+  text: 主管找你進會議室：你的職位要裁掉了。
+  effects:
+    - unemployed: true
+    - energy: -1
+  sev: heavy
+  needs:
+    - employed
+- id: V27
+  tile: adv
+  adapted: true
+  title: 景氣差被裁員
+  text: 景氣轉差，公司大裁員，你也在名單上。
+  effects:
+    - unemployed: true
+    - energy: -1
+  sev: heavy
+  needs:
+    - employed
+- id: V28
+  tile: adv
+  adapted: true
+  title: 物價上漲
+  text: 買菜、外食、日用品都變貴了，每個月開銷多了一截。
+  effects:
+    - living:
+        v: 0.3
+  sev: light
+- id: V29
+  tile: adv
+  adapted: true
+  title: 開始固定看醫生
+  text: 身體有了慢性病，每個月要固定回診拿藥。
+  effects:
+    - living:
+        v: 0.1
+    - energy: -1
+  sev: light
+  ages:
+    - 45
+    - 70
+- id: V30
+  tile: adv
+  adapted: true
+  title: 房東漲房租
+  text: 房東說下個月起房租要漲。
+  effects:
+    - living:
+        v: 0.2
+  sev: light
+  needs:
+    - "!has:home"
+- id: V31
+  tile: adv
+  adapted: true
+  title: 代管公司倒了
+  text: 幫你管出租房的代管公司倒了，押金和這幾個月的租金都拿不回來。
+  effects:
+    - cashMonths: -1
+    - energy: -1
+  sev: heavy
+  needs:
+    - has:property
+- id: V32
+  tile: adv
+  adapted: true
+  title: 幫手臨時取消
+  text: 原本說好來幫忙的人臨時取消，你只好自己來。
+  effects:
+    - energy: -1
+  sev: light
+- id: V33
+  tile: adv
+  adapted: true
+  title: 環保罰單
+  text: 你收到一張環境違規罰單。
+  effects:
+    - cashMonths: -0.1
+  sev: light
+- id: V34
+  tile: adv
+  adapted: true
+  title: 紅包和聚餐
+  text: 這個月朋友結婚、同事聚餐，紅包和聚會花了不少。
+  effects:
+    - cashMonths: -0.4
+    - energy: -1
+  sev: light

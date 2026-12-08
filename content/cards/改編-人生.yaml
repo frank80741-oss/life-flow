@@ -1,0 +1,574 @@
+# 人生（結婚、生小孩；其他人生格用原創卡）（12/08 改編版：文字重寫、數字改成人生流尺度；逆境的錢用「幾個月支出」）
+# adapted: true＝改編卡
+
+- id: Y01
+  tile: life
+  adapted: true
+  title: 廣播主持人問你要不要結婚
+  text: 朋友介紹你認識一位廣播主持人，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.15
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位廣播主持人結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y02
+  tile: life
+  adapted: true
+  title: 麵包師傅問你要不要結婚
+  text: 朋友介紹你認識一位麵包師傅，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.3
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位麵包師傅結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y03
+  tile: life
+  adapted: true
+  title: 護理師問你要不要結婚
+  text: 朋友介紹你認識一位護理師，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.2
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位護理師結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y04
+  tile: life
+  adapted: true
+  title: 空服員問你要不要結婚
+  text: 朋友介紹你認識一位空服員，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.2
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位空服員結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y05
+  tile: life
+  adapted: true
+  title: 會計師問你要不要結婚
+  text: 朋友介紹你認識一位會計師，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -1
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位會計師結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y06
+  tile: life
+  adapted: true
+  title: 剛退伍的鄰居問你要不要結婚
+  text: 朋友介紹你認識一位剛退伍的鄰居，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.45
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位剛退伍的鄰居結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y07
+  tile: life
+  adapted: true
+  title: 咖啡店店長問你要不要結婚
+  text: 朋友介紹你認識一位咖啡店店長，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.45
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位咖啡店店長結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y08
+  tile: life
+  adapted: true
+  title: 國中老師問你要不要結婚
+  text: 朋友介紹你認識一位國中老師，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.3
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位國中老師結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y09
+  tile: life
+  adapted: true
+  title: 銀行理專問你要不要結婚
+  text: 朋友介紹你認識一位銀行理專，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.55
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位銀行理專結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y10
+  tile: life
+  adapted: true
+  title: 插畫家問你要不要結婚
+  text: 朋友介紹你認識一位插畫家，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.4
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位插畫家結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y11
+  tile: life
+  adapted: true
+  title: 消防員問你要不要結婚
+  text: 朋友介紹你認識一位消防員，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -1
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位消防員結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y12
+  tile: life
+  adapted: true
+  title: 軟體工程師問你要不要結婚
+  text: 朋友介紹你認識一位軟體工程師，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.9
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位軟體工程師結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y13
+  tile: life
+  adapted: true
+  title: 室內設計師問你要不要結婚
+  text: 朋友介紹你認識一位室內設計師，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.6
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位室內設計師結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y14
+  tile: life
+  adapted: true
+  title: 餐廳主廚問你要不要結婚
+  text: 朋友介紹你認識一位餐廳主廚，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.6
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位餐廳主廚結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y15
+  tile: life
+  adapted: true
+  title: 公務員問你要不要結婚
+  text: 朋友介紹你認識一位公務員，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.3
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位公務員結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y16
+  tile: life
+  adapted: true
+  title: 記者問你要不要結婚
+  text: 朋友介紹你認識一位記者，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.7
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位記者結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y17
+  tile: life
+  adapted: true
+  title: 美髮師問你要不要結婚
+  text: 朋友介紹你認識一位美髮師，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.7
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位美髮師結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y18
+  tile: life
+  adapted: true
+  title: 藥師問你要不要結婚
+  text: 朋友介紹你認識一位藥師，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.5
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位藥師結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y19
+  tile: life
+  adapted: true
+  title: 健身教練問你要不要結婚
+  text: 朋友介紹你認識一位健身教練，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: 0
+        - energy: 3
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位健身教練結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y20
+  tile: life
+  adapted: true
+  title: 社工問你要不要結婚
+  text: 朋友介紹你認識一位社工，交往一陣子了。對方問你：「我們結婚好不好？」
+  options:
+    - label: 結婚
+      cost:
+        cash: 0
+        energy: 0
+      effects:
+        - living:
+            v: -0.7
+        - energy: 2
+        - flag: married
+      tags:
+        - fun
+      after: 婚禮辦得不大，雙方的朋友坐滿了五桌。回家的路上，你們手牽著手。
+      story: 和一位社工結婚
+    - label: 還沒準備好
+      tags:
+        - pass
+  needs:
+    - "!flag:married"
+  ages:
+    - 24
+    - 45
+- id: Y21
+  tile: life
+  adapted: true
+  title: 生小孩
+  text: 你們聊到要不要有孩子。
+  options:
+    - label: 生一個
+      cost:
+        cash: 0
+        energy: 2
+      effects:
+        - living:
+            v: 0.2
+        - flag: child
+        - delay:
+            years: 6
+            text: 孩子上小學了。第一天早上你送到校門口，孩子頭也沒回就跑進去了。
+            then:
+              - flag: childSchool
+      tags:
+        - fun
+      after: 凌晨三點，你抱著哭個不停的孩子在客廳來回走。
+    - label: 先不要
+      tags:
+        - pass
+  needs:
+    - flag:married
+    - "!flag:child"
+  ages:
+    - 25
+    - 45
