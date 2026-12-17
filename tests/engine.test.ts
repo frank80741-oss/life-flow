@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../scripts/lib/loadContent.ts';
 import {
   createGame, advance, drain, roll, choose, canChoose, sell, repay, runToEnd, results, makeClock, validate,
-  passiveMonthly, expenseMonthly, salaryMonthly, tileAt, previewOption, snapshot, cashflowMonthly, ageOf, pickCat, ringOf,
+  oppTurn, nextBeat, myTurnDone, autoResolve, passiveMonthly, expenseMonthly, salaryMonthly, tileAt, previewOption, snapshot, cashflowMonthly, ageOf, pickCat, ringOf,
 } from '../src/engine/index.ts';
 import type { CardSpec, Content } from '../src/engine/index.ts';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -284,5 +284,47 @@ describe('敘事有感（12/04）', () => {
     s.eraPlan = c.eras.filter((e) => e.id === 'E1');
     while (!s.erasDone.has('E1')) { advance(s, 1); drain(s); }
     expect(s.world.equity).toBeLessThan(0);
+  });
+});
+
+describe('輪流走（12/17）', () => {
+  it('你選完之前對手不動；對手一位一位走；走完時間才前進一拍', () => {
+    const s = createGame(structuredClone(base), { seed: 'turn', settings: { turnBased: true } });
+    expect(nextBeat(s)).toBe(true);          // 第一拍開始
+    expect(s.rollOpen).toBe(true);
+    expect(oppTurn(s)).toBeNull();            // 你還沒擲
+    expect(nextBeat(s)).toBe(false);          // 時間也不走
+    const t0 = s.t, pos0 = s.players.map((p) => p.pos);
+    roll(s);
+    expect(s.players[0]!.pos).toBeGreaterThan(pos0[0]!);
+    expect(s.players.slice(1).map((p, i) => p.pos === pos0[i + 1])).toEqual([true, true, true]);
+    autoResolve(s);
+    expect(myTurnDone(s)).toBe(true);
+    const order: number[] = [];
+    for (let id = oppTurn(s); id !== null; id = oppTurn(s)) order.push(id);
+    expect(order).toEqual([1, 2, 3]);
+    expect(s.t).toBe(t0);                     // 整輪走完前時間沒動
+    expect(nextBeat(s)).toBe(true);
+    expect(s.t).toBeGreaterThan(t0);
+    expect(s.rollOpen).toBe(true);
+  });
+  it('輪流走整局能跑完，結算次數跟即時版一樣', () => {
+    const run = (turn: boolean) => {
+      const s = createGame(structuredClone(base), { seed: 'full', settings: { turnBased: turn } });
+      if (!turn) { runToEnd(s); return s; }
+      let guard = 0;
+      while (!s.over && guard++ < 5000) {
+        nextBeat(s);
+        if (s.rollOpen) roll(s);
+        autoResolve(s);
+        while (oppTurn(s) !== null) { /* 對手一位一位走 */ }
+        drain(s);
+      }
+      return s;
+    };
+    const a = run(true), b = run(false);
+    expect(a.over).toBe(true);
+    expect(a.beat).toBe(b.beat);
+    expect(results(a).length).toBe(4);
   });
 });

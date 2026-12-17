@@ -225,7 +225,7 @@ function ghostPawn(color: string): THREE.Group {
   return g;
 }
 
-interface Pawn { obj: THREE.Group; ghost: THREE.Group; pos: number; goal: number; layer: Layer; queue: Promise<void>; off: [number, number] }
+interface Pawn { obj: THREE.Group; ghost: THREE.Group; pos: number; goal: number; layer: Layer; queue: Promise<void>; busy: number; off: [number, number] }
 
 export class Board {
   readonly renderer: THREE.WebGLRenderer;
@@ -292,7 +292,7 @@ export class Board {
       const ghost = ghostPawn(color);
       this.scene.add(obj, ghost);
       const off = OFFSETS[i % OFFSETS.length]!;
-      this.pawns.push({ obj, ghost, pos: 0, goal: 0, layer: 'earth', queue: Promise.resolve(), off });
+      this.pawns.push({ obj, ghost, pos: 0, goal: 0, layer: 'earth', queue: Promise.resolve(), busy: 0, off });
       obj.position.copy(this.at('earth', 0, off));
     });
     for (let k = 1; k <= 6; k++) { const sp = stepSprite(k); this.steps.push(sp); this.scene.add(sp); }
@@ -387,12 +387,20 @@ export class Board {
   }
 
   /* ---------- 棋子 ---------- */
+  /** 動畫排隊；busy 記還有幾段沒做完（輪流走要等畫面演完才換下一位） */
+  private enq(p: Pawn, fn: () => unknown) {
+    p.busy++;
+    p.queue = p.queue.then(fn).then(() => { p.busy--; }, () => { p.busy--; });
+    return p.queue;
+  }
+  /** 所有棋子的動畫都演完了 */
+  idle() { return this.pawns.every((p) => p.busy === 0); }
   pawnLayer(pid: number) { return this.pawns[pid]!.layer; }
   /** 一格一格跳到 toPos（排隊，前一個動畫做完才開始） */
   hop(pid: number, toPos: number) {
     const p = this.pawns[pid]!;
     p.goal = Math.max(p.goal, toPos);
-    p.queue = p.queue.then(async () => {
+    this.enq(p, async () => {
       if (p.goal - p.pos > 10 && p.pos < toPos) {   // 動畫落後太多（快轉時）：直接放到這一步的終點
         p.pos = toPos; p.obj.position.copy(this.at(p.layer, p.pos, p.off));
         if (pid === 0) this.lit = -1;
@@ -409,7 +417,7 @@ export class Board {
   /** 換層：棋子往上飛或往下掉；是你的話鏡頭拉遠看兩層約 2 秒 */
   changeLayer(pid: number, to: Layer) {
     const p = this.pawns[pid]!;
-    p.queue = p.queue.then(async () => {
+    this.enq(p, async () => {
       const up = LAYER_Y[to] > LAYER_Y[p.layer];
       const a = p.obj.position.clone(), b = this.at(to, p.pos, p.off);
       if (pid === this.focus) { this.overview = 2; this.ovMid = (LAYER_Y[p.layer] + LAYER_Y[to]) / 2; this.setVisible(); }
@@ -436,16 +444,16 @@ export class Board {
   /** 這個棋子的動畫先停一下（等骰子轉完） */
   delay(pid: number, ms: number) {
     const p = this.pawns[pid]!;
-    p.queue = p.queue.then(() => (p.goal - p.pos > 10 ? undefined : this.wait(ms)));
+    this.enq(p, () => (p.goal - p.pos > 10 ? undefined : this.wait(ms)));
   }
   /** 等這個棋子前面的動畫做完再做 fn（讓文字跟著棋子走到才出現） */
   after(pid: number, fn: () => void) {
     const p = this.pawns[pid]!;
-    p.queue = p.queue.then(fn);
+    this.enq(p, fn);
   }
   fade(pid: number) {
     const p = this.pawns[pid]!;
-    p.queue = p.queue.then(() => this.tween(900, (k) => { p.obj.rotation.z = (k * Math.PI) / 2; p.obj.position.y -= 0.002; }));
+    this.enq(p, () => this.tween(900, (k) => { p.obj.rotation.z = (k * Math.PI) / 2; p.obj.position.y -= 0.002; }));
   }
   /** 棋子頭上在畫面的位置（浮字、名牌用）。別層的人回傳他影子的位置，other＝他在哪一層 */
   screenOf(pid: number | 'elder', w: number, h: number): { x: number; y: number; vis: boolean; other?: Layer } {

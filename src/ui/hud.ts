@@ -40,20 +40,22 @@ export function deltaChips(d?: Delta): string[] {
 
 export function clockText(s: GameState) {
   const age = ageOf(s), a = Math.floor(age), mo = Math.floor((age - a) * 12);
-  return `時間照走・${a} 歲 ${mo} 個月`;
+  return `${a} 歲 ${mo} 個月`;
 }
 
 export function minisHTML(s: GameState, peek: number, extra: Record<number, string> = {}) {
   const cap = s.content.config.energy.cap, age = ageOf(s);
+  // 12/17 Louis：資訊太多 → 同齡人平常只露名字和職業，點一下才看精力、月現金流
   return s.players.slice(1).map((p) => `<button type="button" class="mini glass${peek === p.id ? ' peek' : ''}${p.alive ? '' : ' dead'}" data-peek="${p.id}" aria-label="看${esc(p.name)}">
     <span class="who"><span class="av" style="background:${color(p)}">${esc(avChar(p))}</span><span class="nm">${esc(p.name)}</span>${layerTag(p)}</span>
-    <span class="bar"><i style="width:${Math.max(0, (p.energy / cap) * 100)}%"></i></span>
+    ${peek === p.id ? `<span class="bar"><i style="width:${Math.max(0, (p.energy / cap) * 100)}%"></i></span>
     <span class="row tnum"><span>精力 ${f1(p.energy)}</span><span>${sg(cashflowMonthly(p, age, s.settings.pension))}萬/月</span></span>
-    <span class="st">${esc([p.job.name, p.status, ...lifeTags(p, age)].join('・'))}</span>${extra[p.id] ?? ''}</button>`).join('');
+    <span class="st">${esc([p.job.name, p.status, ...lifeTags(p, age)].join('・'))}</span>` : `<span class="st">${esc(p.job.name)}</span>`}${extra[p.id] ?? ''}</button>`).join('');
 }
 
 export function heavenHTML(s: GameState, p: Player) {
   const age = ageOf(s), pas = passiveMonthly(p), e = expenseMonthly(p, age), r = e > 0 ? pas / e : 0;
+  if (pas <= 0 && p.layer !== 'heaven') return '';   // 12/17 Louis：還沒有被動收入就先不放這條，等有了再出現
   return `<span>↑ <b>天堂</b></span><span class="bar"><i style="width:${Math.min(100, r * 100)}%"></i></span><span class="tnum">被動 ${f1(pas)}／支出 ${f1(e)} 萬・<b>${pct(r)}</b></span>`;
 }
 
@@ -173,8 +175,8 @@ const TILE_INFO: [Tile, string][] = [
 ];
 /** 怎麼玩（12/08：給第一次玩的朋友；只講規則，不教怎麼選） */
 const RULES = (end: number) => [
-  end >= 70 ? '時間一直走：22 歲到 70 歲大約 30 分鐘，不會停下來等你。' : `時間一直走：試玩版從 22 歲玩到 ${end} 歲，大約 10 分鐘，不會停下來等你。`,
-  '骰子亮起來時點它往前走。這一拍沒擲，大家先走，你留在原地。',
+  end >= 70 ? '輪流走：你先走，再換三位同齡人。時間只在大家都走完才往前，你可以慢慢看。22 歲到 70 歲大約 30 分鐘。' : `輪流走：你先走，再換三位同齡人，你可以慢慢看。試玩版從 22 歲玩到 ${end} 歲，大約 10 分鐘。`,
+  '輪到你時，點右下角的骰子往前走。你選完，同齡人才一位一位走，頭上會寫他做了什麼。',
   '踩到格子就翻一張牌：有的直接發生，有的要你選。還沒選之前，你不會往前走。',
   '看三個數字：現金（付不出來會自動借高利信貸）、月現金流（每個月多了還是少了）、精力（做事要花，透支太多會過勞倒下）。',
   '三層世界：被動收入蓋過支出，就飛上天堂；遇到大逆境會掉進地獄，撐過去或踩到出口就回人間。',

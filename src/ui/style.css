@@ -256,3 +256,5 @@ button { font-family: inherit; }
 .dnum.on { animation: dnum 1.9s ease-out forwards; }
 @keyframes dnum { 0% { opacity: 0; transform: translateX(-50%) scale(.4); } 12% { opacity: 1; transform: translateX(-50%) scale(1.15); } 22% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .dnum.on { animation: none; opacity: 1; transform: translateX(-50%); } }
+
+.roll .beat { display: none; }   /* 輪流走：沒有倒數 */

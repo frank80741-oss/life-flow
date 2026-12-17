@@ -30,7 +30,7 @@ export interface NewGameOptions {
 
 export function defaultSettings(c: Content): Settings {
   return {
-    speed: 'even', autoRoll: false, eras: c.config.eras.enabled,
+    speed: 'even', autoRoll: false, turnBased: false, eras: c.config.eras.enabled,
     pension: c.config.retire.pension, youngAdversityHalf: c.config.board.youngAdversityHalf,
     difficulty: c.config.difficulty.default,
   };
@@ -86,7 +86,7 @@ export function createGame(content: Content, opts: NewGameOptions): GameState {
   const s: GameState = {
     seed: opts.seed, content, settings, t: 0, beat: 0,
     nextSettleAge: cfg.time.startAge + 1, nextElderAge: cfg.time.startAge + cfg.elder.everyYears - (cfg.time.startAge % cfg.elder.everyYears),
-    warned60: false, erasDone: new Set(), eraPlan: [], players: [], rollOpen: false, world: {},
+    warned60: false, erasDone: new Set(), eraPlan: [], players: [], rollOpen: false, oppQueue: [], world: {},
     events: [], log: [], over: false, uid: 0, rng, clock: makeClock(cfg.time, settings.speed),
   };
   // 時代事件：每個年紀抽一個
@@ -542,7 +542,40 @@ export function roll(s: GameState): boolean {
   const me = human(s);
   if (!me || !s.rollOpen || me.pending || !me.alive || s.over) return false;
   s.rollOpen = false;
+  if (s.settings.turnBased) {
+    move(s, [me], false);   // 輪流走：先只有你走，對手等你選完再一位一位走
+    s.oppQueue = s.players.filter((p) => p.alive && !p.isHuman).map((p) => p.id);
+    return true;
+  }
   move(s, s.players.filter((p) => p.alive), false);
+  return true;
+}
+
+/** 輪流走：你這一拍的事（擲骰、選卡）都做完了嗎？沒做完對手不動 */
+export function myTurnDone(s: GameState): boolean {
+  const me = human(s);
+  return !me || !me.alive || (!s.rollOpen && !me.pending);
+}
+
+/** 輪流走：輪到下一位對手，擲骰、落地、自己決定。回傳他是誰；還沒輪到（你還沒選完）或都走完了回 null */
+export function oppTurn(s: GameState): number | null {
+  if (!s.settings.turnBased || s.over || !myTurnDone(s)) return null;
+  while (s.oppQueue.length) {
+    const p = s.players[s.oppQueue.shift()!]!;
+    if (!p.alive) continue;
+    move(s, [p], false);
+    return p.id;
+  }
+  return null;
+}
+
+/** 輪流走：這一拍的人都走完了，時間往前一拍（結算、時代事件、下一拍開始都在這裡發生） */
+export function nextBeat(s: GameState): boolean {
+  if (!s.settings.turnBased || s.over || !myTurnDone(s) || s.oppQueue.length) return false;
+  const cfg = s.content.config;
+  const beatAge = cfg.time.startAge + s.beat / cfg.time.beatsPerYear;
+  const at = beatAge >= cfg.time.endAge ? s.clock.total : s.clock.timeAt(beatAge);
+  advance(s, Math.max(0, at - s.t) + 1e-6);
   return true;
 }
 
@@ -746,8 +779,8 @@ function elder(s: GameState, A: number) {
 
 function onBeat(s: GameState) {
   const bpy = s.content.config.time.beatsPerYear;
-  // 上一拍你沒按：對手照走，你那一拍沒了
-  if (s.rollOpen) {
+  // 上一拍你沒按：對手照走，你那一拍沒了（輪流走沒有這回事：不按時間就不走）
+  if (s.rollOpen && !s.settings.turnBased) {
     s.rollOpen = false;
     move(s, s.players.filter((p) => p.alive && !p.isHuman), true);
   }
@@ -761,6 +794,16 @@ function onBeat(s: GameState) {
     if (p.layer === 'heaven') p.stats.heavenBeats++;
   }
   const me = human(s);
+  if (s.settings.turnBased) {
+    s.oppQueue = [];
+    if (me && me.alive && !s.settings.autoRoll) s.rollOpen = true;
+    else {
+      move(s, s.players.filter((p) => p.alive && p.isHuman && !p.pending), false);
+      s.oppQueue = s.players.filter((p) => p.alive && !p.isHuman).map((p) => p.id);
+    }
+    s.beat++;
+    return;
+  }
   if (me && me.alive && !s.settings.autoRoll) s.rollOpen = true;
   else move(s, s.players.filter((p) => p.alive && !(p.isHuman && p.pending)), false);
   s.beat++;

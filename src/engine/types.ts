@@ -231,6 +231,8 @@ export type GameEvent =
 export interface Settings {
   speed: 'even' | 'accel';
   autoRoll: boolean;
+  /** 輪流走（12/17 Louis 定）：你擲骰、落地、選完，對手才一位一位走；時間只在整輪走完才往前一拍 */
+  turnBased: boolean;
   eras: boolean;
   pension: number;
   youngAdversityHalf: boolean;
@@ -252,6 +254,8 @@ export interface GameState {
   players: Player[];
   /** 玩家這一拍可以擲骰；對手等你按（或等到下一拍） */
   rollOpen: boolean;
+  /** 輪流走：這一拍還沒輪到的對手（照座位順序） */
+  oppQueue: number[];
   world: Record<string, number>;   // 今年的市場報酬（fund/stock/property…）
   events: GameEvent[];             // 從上次 drain 之後發生的事
   log: GameEvent[];                // 整局紀錄

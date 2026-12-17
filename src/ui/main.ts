@@ -1,12 +1,12 @@
 // 人生流 M7 主畫面：開始畫面 → 一局（每幀 advance 引擎、把事件變成動畫和文字）→ 簡單結局。
 // 網址加 ?fast=10 可以 10 倍速、?seed=xxx 固定這一局、?dream=D05 跳過開始畫面（自己測試用）。
 import './style.css';
-import { LAYER_NAME, RING, ageOf, cardWeight, choose, createGame, drain, expenseMonthly, passiveMonthly, pickCat, results, roll, sell, tileAt, advance } from '../engine/index.ts';
+import { LAYER_NAME, RING, ageOf, cardWeight, choose, createGame, drain, expenseMonthly, passiveMonthly, pickCat, myTurnDone, nextBeat, oppTurn, results, roll, sell, tileAt } from '../engine/index.ts';
 import type { Delta, GameEvent, GameState, Layer, Player, Tile } from '../engine/index.ts';
 import { browserContent } from './content.ts';
 import type { CardSpec } from '../engine/index.ts';
 import { Board, TILE_COLOR } from './board.ts';
-import { backHTML, cardHTML, deltaChips, revealHTML, clockText, esc, f1, heavenHTML, legendHTML, meHTML, minisHTML, money, pickHTML, rulesHTML, sgMoney, sg, sheetHTML } from './hud.ts';
+import { backHTML, cardHTML, deltaChips, revealHTML, clockText, esc, f1, heavenHTML, legendHTML, meHTML, minisHTML, money, pickHTML, rulesHTML, sgMoney, sg, sheetHTML, TILE_LABEL } from './hud.ts';
 import { bell, isMuted, setMuted, thud, tick, unlockAudio } from './sound.ts';
 
 const params = new URLSearchParams(location.search);
@@ -92,7 +92,7 @@ function startScreen() {
     <details class="box how"><summary>第一次玩？先看怎麼玩（30 秒）</summary>${rulesHTML(END_AGE)}</details>
     <div class="box"><h2>這一生想完成的夢想</h2><div class="dreams">${content.dreams.map((d) => `<button type="button" data-dream="${d.id}" aria-pressed="false">${'★'.repeat(d.star)} ${esc(d.name)}<small>${d.conds.map((c) => esc(c.label)).join('・')}</small></button>`).join('')}</div></div>
     <button class="start" id="go" type="button" disabled>開始這一生</button>
-    <p class="tag" style="font-size:12px">${FULL ? '22 歲到 70 歲，大約 30 分鐘。' : '試玩版：22 歲玩到 38 歲，大約 10 分鐘。'}時間不會停。</p>`;
+    <p class="tag" style="font-size:12px">${FULL ? '22 歲到 70 歲，大約 30 分鐘。' : '試玩版：22 歲玩到 38 歲，大約 10 分鐘。'}輪流走，不趕時間。</p>`;
   el.querySelectorAll<HTMLButtonElement>('[data-dream]').forEach((b) => b.addEventListener('click', () => {
     dreamId = b.dataset.dream!;
     el.querySelectorAll('[data-dream]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -111,7 +111,7 @@ let disp: number[] = [];   // 畫面上的棋子要走到第幾格（事件累�
 function begin(jobId: string, dreamId: string, star: number) {
   unlockAudio();
   const seed = params.get('seed') ?? Math.random().toString(36).slice(2, 10);
-  s = createGame(content, { seed, humanJobId: jobId, humanDreamId: dreamId, star });
+  s = createGame(content, { seed, humanJobId: jobId, humanDreamId: dreamId, star, settings: { turnBased: true } });
   const g = s;
   board = new Board($<HTMLCanvasElement>('cv'), (l: Layer, pos: number) => tileAt(g, l, pos), s.players);
   if (params.has('debug')) Object.assign(window, { __s: s, __board: board, __reveal: reveal, __oppSay: oppSay, __heavyFx: heavyFx, __whisper: whisper });
@@ -121,8 +121,10 @@ function begin(jobId: string, dreamId: string, star: number) {
   $('screen').hidden = true;
   $('top').hidden = false;
   $('bottom').hidden = false;
+  nextBeat(s);   // 輪流走：第一拍開始
+  for (const e of drain(s)) onEvent(e);
   hud(true);
-  toast(`${esc(s.players[0]!.job.name)}，22 歲。點右下角的骰子往前走。`, 4000);
+  toast(`${esc(s.players[0]!.job.name)}，22 歲。輪流走：你先，點右下角的骰子。`, 4000);
 }
 
 function resize() { board?.resize(app.clientWidth, app.clientHeight); }
@@ -195,7 +197,7 @@ function rollDice(n: number) {
   diceTilt = window.setTimeout(() => { cube.style.transform = `rotateX(${spinX - 18}deg) rotateY(${spinY + 24}deg)`; }, DICE_MS + 1700);
 }
 const lastTile = new Map<number, Tile>();
-/** 不用選的牌：從牌堆抽一張、翻過來，停幾秒（點一下或擲骰就收起來）。時間照走，不擋你 */
+/** 不用選的牌：從牌堆抽一張、翻過來，停幾秒（點一下或擲骰就收起來）。*/
 let revealFlip = 0, revealHide = 0;
 /** instant：不發牌、直接是正面（選完卡的結果、以前的決定回來了） */
 function reveal(t: Tile | undefined, title: string, text: string, label?: string, delta?: Delta, opt: { instant?: boolean; band?: string; heavy?: boolean } = {}) {
@@ -292,6 +294,45 @@ function overtakes() {
 }
 
 let lastNag = -1e9;
+/* ---------- 輪流走（12/17 Louis 定）：你走完、畫面演完，對手才一位一位走；整輪走完時間才往前一拍 ---------- */
+let turnAt = 0;
+function turnFrame(now: number) {
+  const g = s!, b = board!;
+  if (g.over || now < turnAt || !myTurnDone(g)) return;
+  if (!$('card').hidden || !$('reveal').hidden || !b.idle()) return;   // 等你看完、棋子走完
+  if (g.oppQueue.length) {
+    const pid = oppTurn(g);
+    if (pid === null) return;
+    const evs = drain(g);
+    for (const e of evs) onEvent(e);
+    const shown = oppNote(pid, evs, now);
+    turnAt = now + (shown ? 1500 : 650) / FAST;
+    return;
+  }
+  nextBeat(g);
+  for (const e of drain(g)) onEvent(e);
+  if (settled) { settled = false; overtakes(); }
+  turnAt = now + 350 / FAST;
+}
+/** 對手這一輪做了什麼：擲到幾點、走到哪、選了什麼，寫在他頭上（讓你看得到他在做決策） */
+function oppNote(pid: number, evs: GameEvent[], now: number): boolean {
+  const g = s!, p = g.players[pid]!, t = tags.get(pid);
+  const rollEv = evs.find((e) => e.kind === 'roll') as Extract<GameEvent, { kind: 'roll' }> | undefined;
+  const landEv = evs.find((e) => e.kind === 'land') as Extract<GameEvent, { kind: 'land' }> | undefined;
+  const card = [...evs].reverse().find((e) => e.kind === 'card' && e.pid === pid) as Extract<GameEvent, { kind: 'card' }> | undefined;
+  if (!t || !p.alive) return false;
+  const n = rollEv?.rolls.find((r) => r.pid === pid)?.n;
+  let what = landEv ? `走到「${TILE_LABEL[landEv.tile] ?? ''}」` : '';
+  let shown = false;
+  if (card) {
+    if (card.auto) what = `「${card.title}」`;
+    else { const pick = (card.label ?? '').split('，')[0] ?? ''; what = `「${card.title}」→ ${pick}`; shown = true; }
+    if (card.auto && card.weight !== 'light') shown = true;
+  }
+  t.say.innerHTML = `<small><b style="color:${p.color}">${esc(p.name)}</b>擲到 ${n ?? '?'}</small>${esc(what)}`;
+  t.until = now + (shown ? 2400 : 1200) / FAST;
+  return shown;
+}
 /* ---------- 事件 → 動畫 ---------- */
 function onEvent(e: GameEvent) {
   const g = s!, b = board!;
@@ -373,7 +414,7 @@ function onEvent(e: GameEvent) {
         const r = e.record;
         b.after(0, () => {
           float(0, `${e.age} 歲｜這一年存下 ${sgMoney(r.saved)}`, true);
-          toast(`${e.age} 歲結算｜薪水 ${sg(r.salary)}　被動 ${sg(r.passive + r.active)}　生活 ${sg(-r.living)}　還款 ${sg(-r.debtPay)} ＝ 存下 <b>${sg(r.saved)} 萬</b>｜精力 ${sg(e.energyDelta)}`, 5200);
+          toast(`${e.age} 歲：這一年存下 <b>${sg(r.saved)} 萬</b>｜精力 ${sg(e.energyDelta)}（細項在財報）`, 3600);
         });
       } else delta(e.pid, sgMoney(e.record.saved));
       settled = true;
@@ -422,7 +463,7 @@ function hud(force = false) {
   $('lifeFill').style.width = `${((age - 22) / (END_AGE - 22)) * 100}%`;
   const mh = minisHTML(g, peek, deltaHTML(now));
   if ($('minis').innerHTML !== mh) $('minis').innerHTML = mh;
-  $('heaven').innerHTML = heavenHTML(g, me);
+  { const hh = heavenHTML(g, me); $('heaven').innerHTML = hh; $('heaven').style.display = hh ? '' : 'none'; }
   $('me').innerHTML = meHTML(g, me);
   if (me.pending && !$('card').hidden && !drawing) {
     const ch = pendingHTML(g, me);
@@ -607,8 +648,8 @@ function loop(now: number) {
   last = now;
   if (s && board) {
     if (!ended) {
-      advance(s, dt * FAST);
-      for (const e of drain(s)) onEvent(e);
+      for (const e of drain(s)) onEvent(e);   // 你擲骰、選卡的結果馬上演出來
+      turnFrame(now);
       if (settled) { settled = false; overtakes(); }   // 大家都結算完，看誰超過誰
       cardFrame();
       rollUI();
